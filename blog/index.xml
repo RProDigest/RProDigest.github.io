@@ -16,13 +16,14 @@
 <height>76</height>
 <width>144</width>
 </image>
-<generator>quarto-1.6.43</generator>
+<generator>quarto-1.11.10</generator>
 <lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
 <item>
   <title>Stop splitting traffic evenly: a first bandit experiment in R</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
   <link>https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/</link>
   <description><![CDATA[ 
+
 
 
 
@@ -37,7 +38,7 @@
 <h2 class="anchored" data-anchor-id="three-settings-unknown-success-rates">Three settings, unknown success rates</h2>
 <p>The environment holds the true rates. The policies never see them.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">library</span>(banditlab)</span>
 <span id="cb1-2"><span class="fu" style="color: #4758AB;
@@ -78,14 +79,14 @@ background-color: null;
 font-style: inherit;">#&gt;      0.20      0.25      0.32 </span></span>
 <span id="cb1-10"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; optimal arm(s): setting_c</span></span></code></pre></div>
+font-style: inherit;">#&gt; optimal arm(s): setting_c</span></span></code></pre></div></div>
 </div>
 </section>
 <section id="four-ways-to-choose" class="level2">
 <h2 class="anchored" data-anchor-id="four-ways-to-choose">Four ways to choose</h2>
 <p><code>policy_random()</code> picks uniformly at random, which is exactly an even three-way split. The other three learn as they go.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">policies <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">policies <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -114,14 +115,14 @@ background-color: null;
 font-style: inherit;">thompson   =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">policy_thompson</span>()</span>
-<span id="cb2-6">)</span></code></pre></div>
+<span id="cb2-6">)</span></code></pre></div></div>
 </div>
 </section>
 <section id="run-it-many-times" class="level2">
 <h2 class="anchored" data-anchor-id="run-it-many-times">Run it, many times</h2>
 <p>A single run of a random process proves nothing, so the engine replicates. One seed controls everything, and every policy faces the same random stream in replicate <em>r</em>, so the comparison is paired.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">result <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">result <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -182,13 +183,13 @@ background-color: null;
 font-style: inherit;">#&gt; 4 thompson            100        25.7          22.8        6.79        61.7</span></span>
 <span id="cb3-16"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; # i 2 more variables: mean_reward &lt;dbl&gt;, mean_optimal_share &lt;dbl&gt;</span></span></code></pre></div>
+font-style: inherit;">#&gt; # i 2 more variables: mean_reward &lt;dbl&gt;, mean_optimal_share &lt;dbl&gt;</span></span></code></pre></div></div>
 </div>
 </section>
 <section id="what-it-looks-like" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-looks-like">What it looks like</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">p <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">p <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -215,9 +216,9 @@ background-color: null;
 font-style: inherit;">plot.title.position =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"plot"</span>)</span>
-<span id="cb4-4">p</span></code></pre></div>
+<span id="cb4-4">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." data-fig-align="center">
+<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
@@ -230,15 +231,15 @@ Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates.
 </div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">autoplot</span>(result, <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div>
+font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." data-fig-align="center">
+<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
@@ -257,7 +258,7 @@ Figure&nbsp;2: Share of decisions that went to the best setting.
 <h2 class="anchored" data-anchor-id="how-big-is-the-gap">How big is the gap?</h2>
 <p>Because the replicates are paired, we can compare each policy with the even split replicate by replicate.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">cmp <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">cmp <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -286,7 +287,7 @@ background-color: null;
 font-style: inherit;">#&gt; 2 thompson  -101.1621</span></span>
 <span id="cb6-6"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; 3      ucb   -59.6165</span></span></code></pre></div>
+font-style: inherit;">#&gt; 3      ucb   -59.6165</span></span></code></pre></div></div>
 </div>
 <p>Over 2,000 decisions, every learning policy has far lower regret than the even split: between about 60 and 100 fewer expected successes given up. Because each replicate is paired, you can also look at the full distribution of <code>difference</code> rather than just its mean.</p>
 </section>
@@ -297,7 +298,7 @@ font-style: inherit;">#&gt; 3      ucb   -59.6165</span></span></code></pre></di
 </section>
 <section id="try-it" class="level2">
 <h2 class="anchored" data-anchor-id="try-it">Try it</h2>
-<div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="co" style="color: #5E5E5E;
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><span class="co" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;"># install.packages("remotes")</span></span>
 <span id="cb7-2">remotes<span class="sc" style="color: #5E5E5E;
@@ -306,7 +307,7 @@ font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div>
+font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div></div>
 <p>Then change the rates, the horizon or the policies above and see how the picture moves. Closer rates make the problem harder: try 0.30 against 0.32 and watch how long each policy takes to tell them apart.</p>
 
 
@@ -329,6 +330,7 @@ font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div>
 
 
 
+
 <div class="tldr">
 <p><span class="lbl">The short version</span> Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.</p>
 </div>
@@ -344,7 +346,7 @@ font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div>
 <section id="in-r" class="level2">
 <h2 class="anchored" data-anchor-id="in-r">In R</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">R_earth <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">R_earth <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
 background-color: null;
@@ -524,7 +526,7 @@ background-color: null;
 font-style: inherit;">#&gt; 4            20     1294       4.31   160.7</span></span>
 <span id="cb1-25"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; 5            10     1815       6.05   163.6</span></span></code></pre></div>
+font-style: inherit;">#&gt; 5            10     1815       6.05   163.6</span></span></code></pre></div></div>
 </div>
 <p>For a satellite at 550 km on a 2 GHz carrier, dropping from overhead to 10° elevation more than triples the distance and adds about 10 dB of path loss. That is the margin a handset has to find, or the coverage you lose, near the edge of a beam.</p>
 </section>
@@ -532,7 +534,7 @@ font-style: inherit;">#&gt; 5            10     1815       6.05   163.6</span></
 <h2 class="anchored" data-anchor-id="why-not-assume-a-flat-earth">Why not assume a flat Earth?</h2>
 <p>A flat-Earth model gives <img src="https://latex.codecogs.com/png.latex?d%20=%20h%20/%20%5Csin%5Cvarepsilon">. It is fine overhead and wrong near the horizon, where the Earth’s curvature lifts the satellite away from the observer’s tangent plane.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">library</span>(ggplot2)</span>
 <span id="cb2-2"></span>
@@ -728,7 +730,7 @@ background-color: null;
 font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">element_blank</span>())</span>
-<span id="cb2-19">p</span></code></pre></div>
+<span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
 <div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
@@ -743,7 +745,7 @@ Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat E
 </div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">elev <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">elev <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -813,7 +815,7 @@ background-color: null;
 font-style: inherit;">#&gt; 3            20                24%</span></span>
 <span id="cb3-9"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; 4            10                75%</span></span></code></pre></div>
+font-style: inherit;">#&gt; 4            10                75%</span></span></code></pre></div></div>
 </div>
 </section>
 <section id="a-few-cautions" class="level2">
@@ -848,6 +850,7 @@ font-style: inherit;">#&gt; 4            10                75%</span></span></co
 
 
 
+
 <div class="tldr">
 <p><span class="lbl">The short version</span> With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with <code>prop.test(x, n, correct = FALSE)</code>.</p>
 </div>
@@ -860,7 +863,7 @@ font-style: inherit;">#&gt; 4            10                75%</span></span></co
 <p>with <img src="https://latex.codecogs.com/png.latex?z%20=%201.96"> for 95%. It comes from treating <img src="https://latex.codecogs.com/png.latex?%5Chat%20p"> as normally distributed, which the Central Limit Theorem allows when <img src="https://latex.codecogs.com/png.latex?n"> is large and <img src="https://latex.codecogs.com/png.latex?p"> is not close to 0 or 1.</p>
 <p>Call drop rates are close to 0 almost by design. Here is a cell that carried 40 calls in an hour and dropped one:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">x <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">x <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
 background-color: null;
@@ -917,7 +920,7 @@ background-color: null;
 font-style: inherit;">4</span>)</span>
 <span id="cb1-8"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; [1] -0.0234  0.0734</span></span></code></pre></div>
+font-style: inherit;">#&gt; [1] -0.0234  0.0734</span></span></code></pre></div></div>
 </div>
 <p>The lower limit is negative, which is impossible for a rate. With zero drops it is worse: <img src="https://latex.codecogs.com/png.latex?%5Chat%20p%20=%200"> and the interval collapses to the single point <img src="https://latex.codecogs.com/png.latex?%5B0,%200%5D">, claiming perfect certainty from 40 calls.</p>
 </section>
@@ -927,7 +930,7 @@ font-style: inherit;">#&gt; [1] -0.0234  0.0734</span></span></code></pre></div>
 <p><img src="https://latex.codecogs.com/png.latex?%0A%5Cfrac%7B%5Chat%20p%20+%20%5Cdfrac%7Bz%5E2%7D%7B2n%7D%7D%7B1%20+%20%5Cdfrac%7Bz%5E2%7D%7Bn%7D%7D%0A%5C;%5Cpm%5C;%0A%5Cfrac%7Bz%7D%7B1%20+%20%5Cdfrac%7Bz%5E2%7D%7Bn%7D%7D%5Csqrt%7B%5Cfrac%7B%5Chat%20p(1-%5Chat%20p)%7D%7Bn%7D%20+%20%5Cfrac%7Bz%5E2%7D%7B4n%5E2%7D%7D%0A"></p>
 <p>You do not need to type it. Base R’s <code>prop.test()</code> without the continuity correction returns exactly this interval:</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">wilson <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">wilson <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
 background-color: null;
@@ -983,7 +986,7 @@ background-color: null;
 font-style: inherit;">4</span>)</span>
 <span id="cb2-8"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; [1] 0.0000 0.0876</span></span></code></pre></div>
+font-style: inherit;">#&gt; [1] 0.0000 0.0876</span></span></code></pre></div></div>
 </div>
 <p>One drop in 40 calls is consistent with a true drop rate anywhere from about 0.4% to 12.9%. That is the honest answer, and it tells you this cell needs more data before anyone tunes it.</p>
 </section>
@@ -991,7 +994,7 @@ font-style: inherit;">#&gt; [1] 0.0000 0.0876</span></span></code></pre></div>
 <h2 class="anchored" data-anchor-id="how-often-does-each-interval-contain-the-truth">How often does each interval contain the truth?</h2>
 <p>A 95% interval should contain the true rate in 95% of samples. For a proportion we can compute that coverage exactly, by summing the binomial probability of every count whose interval contains the true <img src="https://latex.codecogs.com/png.latex?p">.</p>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">library</span>(dplyr)</span>
 <span id="cb3-2"><span class="fu" style="color: #4758AB;
@@ -1172,10 +1175,10 @@ background-color: null;
 font-style: inherit;">#&gt; 1 Wald           0.824 0.0952</span></span>
 <span id="cb3-32"><span class="co" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">#&gt; 2 Wilson         0.954 0.861</span></span></code></pre></div>
+font-style: inherit;">#&gt; 2 Wilson         0.954 0.861</span></span></code></pre></div></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">okabe_ito <span class="ot" style="color: #003B4F;
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">okabe_ito <span class="ot" style="color: #003B4F;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -1365,9 +1368,9 @@ background-color: null;
 font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">element_blank</span>())</span>
-<span id="cb4-19">p</span></code></pre></div>
+<span id="cb4-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." data-fig-align="center">
+<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://rprodigest.github.io/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>
