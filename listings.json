@@ -1,0 +1,26 @@
+[
+  {
+    "listing": "/visuals.html",
+    "items": []
+  },
+  {
+    "listing": "/projects.html",
+    "items": []
+  },
+  {
+    "listing": "/blog/index.html",
+    "items": [
+      "/blog/2026-12-first-bandit-experiment/index.html",
+      "/blog/2026-12-leo-slant-range/index.html",
+      "/blog/2026-12-wilson-intervals/index.html"
+    ]
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/blog/2026-12-first-bandit-experiment/index.html",
+      "/blog/2026-12-leo-slant-range/index.html",
+      "/blog/2026-12-wilson-intervals/index.html"
+    ]
+  }
+]

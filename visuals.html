@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.43">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Explanatory data visualisations in R, built with ggplot2 and the tidyverse. Each chart lists the packages behind it and links to its code, so you can see the result and then learn how it was made.">
+
+<title>Charts – Mubanga Nsofu</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./images/favicon.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-listing/list.min.js"></script>
+<script src="site_libs/quarto-listing/quarto-listing.js"></script>
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-71183f8a92c9cfddb5f17c4e0d5fa73b.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-edd00bfe1c164e65d271d466b639def7.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8b6ca3fed939af69cbc3be8145912f3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-42a72cf40d52b9b07ab702250b77bb49.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    const listingTargetEl = window.document.querySelector('#listing-all-visuals .list');
+    if (!listingTargetEl) {
+      // No listing discovered, do not attach.
+      return; 
+    }
+
+    const options = {
+      valueNames: ['listing-title','listing-description','listing-image','listing-packages','listing-thumb','listing-code','listing-group','listing-home',{ data: ['index'] },{ data: ['categories'] }],
+      
+      searchColumns: ["listing-title","listing-description","listing-image","listing-packages","listing-thumb","listing-code","listing-group","listing-home"],
+    };
+
+    window['quarto-listings'] = window['quarto-listings'] || {};
+    window['quarto-listings']['listing-all-visuals'] = new List('listing-all-visuals', options);
+
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  });
+
+  window.addEventListener('hashchange',() => {
+    if (window['quarto-listing-loaded']) {
+      window['quarto-listing-loaded']();
+    }
+  })
+  </script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFFFFF">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="assets/site.css">
+<meta property="og:title" content="Charts – Mubanga Nsofu">
+<meta property="og:description" content="Explanatory data visualisations in R, built with ggplot2 and the tidyverse. Each chart lists the packages behind it and links to its code, so you can see the result and then learn how it was made.">
+<meta property="og:image" content="https://rprodigest.github.io/images/favicon.png">
+<meta property="og:site_name" content="Mubanga Nsofu">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:alt" content="">
+<meta property="og:image:height" content="512">
+<meta property="og:image:width" content="512">
+<meta name="twitter:title" content="Charts – Mubanga Nsofu">
+<meta name="twitter:description" content="Explanatory data visualisations in R, built with ggplot2 and the tidyverse. Each chart lists the packages behind it and links to its code, so you can see the result and then learn how it was made.">
+<meta name="twitter:image" content="https://rprodigest.github.io/images/favicon.png">
+<meta name="twitter:creator" content="@RProDigest">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="">
+<meta name="twitter:image-height" content="512">
+<meta name="twitter:image-width" content="512">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./images/logo.svg" alt="Mubanga Nsofu, home" class="navbar-logo">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Mubanga Nsofu</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./blog/index.html"> 
+<span class="menu-text">Writing</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./visuals.html" aria-current="page"> 
+<span class="menu-text">Charts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Charts</h1>
+</div>
+
+<div>
+  <div class="description">
+    Explanatory data visualisations in R, built with ggplot2 and the tidyverse. Each chart lists the packages behind it and links to its code, so you can see the result and then learn how it was made.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Loads the lightbox for the charts below; this image is hidden. -->
+<p><a href="images/favicon.png" class="lightbox" data-gallery="_init"><img src="images/favicon.png" class="d-none img-fluid" alt=""></a></p>
+<div class="chips" role="group" aria-label="Filter charts by theme">
+<button type="button" data-filter="all" aria-pressed="true">
+All
+</button>
+<button type="button" data-filter="ai" aria-pressed="false">
+Deep learning and AI
+</button>
+<button type="button" data-filter="telecoms" aria-pressed="false">
+Telecoms and tech
+</button>
+<button type="button" data-filter="stories" aria-pressed="false">
+Data stories
+</button>
+<button type="button" data-filter="maps" aria-pressed="false">
+Maps
+</button>
+</div>
+<div id="listing-all-visuals" class="quarto-listing quarto-listing-container-custom">
+<div class="gallery">
+
+<figure class="gallery-item figure" data-group="ai">
+  <a href="images/visuals/why-go-deep.jpg" class="lightbox" data-gallery="visuals" data-title="Why go deep?" data-description="Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction." aria-label="Open the full-size chart: Why go deep?">
+    <img src="images/visuals/why-go-deep-thumb.webp" alt="Why go deep?: Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Why go deep?</strong>
+    <span class="desc">Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ragg</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Why%20go%20Deep">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="telecoms">
+  <a href="images/visuals/ai-ran-chasm.jpg" class="lightbox" data-gallery="visuals" data-title="AI-RAN is crossing the chasm" data-description="AI-RAN on the diffusion-of-innovations curve, with the three pillars that bridge Moore's chasm." aria-label="Open the full-size chart: AI-RAN is crossing the chasm">
+    <img src="images/visuals/ai-ran-chasm-thumb.webp" alt="AI-RAN is crossing the chasm: AI-RAN on the diffusion-of-innovations curve, with the three pillars that bridge Moore's chasm." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>AI-RAN is crossing the chasm</strong>
+    <span class="desc">AI-RAN on the diffusion-of-innovations curve, with the three pillars that bridge Moore's chasm.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ggtext</span><span class="pkg">patchwork</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/AI%20RAN">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="ai">
+  <a href="images/visuals/attention-transformer.jpg" class="lightbox" data-gallery="visuals" data-title="Attention is a soft lookup" data-description="Hard and soft attention maps, the encoder module and positional encoding, from Alfredo Canziani's NYU notes." aria-label="Open the full-size chart: Attention is a soft lookup">
+    <img src="images/visuals/attention-transformer-thumb.webp" alt="Attention is a soft lookup: Hard and soft attention maps, the encoder module and positional encoding, from Alfredo Canziani's NYU notes." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Attention is a soft lookup</strong>
+    <span class="desc">Hard and soft attention maps, the encoder module and positional encoding, from Alfredo Canziani's NYU notes.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ragg</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Attention%20and%20the%20Transformer">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="telecoms">
+  <a href="images/visuals/custom-chips.jpg" class="lightbox" data-gallery="visuals" data-title="Custom chips: is it working?" data-description="Broadcom against NVIDIA in three numbers: growth, quarterly revenue and a forecast that custom chips could out-ship GPUs by 2028." aria-label="Open the full-size chart: Custom chips: is it working?">
+    <img src="images/visuals/custom-chips-thumb.webp" alt="Custom chips: is it working?: Broadcom against NVIDIA in three numbers: growth, quarterly revenue and a forecast that custom chips could out-ship GPUs by 2028." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Custom chips: is it working?</strong>
+    <span class="desc">Broadcom against NVIDIA in three numbers: growth, quarterly revenue and a forecast that custom chips could out-ship GPUs by 2028.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ragg</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Custom%20Chips">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="ai">
+  <a href="images/visuals/space-stretching.jpg" class="lightbox" data-gallery="visuals" data-title="Classification is geometry" data-description="Alfredo Canziani's notes on how networks stretch space, with every transformation computed in R." aria-label="Open the full-size chart: Classification is geometry">
+    <img src="images/visuals/space-stretching-thumb.webp" alt="Classification is geometry: Alfredo Canziani's notes on how networks stretch space, with every transformation computed in R." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Classification is geometry</strong>
+    <span class="desc">Alfredo Canziani's notes on how networks stretch space, with every transformation computed in R.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ragg</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Linear%20Algebra%20and%20DataViz">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/ggsql-grammar.jpg" class="lightbox" data-gallery="visuals" data-title="SQL, meet the grammar of graphics" data-description="Posit's ggsql, clause by clause: a SQL query that draws a chart, with the ggplot2 twin of every layer." aria-label="Open the full-size chart: SQL, meet the grammar of graphics">
+    <img src="images/visuals/ggsql-grammar-thumb.webp" alt="SQL, meet the grammar of graphics: Posit's ggsql, clause by clause: a SQL query that draws a chart, with the ggplot2 twin of every layer." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>SQL, meet the grammar of graphics</strong>
+    <span class="desc">Posit's ggsql, clause by clause: a SQL query that draws a chart, with the ggplot2 twin of every layer.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ragg</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/ggsql">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="ai">
+  <a href="images/visuals/ai-history.jpg" class="lightbox" data-gallery="visuals" data-title="From threshold logic to deep learning" data-description="Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs." aria-label="Open the full-size chart: From threshold logic to deep learning">
+    <img src="images/visuals/ai-history-thumb.webp" alt="From threshold logic to deep learning: Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>From threshold logic to deep learning</strong>
+    <span class="desc">Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs.</span>
+    <span class="meta">
+      <span class="pkg">ggplot2</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/AI%20History">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="ai">
+  <a href="images/visuals/scaling-laws.jpg" class="lightbox" data-gallery="visuals" data-title="More compute, lower error" data-description="Illustrative scaling laws on a log-log scale, after Kaplan et al. (2020) and Hoffmann et al. (2022)." aria-label="Open the full-size chart: More compute, lower error">
+    <img src="images/visuals/scaling-laws-thumb.webp" alt="More compute, lower error: Illustrative scaling laws on a log-log scale, after Kaplan et al. (2020) and Hoffmann et al. (2022)." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>More compute, lower error</strong>
+    <span class="desc">Illustrative scaling laws on a log-log scale, after Kaplan et al. (2020) and Hoffmann et al. (2022).</span>
+    <span class="meta">
+      <span class="pkg">ggplot2</span><span class="pkg">ggtext</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Compute">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/simpsons-paradox.jpg" class="lightbox" data-gallery="visuals" data-title="Simpson's paradox: water usage" data-description="Why an " average"="" misleads:="" data="" centres="" versus="" golf="" courses,="" globally="" and="" locally."="" aria-label="Open the full-size chart: Simpson's paradox: water usage">
+    <img src="images/visuals/simpsons-paradox-thumb.webp" alt="Simpson's paradox: water usage: Why an " average"="" misleads:="" data="" centres="" versus="" golf="" courses,="" globally="" and="" locally."="" loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Simpson's paradox: water usage</strong>
+    <span class="desc">Why an "average" misleads: data centres versus golf courses, globally and locally.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ggtext</span><span class="pkg">patchwork</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/DataCentreSimulation">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/let-the-data-speak.jpg" class="lightbox" data-gallery="visuals" data-title="Let the data speak" data-description="The same numbers on two axes: how a truncated scale turns a 4% change into a dramatic story." aria-label="Open the full-size chart: Let the data speak">
+    <img src="images/visuals/let-the-data-speak-thumb.webp" alt="Let the data speak: The same numbers on two axes: how a truncated scale turns a 4% change into a dramatic story." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Let the data speak</strong>
+    <span class="desc">The same numbers on two axes: how a truncated scale turns a 4% change into a dramatic story.</span>
+    <span class="meta">
+      <span class="pkg">ggplot2</span><span class="pkg">patchwork</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Let%20The%20Data%20Speak">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/toyota-diesel.jpg" class="lightbox" data-gallery="visuals" data-title="Toyota diesel: V6 versus V8" data-description="Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque." aria-label="Open the full-size chart: Toyota diesel: V6 versus V8">
+    <img src="images/visuals/toyota-diesel-thumb.webp" alt="Toyota diesel: V6 versus V8: Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Toyota diesel: V6 versus V8</strong>
+    <span class="desc">Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ggtext</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Toyota%20Diesel">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="maps">
+  <a href="images/visuals/sa-wildfires.jpg" class="lightbox" data-gallery="visuals" data-title="Wildfires in South Africa" data-description="Ten days of NASA FIRMS fire detections, 16 to 25 August 2023, animated with gganimate. This is the last frame." aria-label="Open the full-size chart: Wildfires in South Africa">
+    <img src="images/visuals/sa-wildfires-thumb.webp" alt="Wildfires in South Africa: Ten days of NASA FIRMS fire detections, 16 to 25 August 2023, animated with gganimate. This is the last frame." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Wildfires in South Africa</strong>
+    <span class="desc">Ten days of NASA FIRMS fire detections, 16 to 25 August 2023, animated with gganimate. This is the last frame.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">sf</span><span class="pkg">gganimate</span><span class="pkg">ggmap</span>
+      <a href="https://github.com/RProDigest/R-Maps-With-NASA-Data">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="maps">
+  <a href="images/visuals/uk-tech-hubs.jpg" class="lightbox" data-gallery="visuals" data-title="UK tech hubs" data-description="Eight UK tech hubs by activity score, coloured by tier and labelled with each hub's specialisations." aria-label="Open the full-size chart: UK tech hubs">
+    <img src="images/visuals/uk-tech-hubs-thumb.webp" alt="UK tech hubs: Eight UK tech hubs by activity score, coloured by tier and labelled with each hub's specialisations." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>UK tech hubs</strong>
+    <span class="desc">Eight UK tech hubs by activity score, coloured by tier and labelled with each hub's specialisations.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">sf</span><span class="pkg">rnaturalearth</span><span class="pkg">ggrepel</span>
+      <a href="https://github.com/RProDigest/uk-tech-hubs-data-ecology">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="maps">
+  <a href="images/visuals/europe-marriage.jpg" class="lightbox" data-gallery="visuals" data-title="Marriage age in Europe" data-description="A globe-style map of the average age women marry across Europe, from Eurostat data." aria-label="Open the full-size chart: Marriage age in Europe">
+    <img src="images/visuals/europe-marriage-thumb.webp" alt="Marriage age in Europe: A globe-style map of the average age women marry across Europe, from Eurostat data." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Marriage age in Europe</strong>
+    <span class="desc">A globe-style map of the average age women marry across Europe, from Eurostat data.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">sf</span><span class="pkg">eurostat</span><span class="pkg">rnaturalearth</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Globe_Plot_Europe">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/ghg-emissions.jpg" class="lightbox" data-gallery="visuals" data-title="Greenhouse gas emissions" data-description="Emissions by country income group, in megatonnes of CO₂ equivalent per year." aria-label="Open the full-size chart: Greenhouse gas emissions">
+    <img src="images/visuals/ghg-emissions-thumb.webp" alt="Greenhouse gas emissions: Emissions by country income group, in megatonnes of CO₂ equivalent per year." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Greenhouse gas emissions</strong>
+    <span class="desc">Emissions by country income group, in megatonnes of CO₂ equivalent per year.</span>
+    <span class="meta">
+      <span class="pkg">tidyplots</span><span class="pkg">tidyverse</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/TidyPlots">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/life-expectancy.jpg" class="lightbox" data-gallery="visuals" data-title="Life expectancy by continent" data-description="A Gapminder heat map of mean life expectancy from 1952 to 2007." aria-label="Open the full-size chart: Life expectancy by continent">
+    <img src="images/visuals/life-expectancy-thumb.webp" alt="Life expectancy by continent: A Gapminder heat map of mean life expectancy from 1952 to 2007." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Life expectancy by continent</strong>
+    <span class="desc">A Gapminder heat map of mean life expectancy from 1952 to 2007.</span>
+    <span class="meta">
+      <span class="pkg">tidyplots</span><span class="pkg">gapminder</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/TidyPlots">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/penguins.jpg" class="lightbox" data-gallery="visuals" data-title="Palmer penguins" data-description="Gentoo penguins' size advantage: body mass against flipper length by species and sex." aria-label="Open the full-size chart: Palmer penguins">
+    <img src="images/visuals/penguins-thumb.webp" alt="Palmer penguins: Gentoo penguins' size advantage: body mass against flipper length by species and sex." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>Palmer penguins</strong>
+    <span class="desc">Gentoo penguins' size advantage: body mass against flipper length by species and sex.</span>
+    <span class="meta">
+      <span class="pkg">tidyverse</span><span class="pkg">ggtext</span><span class="pkg">patchwork</span><span class="pkg">palmerpenguins</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/penguins">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+<figure class="gallery-item figure" data-group="stories">
+  <a href="images/visuals/ggforce-penguins.jpg" class="lightbox" data-gallery="visuals" data-title="ggforce annotations" data-description="Shorter flippers versus longer reach, with outliers called out using ggforce and tidyclust." aria-label="Open the full-size chart: ggforce annotations">
+    <img src="images/visuals/ggforce-penguins-thumb.webp" alt="ggforce annotations: Shorter flippers versus longer reach, with outliers called out using ggforce and tidyclust." loading="lazy" decoding="async" width="720" height="405" class="figure-img">
+  </a>
+  <figcaption>
+    <strong>ggforce annotations</strong>
+    <span class="desc">Shorter flippers versus longer reach, with outliers called out using ggforce and tidyclust.</span>
+    <span class="meta">
+      <span class="pkg">ggforce</span><span class="pkg">tidyclust</span><span class="pkg">ggtext</span>
+      <a href="https://github.com/RProDigest/ggplot-musings/tree/main/ggforce">Code</a>
+    </span>
+  </figcaption>
+</figure>
+
+</div>
+<div class="listing-no-matching d-none">
+No matching items
+</div>
+</div>
+
+
+
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Small enhancements: copy buttons for install commands, gallery filters, share links on posts.
+document.addEventListener('DOMContentLoaded', () => {
+  // Copy an install command
+  for (const btn of document.querySelectorAll('.copy-install')) {
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(code); btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i>'; btn.setAttribute('aria-label', 'Copied'); }
+      catch (e) { btn.innerHTML = '<i class="bi bi-x" aria-hidden="true"></i>'; }
+      setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i>'; }, 1600);
+    });
+  }
+
+  // Gallery filter chips, with counts
+  const chips = document.querySelectorAll('.chips button[data-filter]');
+  if (chips.length) {
+    const items = document.querySelectorAll('.gallery-item');
+    for (const b of chips) {
+      const f = b.dataset.filter;
+      const n = f === 'all' ? items.length : [...items].filter(i => i.dataset.group === f).length;
+      const s = document.createElement('span'); s.className = 'n'; s.textContent = n; b.appendChild(s);
+      b.addEventListener('click', () => {
+        for (const x of chips) x.setAttribute('aria-pressed', String(x === b));
+        for (const it of items) it.hidden = !(f === 'all' || it.dataset.group === f);
+      });
+    }
+  }
+
+  // Share links and a way back at the end of each post
+  if (document.body.classList.contains('page-post')) {
+    const main = document.querySelector('main.content');
+    if (main) {
+      const url = encodeURIComponent(location.href);
+      const title = encodeURIComponent(document.title);
+      const end = document.createElement('div');
+      end.className = 'post-end';
+      end.innerHTML =
+        '<a class="more-link" href="../index.html">More posts</a>' +
+        '<span class="share">Share' +
+        '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" aria-label="Share on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>' +
+        '<a href="https://x.com/intent/post?url=' + url + '&text=' + title + '" aria-label="Share on X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>' +
+        '</span>';
+      main.appendChild(end);
+    }
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/rprodigest\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Mubanga Nsofu · Views are my own · <a href="./publications.html">Publications</a> · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/RProDigest">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/mubanga-nsofu/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://x.com/RProDigest">
+      <i class="bi bi-twitter-x" role="img" aria-label="X">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="./blog/index.xml">
+      <i class="bi bi-rss" role="img" aria-label="RSS feed for the blog">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

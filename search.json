@@ -1,0 +1,317 @@
+[
+  {
+    "objectID": "visuals.html",
+    "href": "visuals.html",
+    "title": "Charts",
+    "section": "",
+    "text": "All\n\n\nDeep learning and AI\n\n\nTelecoms and tech\n\n\nData stories\n\n\nMaps\n\n\n\n\n\n\n  \n    \n  \n  \n    Why go deep?\n    Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction.\n    \n      tidyverseragg\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    AI-RAN is crossing the chasm\n    AI-RAN on the diffusion-of-innovations curve, with the three pillars that bridge Moore's chasm.\n    \n      tidyverseggtextpatchwork\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Attention is a soft lookup\n    Hard and soft attention maps, the encoder module and positional encoding, from Alfredo Canziani's NYU notes.\n    \n      tidyverseragg\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Custom chips: is it working?\n    Broadcom against NVIDIA in three numbers: growth, quarterly revenue and a forecast that custom chips could out-ship GPUs by 2028.\n    \n      tidyverseragg\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Classification is geometry\n    Alfredo Canziani's notes on how networks stretch space, with every transformation computed in R.\n    \n      tidyverseragg\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    SQL, meet the grammar of graphics\n    Posit's ggsql, clause by clause: a SQL query that draws a chart, with the ggplot2 twin of every layer.\n    \n      tidyverseragg\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    From threshold logic to deep learning\n    Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs.\n    \n      ggplot2\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    More compute, lower error\n    Illustrative scaling laws on a log-log scale, after Kaplan et al. (2020) and Hoffmann et al. (2022).\n    \n      ggplot2ggtext\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Simpson's paradox: water usage\n    Why an \"average\" misleads: data centres versus golf courses, globally and locally.\n    \n      tidyverseggtextpatchwork\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Let the data speak\n    The same numbers on two axes: how a truncated scale turns a 4% change into a dramatic story.\n    \n      ggplot2patchwork\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Toyota diesel: V6 versus V8\n    Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque.\n    \n      tidyverseggtext\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Wildfires in South Africa\n    Ten days of NASA FIRMS fire detections, 16 to 25 August 2023, animated with gganimate. This is the last frame.\n    \n      tidyversesfgganimateggmap\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    UK tech hubs\n    Eight UK tech hubs by activity score, coloured by tier and labelled with each hub's specialisations.\n    \n      tidyversesfrnaturalearthggrepel\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Marriage age in Europe\n    A globe-style map of the average age women marry across Europe, from Eurostat data.\n    \n      tidyversesfeurostatrnaturalearth\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Greenhouse gas emissions\n    Emissions by country income group, in megatonnes of CO₂ equivalent per year.\n    \n      tidyplotstidyverse\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Life expectancy by continent\n    A Gapminder heat map of mean life expectancy from 1952 to 2007.\n    \n      tidyplotsgapminder\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    Palmer penguins\n    Gentoo penguins' size advantage: body mass against flipper length by species and sex.\n    \n      tidyverseggtextpatchworkpalmerpenguins\n      Code\n    \n  \n\n\n\n  \n    \n  \n  \n    ggforce annotations\n    Shorter flippers versus longer reach, with outliers called out using ggforce and tidyclust.\n    \n      ggforcetidyclustggtext\n      Code\n    \n  \n\n\n\n\nNo matching items\n\n\n\n\n\n\n Back to top"
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "Small, tested tools that fill a gap I kept running into. Each installs from GitHub with one line.\n\n\n\n\n  \n  \n    R package\n    \n    A small, tested framework for multi-armed bandit experiments: environments, classic policies, one replicated experiment engine and tidy results. Includes a 5G NR link adaptation case study.\n    remotes::install_github(\"RProDigest/banditlab\")\n    reinforcement learningbanditsggplot2\n    DocsCode\n  \n\n\n\n  \n  \n    R package and Shiny app\n    \n    Link geometry for non-terrestrial networks: slant range, delay and free-space path loss to two satellites from one handset, on a spherical Earth. Runs in the browser with webR.\n    remotes::install_github(\"RProDigest/LeoScope\")\n    satelliteNTNShinywebR\n    Try itCode\n  \n\n\n\n  \n  \n    R package\n    \n    Weaves buildings, streets, zones, points of interest, transit feeds and flows into typed spatial graphs, and exports them to igraph, tidygraph, spdep or PyTorch Geometric.\n    remotes::install_github(\"RProDigest/cityloom\")\n    GeoAIsfgraphs\n    Code\n  \n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "projects.html#r-packages",
+    "href": "projects.html#r-packages",
+    "title": "Projects",
+    "section": "",
+    "text": "Small, tested tools that fill a gap I kept running into. Each installs from GitHub with one line.\n\n\n\n\n  \n  \n    R package\n    \n    A small, tested framework for multi-armed bandit experiments: environments, classic policies, one replicated experiment engine and tidy results. Includes a 5G NR link adaptation case study.\n    remotes::install_github(\"RProDigest/banditlab\")\n    reinforcement learningbanditsggplot2\n    DocsCode\n  \n\n\n\n  \n  \n    R package and Shiny app\n    \n    Link geometry for non-terrestrial networks: slant range, delay and free-space path loss to two satellites from one handset, on a spherical Earth. Runs in the browser with webR.\n    remotes::install_github(\"RProDigest/LeoScope\")\n    satelliteNTNShinywebR\n    Try itCode\n  \n\n\n\n  \n  \n    R package\n    \n    Weaves buildings, streets, zones, points of interest, transit feeds and flows into typed spatial graphs, and exports them to igraph, tidygraph, spdep or PyTorch Geometric.\n    remotes::install_github(\"RProDigest/cityloom\")\n    GeoAIsfgraphs\n    Code\n  \n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "projects.html#apps-and-analyses",
+    "href": "projects.html#apps-and-analyses",
+    "title": "Projects",
+    "section": "Apps and analyses",
+    "text": "Apps and analyses\nApplied work, each with its code on GitHub.\n\n\n\n\n  \n  \n    Visual notes\n    ggplot-musings\n    Explanatory data visualisations in R and the tidyverse, including visual notes on deep learning lectures. Every chart ships with its code.\n    \n    ggplot2tidyversedata viz\n    GalleryCode\n  \n\n\n\n  \n  \n    Python Shiny app\n    Takealot shopper insights\n    Shopper segmentation with KMeans and purchase-intent prediction with XGBoost, explained with SHAP, in a live Shiny for Python app. MSc Data Analytics capstone.\n    \n    XGBoostSHAPclustering\n    Live appCode\n  \n\n\n\n  \n  \n    Analysis\n    German credit risk with mlr3\n    XGBoost tuned by Bayesian optimisation in mlr3, evaluated with ROC and precision-recall curves: ROC AUC 0.774 and average precision 0.632 against a 0.32 baseline.\n    \n    mlr3XGBoostcredit risk\n    Code\n  \n\n\n\n  \n  \n    Geospatial analysis\n    UK tech hubs\n    The data ecology of UK tech clusters, with interactive mapview maps of London and Manchester and a comparison of the two cities.\n    \n    sfmapviewggplot2\n    Code\n  \n\n\n\n  \n  \n    Animated map\n    Wildfires in South Africa\n    An animated map of NASA FIRMS fire detections across South Africa, built with sf, ggplot2 and gganimate.\n    \n    gganimatesfNASA FIRMS\n    Code\n  \n\n\n\n\nNo matching items\n\n\nMore of my code, including course work and smaller experiments, is on GitHub."
+  },
+  {
+    "objectID": "contact.html",
+    "href": "contact.html",
+    "title": "Contact",
+    "section": "",
+    "text": "EmailRProDigest@protonmail.com\nLinkedInMubanga Nsofu\nX@RProDigest\nGitHubRProDigest\n\n\nFound a mistake in a post or some code? Opening an issue on the relevant GitHub repository is the quickest way to get it fixed.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer.\n\n\n\n\n\n\n Back to top"
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html",
+    "href": "blog/2026-12-wilson-intervals/index.html",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "",
+    "text": "The short version With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with prop.test(x, n, correct = FALSE).\nNetwork KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.\nThis post shows where it breaks and what to use instead."
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html#the-textbook-interval",
+    "href": "blog/2026-12-wilson-intervals/index.html#the-textbook-interval",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "The textbook interval",
+    "text": "The textbook interval\nFor \\(x\\) events out of \\(n\\) attempts, the estimate is \\(\\hat p = x/n\\). The Wald interval is\n\\[\n\\hat p \\pm z\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}},\n\\]\nwith \\(z = 1.96\\) for 95%. It comes from treating \\(\\hat p\\) as normally distributed, which the Central Limit Theorem allows when \\(n\\) is large and \\(p\\) is not close to 0 or 1.\nCall drop rates are close to 0 almost by design. Here is a cell that carried 40 calls in an hour and dropped one:\n\nx &lt;- 1\nn &lt;- 40\np_hat &lt;- x / n\nz &lt;- qnorm(0.975)\n\nwald &lt;- p_hat + c(-1, 1) * z * sqrt(p_hat * (1 - p_hat) / n)\nround(wald, 4)\n#&gt; [1] -0.0234  0.0734\n\nThe lower limit is negative, which is impossible for a rate. With zero drops it is worse: \\(\\hat p = 0\\) and the interval collapses to the single point \\([0, 0]\\), claiming perfect certainty from 40 calls."
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html#the-wilson-interval",
+    "href": "blog/2026-12-wilson-intervals/index.html#the-wilson-interval",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "The Wilson interval",
+    "text": "The Wilson interval\nEdwin Wilson’s 1927 interval inverts the score test instead of plugging \\(\\hat p\\) into the variance. Its centre is pulled towards one half and its width never collapses:\n\\[\n\\frac{\\hat p + \\dfrac{z^2}{2n}}{1 + \\dfrac{z^2}{n}}\n\\;\\pm\\;\n\\frac{z}{1 + \\dfrac{z^2}{n}}\\sqrt{\\frac{\\hat p(1-\\hat p)}{n} + \\frac{z^2}{4n^2}}\n\\]\nYou do not need to type it. Base R’s prop.test() without the continuity correction returns exactly this interval:\n\nwilson &lt;- function(x, n, conf = 0.95) {\n  prop.test(x, n, conf.level = conf, correct = FALSE)$conf.int[1:2]\n}\n\nround(wilson(1, 40), 4)\n#&gt; [1] 0.0044 0.1288\nround(wilson(0, 40), 4)\n#&gt; [1] 0.0000 0.0876\n\nOne drop in 40 calls is consistent with a true drop rate anywhere from about 0.4% to 12.9%. That is the honest answer, and it tells you this cell needs more data before anyone tunes it."
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html#how-often-does-each-interval-contain-the-truth",
+    "href": "blog/2026-12-wilson-intervals/index.html#how-often-does-each-interval-contain-the-truth",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "How often does each interval contain the truth?",
+    "text": "How often does each interval contain the truth?\nA 95% interval should contain the true rate in 95% of samples. For a proportion we can compute that coverage exactly, by summing the binomial probability of every count whose interval contains the true \\(p\\).\n\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\n\ncoverage &lt;- function(p, n, method) {\n  x &lt;- 0:n\n  ci &lt;- switch(method,\n    Wald = {\n      ph &lt;- x / n\n      se &lt;- sqrt(ph * (1 - ph) / n)\n      cbind(ph - z * se, ph + z * se)\n    },\n    Wilson = t(vapply(x, wilson, numeric(2), n = n))\n  )\n  inside &lt;- ci[, 1] &lt;= p & p &lt;= ci[, 2]\n  sum(dbinom(x, n, p)[inside])\n}\n\ngrid &lt;- expand_grid(p = seq(0.002, 0.15, by = 0.001),\n                    method = c(\"Wald\", \"Wilson\")) |&gt;\n  rowwise() |&gt;\n  mutate(coverage = coverage(p, n = 50, method = method)) |&gt;\n  ungroup()\n\ngrid |&gt;\n  group_by(method) |&gt;\n  summarise(mean_coverage = mean(coverage), worst = min(coverage))\n#&gt; # A tibble: 2 x 3\n#&gt;   method mean_coverage  worst\n#&gt;   &lt;chr&gt;          &lt;dbl&gt;  &lt;dbl&gt;\n#&gt; 1 Wald           0.824 0.0952\n#&gt; 2 Wilson         0.954 0.861\n\n\nokabe_ito &lt;- c(Wald = \"#D55E00\", Wilson = \"#0072B2\")\n\np &lt;- ggplot(grid, aes(p, coverage, colour = method)) +\n  geom_hline(yintercept = 0.95, linetype = \"dashed\", colour = \"grey45\") +\n  geom_line(linewidth = 0.8) +\n  annotate(\"text\", x = 0.15, y = 0.957, label = \"Target: 95%\",\n           hjust = 1, vjust = 0, size = 3.6, colour = \"grey30\") +\n  scale_x_continuous(\"True rate\", labels = scales::label_percent()) +\n  scale_y_continuous(\"Coverage\", labels = scales::label_percent(),\n                     limits = c(0, 1)) +\n  scale_colour_manual(values = okabe_ito, name = NULL) +\n  labs(title = \"With 50 attempts, the Wald interval misses far too often\",\n       subtitle = \"Exact coverage of nominal 95% intervals for a binomial proportion\") +\n  theme_minimal(base_size = 13, base_family = \"Inter\") +\n  theme(plot.title = element_text(face = \"bold\"),\n        plot.title.position = \"plot\",\n        legend.position = \"top\", legend.justification = \"left\",\n        panel.grid.minor = element_blank())\np\n\n\n\n\n\n\n\nFigure 1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%.\n\n\n\n\n\nAveraged over true rates from 0.2% to 15%, the Wald interval contains the truth only 82% of the time, and at its worst about 10%. The Wilson interval averages 95%, with a worst case of 86%.\nTwo things stand out. The Wald interval’s coverage collapses at low rates, which is exactly where drop rates live. And both lines saw-tooth, because the binomial is discrete; Wilson’s teeth just sit around the target instead of far below it."
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html#what-to-do-in-practice",
+    "href": "blog/2026-12-wilson-intervals/index.html#what-to-do-in-practice",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "What to do in practice",
+    "text": "What to do in practice\n\nReport Wilson intervals for rate KPIs, at least when \\(n\\hat p\\) or \\(n(1-\\hat p)\\) is under about 10. prop.test(x, n, correct = FALSE) is enough.\nRank cells by the upper limit, not the point estimate, when you are hunting for bad cells. A cell at 0/12 and a cell at 3/900 should not be treated alike.\nAsk for more traffic before acting. If the interval spans the target, the honest finding is “not enough data yet”.\nIf you need an interval that never under-covers, binom.test() gives the Clopper-Pearson interval. It is conservative, so expect wider bars."
+  },
+  {
+    "objectID": "blog/2026-12-wilson-intervals/index.html#further-reading",
+    "href": "blog/2026-12-wilson-intervals/index.html#further-reading",
+    "title": "Wald or Wilson? Honest error bars for low-traffic cells",
+    "section": "Further reading",
+    "text": "Further reading\n\nWilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209-212.\nBrown, L. D., Cai, T. T. and DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical Science, 16(2), 101-133."
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html",
+    "href": "blog/2026-12-first-bandit-experiment/index.html",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "",
+    "text": "The short version An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.\nSuppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.\nA multi-armed bandit treats the same problem as a running decision. At every step it picks one option (an arm), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: regret, the reward you gave up compared with always playing the best arm.\nI wrote banditlab to make these experiments small, reproducible and tidy. Here is a first one."
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#three-settings-unknown-success-rates",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#three-settings-unknown-success-rates",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "Three settings, unknown success rates",
+    "text": "Three settings, unknown success rates\nThe environment holds the true rates. The policies never see them.\n\nlibrary(banditlab)\nlibrary(ggplot2)\n\nenv &lt;- bandit_bernoulli(c(setting_a = 0.20, setting_b = 0.25, setting_c = 0.32))\nenv\n#&gt; &lt;bernoulli_environment&gt; 3 arms: setting_a, setting_b, setting_c\n#&gt; expected rewards:\n#&gt; setting_a setting_b setting_c \n#&gt;      0.20      0.25      0.32 \n#&gt; optimal arm(s): setting_c"
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#four-ways-to-choose",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#four-ways-to-choose",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "Four ways to choose",
+    "text": "Four ways to choose\npolicy_random() picks uniformly at random, which is exactly an even three-way split. The other three learn as they go.\n\npolicies &lt;- list(\n  even_split = policy_random(),\n  epsilon    = policy_epsilon_greedy(epsilon = 0.1),\n  ucb        = policy_ucb1(),\n  thompson   = policy_thompson()\n)"
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#run-it-many-times",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#run-it-many-times",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "Run it, many times",
+    "text": "Run it, many times\nA single run of a random process proves nothing, so the engine replicates. One seed controls everything, and every policy faces the same random stream in replicate r, so the comparison is paired.\n\nresult &lt;- run_experiment(\n  env, policies,\n  horizon = 2000,\n  replications = 100,\n  seed = 2026,\n  checkpoints = seq(100, 2000, by = 100)\n)\nsummary(result)\n#&gt; # A tibble: 4 x 8\n#&gt;   policy     replications mean_regret median_regret regret_q025 regret_q975\n#&gt; * &lt;chr&gt;             &lt;int&gt;       &lt;dbl&gt;         &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;\n#&gt; 1 even_split          100       127.          127.       122.         131. \n#&gt; 2 epsilon             100        35.3          20.3       12.2        140. \n#&gt; 3 ucb                 100        67.3          65.7       47.3         86.3\n#&gt; 4 thompson            100        25.7          22.8        6.79        61.7\n#&gt; # i 2 more variables: mean_reward &lt;dbl&gt;, mean_optimal_share &lt;dbl&gt;"
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#what-it-looks-like",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#what-it-looks-like",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "What it looks like",
+    "text": "What it looks like\n\np &lt;- autoplot(result, metric = \"cumulative_regret\") +\n  labs(title = \"Learning policies give up far less than an even split\") +\n  theme(plot.title.position = \"plot\")\np\n\n\n\n\n\n\n\nFigure 1: Cumulative regret over 2,000 decisions, across 100 replicates.\n\n\n\n\n\n\nautoplot(result, metric = \"optimal_action_share\")\n\n\n\n\n\n\n\nFigure 2: Share of decisions that went to the best setting.\n\n\n\n\n\nThe even split’s regret grows in a straight line, because it never stops sending two thirds of the traffic to the weaker settings. The learning policies bend. In this run, Thompson sampling and epsilon-greedy send most decisions to the best setting within a few hundred steps, while UCB1 keeps exploring and is still near 60% at step 2,000.\nLook at the width of epsilon-greedy’s band too. In some replicates it settles on the wrong setting early and stays there, which is why its mean regret in the summary (35) sits well above its median (20). Averages hide that kind of risk, so it pays to look at the spread."
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#how-big-is-the-gap",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#how-big-is-the-gap",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "How big is the gap?",
+    "text": "How big is the gap?\nBecause the replicates are paired, we can compare each policy with the even split replicate by replicate.\n\ncmp &lt;- compare_policies(result, baseline = \"even_split\")\naggregate(difference ~ policy, data = cmp, FUN = mean)\n#&gt;     policy difference\n#&gt; 1  epsilon   -91.6090\n#&gt; 2 thompson  -101.1621\n#&gt; 3      ucb   -59.6165\n\nOver 2,000 decisions, every learning policy has far lower regret than the even split: between about 60 and 100 fewer expected successes given up. Because each replicate is paired, you can also look at the full distribution of difference rather than just its mean."
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#where-bandits-fit-in-a-network",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#where-bandits-fit-in-a-network",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "Where bandits fit in a network",
+    "text": "Where bandits fit in a network\nBandits suit decisions that repeat quickly and pay back fast: link adaptation, choosing among a few parameter presets, picking a content or codec option. They are a poor fit when the reward arrives days later or when one bad choice is costly, because they learn by trying.\nFor a radio example, the banditlab article Bandits for RAN optimisation: 5G NR link adaptation compares bandit policies with a static CQI rule and outer-loop link adaptation, in stationary and drifting channels."
+  },
+  {
+    "objectID": "blog/2026-12-first-bandit-experiment/index.html#try-it",
+    "href": "blog/2026-12-first-bandit-experiment/index.html#try-it",
+    "title": "Stop splitting traffic evenly: a first bandit experiment in R",
+    "section": "Try it",
+    "text": "Try it\n# install.packages(\"remotes\")\nremotes::install_github(\"RProDigest/banditlab\")\nThen change the rates, the horizon or the policies above and see how the picture moves. Closer rates make the problem harder: try 0.30 against 0.32 and watch how long each policy takes to tell them apart."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "I’m Mubanga Nsofu, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I’ve spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nI started this site to share what I’ve learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as @RProDigest.\n\n\n\n\nML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse\n\n\n\n\n\n  VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today\n\n\n\n\n\n  MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia\n\n\n\n\nMy paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book.\n\n\n\nI’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page.\n\n\n\nR, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
+    "objectID": "about.html#what-i-work-on",
+    "href": "about.html#what-i-work-on",
+    "title": "About",
+    "section": "",
+    "text": "ML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse"
+  },
+  {
+    "objectID": "about.html#career-path",
+    "href": "about.html#career-path",
+    "title": "About",
+    "section": "",
+    "text": "VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today"
+  },
+  {
+    "objectID": "about.html#education",
+    "href": "about.html#education",
+    "title": "About",
+    "section": "",
+    "text": "MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia"
+  },
+  {
+    "objectID": "about.html#publications",
+    "href": "about.html#publications",
+    "title": "About",
+    "section": "",
+    "text": "My paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book."
+  },
+  {
+    "objectID": "about.html#tools-i-reach-for",
+    "href": "about.html#tools-i-reach-for",
+    "title": "About",
+    "section": "",
+    "text": "R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html",
+    "href": "blog/2026-12-leo-slant-range/index.html",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "",
+    "text": "The short version Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.\nDirect-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the slant range: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#the-geometry",
+    "href": "blog/2026-12-leo-slant-range/index.html#the-geometry",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "The geometry",
+    "text": "The geometry\nPut the Earth’s centre, the handset and the satellite in one triangle. With Earth radius \\(R\\), altitude \\(h\\) and elevation angle \\(\\varepsilon\\) above the local horizon, the law of cosines gives the slant range\n\\[\nd = \\sqrt{(R + h)^2 - R^2\\cos^2\\varepsilon} \\;-\\; R\\sin\\varepsilon .\n\\]\nAt \\(\\varepsilon = 90^\\circ\\) this is just \\(h\\). As the satellite sinks towards the horizon, \\(d\\) grows quickly.\nFrom \\(d\\) follow the two numbers a link budget needs. The one-way propagation delay is \\(d/c\\), and the free-space path loss is\n\\[\n\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{4\\pi d f}{c}\\right)\\ \\text{dB}.\n\\]"
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#in-r",
+    "href": "blog/2026-12-leo-slant-range/index.html#in-r",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "In R",
+    "text": "In R\n\nR_earth &lt;- 6371          # km\nc_light &lt;- 299792.458    # km/s\n\nslant_range &lt;- function(elev_deg, h_km, R = R_earth) {\n  e &lt;- elev_deg * pi / 180\n  sqrt((R + h_km)^2 - (R * cos(e))^2) - R * sin(e)\n}\n\nlink &lt;- function(elev_deg, h_km = 550, f_mhz = 2000) {\n  d &lt;- slant_range(elev_deg, h_km)\n  data.frame(\n    elevation_deg = elev_deg,\n    range_km      = round(d),\n    one_way_ms    = round(1000 * d / c_light, 2),\n    fspl_dB       = round(20 * log10(4 * pi * (d * 1e3) * (f_mhz * 1e6) / (c_light * 1e3)), 1)\n  )\n}\n\nlink(c(90, 60, 30, 20, 10), h_km = 550, f_mhz = 2000)\n#&gt;   elevation_deg range_km one_way_ms fspl_dB\n#&gt; 1            90      550       1.83   153.3\n#&gt; 2            60      627       2.09   154.4\n#&gt; 3            30      993       3.31   158.4\n#&gt; 4            20     1294       4.31   160.7\n#&gt; 5            10     1815       6.05   163.6\n\nFor a satellite at 550 km on a 2 GHz carrier, dropping from overhead to 10° elevation more than triples the distance and adds about 10 dB of path loss. That is the margin a handset has to find, or the coverage you lose, near the edge of a beam."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
+    "href": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "Why not assume a flat Earth?",
+    "text": "Why not assume a flat Earth?\nA flat-Earth model gives \\(d = h / \\sin\\varepsilon\\). It is fine overhead and wrong near the horizon, where the Earth’s curvature lifts the satellite away from the observer’s tangent plane.\n\nlibrary(ggplot2)\n\ncurve &lt;- data.frame(elevation = seq(5, 90, by = 0.5))\ncurve$Spherical &lt;- slant_range(curve$elevation, 550)\ncurve$Flat &lt;- 550 / sin(curve$elevation * pi / 180)\nlong &lt;- tidyr::pivot_longer(curve, -elevation, names_to = \"model\", values_to = \"range_km\")\n\np &lt;- ggplot(long, aes(elevation, range_km, colour = model)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(Spherical = \"#0072B2\", Flat = \"#D55E00\"), name = NULL) +\n  scale_x_continuous(\"Elevation angle (degrees)\", breaks = seq(10, 90, 10)) +\n  scale_y_continuous(\"Slant range (km)\", labels = scales::label_comma()) +\n  labs(title = \"Near the horizon, a flat Earth overstates the distance\",\n       subtitle = \"Satellite at 550 km altitude\") +\n  theme_minimal(base_size = 13, base_family = \"Inter\") +\n  theme(plot.title = element_text(face = \"bold\"), plot.title.position = \"plot\",\n        legend.position = \"top\", legend.justification = \"left\",\n        panel.grid.minor = element_blank())\np\n\n\n\n\n\n\n\nFigure 1: Slant range to a satellite at 550 km, on a spherical and a flat Earth.\n\n\n\n\n\n\nelev &lt;- c(60, 30, 20, 10)\nsph  &lt;- slant_range(elev, 550)\nflat &lt;- 550 / sin(elev * pi / 180)\ndata.frame(elevation_deg = elev, flat_overstates_by = sprintf(\"%.0f%%\", 100 * (flat / sph - 1)))\n#&gt;   elevation_deg flat_overstates_by\n#&gt; 1            60                 1%\n#&gt; 2            30                11%\n#&gt; 3            20                24%\n#&gt; 4            10                75%"
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
+    "href": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "A few cautions",
+    "text": "A few cautions\n\nThese are vacuum, straight-line numbers. Atmospheric and rain loss, antenna patterns and polarisation come on top.\nThe one-way delay here is handset to satellite. With a transparent (bent-pipe) payload, the path to the base station continues down to a gateway, so the service delay is longer.\nThe satellite moves at about 7.6 km/s at this altitude, so the range, delay and Doppler shift all change during a call."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
+    "href": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "Explore it interactively",
+    "text": "Explore it interactively\nLeoScope is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install."
+  },
+  {
+    "objectID": "index.html#three-ways-in",
+    "href": "index.html#three-ways-in",
+    "title": "Mubanga Nsofu",
+    "section": "Three ways in",
+    "text": "Three ways in\nPick the thread that matches what you’re working on."
+  },
+  {
+    "objectID": "index.html#charts-that-explain-an-idea-at-a-glance",
+    "href": "index.html#charts-that-explain-an-idea-at-a-glance",
+    "title": "Mubanga Nsofu",
+    "section": "Charts that explain an idea at a glance",
+    "text": "Charts that explain an idea at a glance\nClick any chart to see it full size. Each one lists the packages behind it and links to its code."
+  },
+  {
+    "objectID": "index.html#tools-ive-built",
+    "href": "index.html#tools-ive-built",
+    "title": "Mubanga Nsofu",
+    "section": "Tools I’ve built",
+    "text": "Tools I’ve built\nR packages for bandit experiments, satellite link geometry and urban graphs. Install any of them from GitHub."
+  },
+  {
+    "objectID": "index.html#latest-posts",
+    "href": "index.html#latest-posts",
+    "title": "Mubanga Nsofu",
+    "section": "Latest posts",
+    "text": "Latest posts"
+  },
+  {
+    "objectID": "index.html#about-me-in-a-minute",
+    "href": "index.html#about-me-in-a-minute",
+    "title": "Mubanga Nsofu",
+    "section": "About me in a minute",
+    "text": "About me in a minute\nI’ve worked in mobile networks for more than 20 years, on the vendor, chipset and operator sides. Today I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nThis site is where I share what I learn, in the form I find most useful: a short explanation, a chart that makes the idea obvious, and code you can run.\nI’m also looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and 6G networks. If you supervise in this area, here is what I have in mind.\nMore about me"
+  },
+  {
+    "objectID": "index.html#questions-ideas-or-a-talk-invitation",
+    "href": "index.html#questions-ideas-or-a-talk-invitation",
+    "title": "Mubanga Nsofu",
+    "section": "Questions, ideas or a talk invitation?",
+    "text": "Questions, ideas or a talk invitation?\nI enjoy hearing what others are doing with R and network data. If a post helped, or you’d like a tutorial on something, get in touch."
+  },
+  {
+    "objectID": "publications.html",
+    "href": "publications.html",
+    "title": "Publications and books",
+    "section": "",
+    "text": "IEEE GLOBECOM 2018\n\n\nPaper link to add"
+  },
+  {
+    "objectID": "publications.html#peer-reviewed-papers",
+    "href": "publications.html#peer-reviewed-papers",
+    "title": "Publications and books",
+    "section": "",
+    "text": "IEEE GLOBECOM 2018\n\n\nPaper link to add"
+  },
+  {
+    "objectID": "publications.html#dissertation",
+    "href": "publications.html#dissertation",
+    "title": "Publications and books",
+    "section": "MSc dissertation",
+    "text": "MSc dissertation\n\nMSc Data Science, with Distinction · University of East London · 2026\n\nTowards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation\nAsks whether offline reinforcement learning can cut 5G energy use without training on a live network. A surrogate model of the network is paired with three offline RL agents (TD3+BC, IQL and CQL), trained on historical network data from the Huawei/ITU AI for Good challenge. A conference paper based on it, Dual-Engine Offline RL Framework for Energy Optimisation in 5G RAN, is in preparation."
+  },
+  {
+    "objectID": "publications.html#talks-and-presentations",
+    "href": "publications.html#talks-and-presentations",
+    "title": "Publications and books",
+    "section": "Talks and presentations",
+    "text": "Talks and presentations\n\nIEEE RRSA meeting, after the IEEE Open RAN Summit · 2 December 2026\n\nOne rApp on any O-RAN RIC\nAsokan Ram, Mubanga Nsofu and Rao S. Yenamandra. Presented remotely by Asokan Ram. The full paper behind the talk is Twin-in-the-Loop rApp on a Virtual RIC for O-RAN.\n\n\n\nFourth Annual Online Unicaf Master’s Conference · November 2026\n\nTowards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation\nMy MSc dissertation work, presented at the conference. Nominated for the Best Presentation Award, one of three nominees from the School of Sciences, Health Sciences, Technology and Engineering."
+  },
+  {
+    "objectID": "publications.html#software-and-data",
+    "href": "publications.html#software-and-data",
+    "title": "Publications and books",
+    "section": "Software and data",
+    "text": "Software and data\n\nZenodo · software · 21 November 2026\n\nTerrestrial to NTN Explorer: measured terrestrial service and computed satellite passes, for any place and date\nRao S. Yenamandra, Asokan Ram and Mubanga Nsofu. CC BY 4.0. DOI: 10.5281/zenodo.24411040"
+  },
+  {
+    "objectID": "publications.html#in-preparation",
+    "href": "publications.html#in-preparation",
+    "title": "Publications and books",
+    "section": "In preparation",
+    "text": "In preparation\n\nDraft paper\n\nSemantic encoders with latent prediction for IoT over satellite channels\nMubanga Nsofu, Rao S. Yenamandra, Sameer Lalwani and Asokan Ram."
+  },
+  {
+    "objectID": "publications.html#books",
+    "href": "publications.html#books",
+    "title": "Publications and books",
+    "section": "Books",
+    "text": "Books\n\nForthcoming\n\nAdaptive Bandit Methods with R\nTeaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package."
+  },
+  {
+    "objectID": "about.html#phd",
+    "href": "about.html#phd",
+    "title": "About",
+    "section": "",
+    "text": "I’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page."
+  }
+]
