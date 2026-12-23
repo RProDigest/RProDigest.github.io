@@ -77,6 +77,97 @@
     "text": "Further reading\n\nWilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. Journal of the American Statistical Association, 22(158), 209-212.\nBrown, L. D., Cai, T. T. and DasGupta, A. (2001). Interval estimation for a binomial proportion. Statistical Science, 16(2), 101-133."
   },
   {
+    "objectID": "blog/2026-12-leo-slant-range/index.html",
+    "href": "blog/2026-12-leo-slant-range/index.html",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "",
+    "text": "The short version Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.\nDirect-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the slant range: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#the-geometry",
+    "href": "blog/2026-12-leo-slant-range/index.html#the-geometry",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "The geometry",
+    "text": "The geometry\nPut the Earth’s centre, the handset and the satellite in one triangle. With Earth radius \\(R\\), altitude \\(h\\) and elevation angle \\(\\varepsilon\\) above the local horizon, the law of cosines gives the slant range\n\\[\nd = \\sqrt{(R + h)^2 - R^2\\cos^2\\varepsilon} \\;-\\; R\\sin\\varepsilon .\n\\]\nAt \\(\\varepsilon = 90^\\circ\\) this is just \\(h\\). As the satellite sinks towards the horizon, \\(d\\) grows quickly.\nFrom \\(d\\) follow the two numbers a link budget needs. The one-way propagation delay is \\(d/c\\), and the free-space path loss is\n\\[\n\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{4\\pi d f}{c}\\right)\\ \\text{dB}.\n\\]"
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#in-r",
+    "href": "blog/2026-12-leo-slant-range/index.html#in-r",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "In R",
+    "text": "In R\n\nR_earth &lt;- 6371          # km\nc_light &lt;- 299792.458    # km/s\n\nslant_range &lt;- function(elev_deg, h_km, R = R_earth) {\n  e &lt;- elev_deg * pi / 180\n  sqrt((R + h_km)^2 - (R * cos(e))^2) - R * sin(e)\n}\n\nlink &lt;- function(elev_deg, h_km = 550, f_mhz = 2000) {\n  d &lt;- slant_range(elev_deg, h_km)\n  data.frame(\n    elevation_deg = elev_deg,\n    range_km      = round(d),\n    one_way_ms    = round(1000 * d / c_light, 2),\n    fspl_dB       = round(20 * log10(4 * pi * (d * 1e3) * (f_mhz * 1e6) / (c_light * 1e3)), 1)\n  )\n}\n\nlink(c(90, 60, 30, 20, 10), h_km = 550, f_mhz = 2000)\n#&gt;   elevation_deg range_km one_way_ms fspl_dB\n#&gt; 1            90      550       1.83   153.3\n#&gt; 2            60      627       2.09   154.4\n#&gt; 3            30      993       3.31   158.4\n#&gt; 4            20     1294       4.31   160.7\n#&gt; 5            10     1815       6.05   163.6\n\nFor a satellite at 550 km on a 2 GHz carrier, dropping from overhead to 10° elevation more than triples the distance and adds about 10 dB of path loss. That is the margin a handset has to find, or the coverage you lose, near the edge of a beam."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
+    "href": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "Why not assume a flat Earth?",
+    "text": "Why not assume a flat Earth?\nA flat-Earth model gives \\(d = h / \\sin\\varepsilon\\). It is fine overhead and wrong near the horizon, where the Earth’s curvature lifts the satellite away from the observer’s tangent plane.\n\nlibrary(ggplot2)\n\ncurve &lt;- data.frame(elevation = seq(5, 90, by = 0.5))\ncurve$Spherical &lt;- slant_range(curve$elevation, 550)\ncurve$Flat &lt;- 550 / sin(curve$elevation * pi / 180)\nlong &lt;- tidyr::pivot_longer(curve, -elevation, names_to = \"model\", values_to = \"range_km\")\n\np &lt;- ggplot(long, aes(elevation, range_km, colour = model)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(Spherical = \"#0072B2\", Flat = \"#D55E00\"), name = NULL) +\n  scale_x_continuous(\"Elevation angle (degrees)\", breaks = seq(10, 90, 10)) +\n  scale_y_continuous(\"Slant range (km)\", labels = scales::label_comma()) +\n  labs(title = \"Near the horizon, a flat Earth overstates the distance\",\n       subtitle = \"Satellite at 550 km altitude\") +\n  theme_minimal(base_size = 13, base_family = \"Inter\") +\n  theme(plot.title = element_text(face = \"bold\"), plot.title.position = \"plot\",\n        legend.position = \"top\", legend.justification = \"left\",\n        panel.grid.minor = element_blank())\np\n\n\n\n\n\n\n\nFigure 1: Slant range to a satellite at 550 km, on a spherical and a flat Earth.\n\n\n\n\n\n\nelev &lt;- c(60, 30, 20, 10)\nsph  &lt;- slant_range(elev, 550)\nflat &lt;- 550 / sin(elev * pi / 180)\ndata.frame(elevation_deg = elev, flat_overstates_by = sprintf(\"%.0f%%\", 100 * (flat / sph - 1)))\n#&gt;   elevation_deg flat_overstates_by\n#&gt; 1            60                 1%\n#&gt; 2            30                11%\n#&gt; 3            20                24%\n#&gt; 4            10                75%"
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
+    "href": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "A few cautions",
+    "text": "A few cautions\n\nThese are vacuum, straight-line numbers. Atmospheric and rain loss, antenna patterns and polarisation come on top.\nThe one-way delay here is handset to satellite. With a transparent (bent-pipe) payload, the path to the base station continues down to a gateway, so the service delay is longer.\nThe satellite moves at about 7.6 km/s at this altitude, so the range, delay and Doppler shift all change during a call."
+  },
+  {
+    "objectID": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
+    "href": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
+    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
+    "section": "Explore it interactively",
+    "text": "Explore it interactively\nLeoScope is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "I’m Mubanga Nsofu, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I’ve spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nI started this site to share what I’ve learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as @RProDigest.\n\n\n\n\nML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse\n\n\n\n\n\n  VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today\n\n\n\n\n\n  MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia\n\n\n\n\nMy paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book.\n\n\n\nI’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page.\n\n\n\nR, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
+    "objectID": "about.html#what-i-work-on",
+    "href": "about.html#what-i-work-on",
+    "title": "About",
+    "section": "",
+    "text": "ML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse"
+  },
+  {
+    "objectID": "about.html#career-path",
+    "href": "about.html#career-path",
+    "title": "About",
+    "section": "",
+    "text": "VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today"
+  },
+  {
+    "objectID": "about.html#education",
+    "href": "about.html#education",
+    "title": "About",
+    "section": "",
+    "text": "MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia"
+  },
+  {
+    "objectID": "about.html#publications",
+    "href": "about.html#publications",
+    "title": "About",
+    "section": "",
+    "text": "My paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book."
+  },
+  {
+    "objectID": "about.html#phd",
+    "href": "about.html#phd",
+    "title": "About",
+    "section": "",
+    "text": "I’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page."
+  },
+  {
+    "objectID": "about.html#tools-i-reach-for",
+    "href": "about.html#tools-i-reach-for",
+    "title": "About",
+    "section": "",
+    "text": "R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
     "objectID": "blog/2026-12-first-bandit-experiment/index.html",
     "href": "blog/2026-12-first-bandit-experiment/index.html",
     "title": "Stop splitting traffic evenly: a first bandit experiment in R",
@@ -133,95 +224,53 @@
     "text": "Try it\n# install.packages(\"remotes\")\nremotes::install_github(\"RProDigest/banditlab\")\nThen change the rates, the horizon or the policies above and see how the picture moves. Closer rates make the problem harder: try 0.30 against 0.32 and watch how long each policy takes to tell them apart."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "blog/2026-12-r-data-science-digest/index.html",
+    "href": "blog/2026-12-r-data-science-digest/index.html",
+    "title": "R and data science digest, December 2026",
     "section": "",
-    "text": "I’m Mubanga Nsofu, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I’ve spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nI started this site to share what I’ve learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as @RProDigest.\n\n\n\n\nML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse\n\n\n\n\n\n  VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today\n\n\n\n\n\n  MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia\n\n\n\n\nMy paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book.\n\n\n\nI’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page.\n\n\n\nR, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+    "text": "The short version The biggest news for satellite GeoAI is NVIDIA’s open GeoNeMo toolkit and sits 2.0.0 in R; for ggplot work it is ggtypst, which renders Typst text and maths inside plots.\nThis digest covers 1 to 23 December 2026, plus a few late-November items that landed in December digests."
   },
   {
-    "objectID": "about.html#what-i-work-on",
-    "href": "about.html#what-i-work-on",
-    "title": "About",
-    "section": "",
-    "text": "ML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse"
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#top-picks",
+    "href": "blog/2026-12-r-data-science-digest/index.html#top-picks",
+    "title": "R and data science digest, December 2026",
+    "section": "Top picks",
+    "text": "Top picks\n\nNVIDIA GeoNeMo (1 Dec): an open toolkit for building geospatial foundation models and agents, with GPU geospatial and radar libraries (cuGeo, cuRF) and model-tuning tools. Why it matters: a ready path to fine-tune foundation models on satellite imagery for site selection and building detection, with Esri, Planet and Clay among the partners working with it.\nsits 2.0.0 (listed in the rOpenSci December digest, 16 Dec): a major release of the R package for satellite image time series and Earth observation data cubes. Why it matters: the most complete R-native way to classify land use change over time, which feeds settlement growth and demand signals.\nggtypst 0.2.1 (post 15 Dec): renders Typst text and formulas in ggplot2 with geom_typst() and element_typst(), with no separate Typst or LaTeX install. Why it matters: Quarto/Typst papers and blog posts can carry plots whose labels and maths match the document font. It is on R-universe, not CRAN.\nQuarto 1.11.10 security update (21 Dec): fixes two flaws in quarto preview, one of which let a website you visit control a running preview, the other exposed port 8000 on all interfaces for Shiny documents. Why it matters: if you preview Quarto daily, upgrading to 1.11.10 (or 1.12.4 pre-release) is worth doing now.\nGSMA Open Telco AI 2.5 (18 Dec): four AT&T-built open telecom models (30B LLM, 740M embedding, 1B reranker, 26B decision model) for standards reading, fault troubleshooting and network operations. Why it matters: a telecom-tuned retrieval stack you could run on premises for a RAN configuration or optimisation advisory agent.\nSamsung and Intel AI-powered vRAN (22 Dec): commercial-ready vRAN on Intel Xeon 6 running AI channel classifiers and AI link adaptation on the same CPUs. Why it matters: AI-RAN on CPUs, not only GPUs, is a cheaper route for operators in African markets; Samsung’s field figures are about 20% more downlink throughput.\nPositron 2026.12 SQL support (17 Dec): per-file database connections with schema-aware completions, diagnostics and query runs, on by default; Data Connections leaves preview. Why it matters: KPI and counter work against databases can stay in one IDE, and {sql} and {ggsql} Quarto cells get the same help.\n3GPP TSG #114 in Boston (7 to 11 Dec): 6G migration options narrowed, and the 6G core will use one intent-handling function with no standard interfaces to AI agents in Release 21. Why it matters: it sets how far AI agents can reach into 6G networks, which frames agentic AI use cases and papers."
   },
   {
-    "objectID": "about.html#career-path",
-    "href": "about.html#career-path",
-    "title": "About",
-    "section": "",
-    "text": "VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today"
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#r-packages-and-tooling",
+    "href": "blog/2026-12-r-data-science-digest/index.html#r-packages-and-tooling",
+    "title": "R and data science digest, December 2026",
+    "section": "R packages and tooling",
+    "text": "R packages and tooling\nMost December R news is maintenance releases; the useful new arrivals are routing, fast nearest-neighbour search and Python-side tidymodels tools.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n21 Dec\nR Weekly 2026-W52\nLatest weekly roundup: new and updated CRAN packages and posts\nThe source for most rows below\n\n\n21 Dec\npeabiru 0.1.0\nNew CRAN package for multimodal routing on OpenStreetMap and GTFS networks\nWorth a look for route planning and travel-time features\n\n\n21 Dec\nfaissR 0.1\nNew CRAN package for nearest neighbours, prediction and clustering with FAISS\nFast similarity search over embeddings or cell features in R\n\n\n21 Dec\ndbscan 1.3.1\nUpdate to density-based clustering\nCommon tool for clustering sites, users or drive-test points\n\n\n17 Dec\nmlfeatures with scikit-learn\nPosit post on using mlfeatures recipes inside scikit-learn pipelines, cross-validation and tuning\nRecipes-style preprocessing for the Python side of mixed R and Python projects\n\n\n16 Dec\nBioconductor moves to R-Universe\nBioconductor is moving its build, review and release workflows onto R-Universe (via the rOpenSci digest)\nR-Universe is becoming core infrastructure, a good home for packages that are not yet on CRAN\n\n\n16 Dec\nPointblank 1.x for Python\nData validation library: validation plans, scheduled runs and training-data checks\nAutomated quality checks on KPI feeds before models use them\n\n\n15 Dec\nuseR! and LatinR 2027\nJoint conference in Santiago, Chile, 20 to 23 July 2027; call for proposals opened 15 Dec\nA venue for talks on R packages\n\n\n3 Dec\nmarimo 0.26.1\nLatest marimo notebook release\nKeeps marimo and molab simulation notebooks current\n\n\nNov\ncovr 4.0.0\nFaster package_coverage() and report(), plus coverage for Rust code\nQuicker test coverage runs for packages\n\n\n28 Nov\nOctober 2026 Top 40 New CRAN Packages\nMonthly pick of new packages, including controlledburn (exact polygon rasterising), gaussianprocesses and foresightr (rolling-origin forecast backtests)\nforesightr suits KPI forecasting checks; controlledburn suits raster coverage work\n\n\n\nrOpenSci software peer review is paused from 18 Dec 2026 to 4 Jan 2027, so any submission waits until January."
   },
   {
-    "objectID": "about.html#education",
-    "href": "about.html#education",
-    "title": "About",
-    "section": "",
-    "text": "MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia"
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#ggplot2-and-data-visualisation",
+    "href": "blog/2026-12-r-data-science-digest/index.html#ggplot2-and-data-visualisation",
+    "title": "R and data science digest, December 2026",
+    "section": "ggplot2 and data visualisation",
+    "text": "ggplot2 and data visualisation\nggplot2 itself only had a hotfix this month; the interesting work is in extensions and table tools.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n21 Dec\nggthemes 8.0.0\nMajor update of the extra themes, scales and geoms package\nCheck themed plots after upgrading, since a major version can change defaults\n\n\n21 Dec\ntinytable 0.20.0\nTable package update with new DOCX styling and interactive tables\nClean tables beside plots in Quarto, Word and HTML\n\n\n21 Dec\nWhy two aligned plots can still be 4 mm off\nPost using ggforma to measure and fix a panel misalignment between ggplot2 and lattice\nA good technique piece for multi-panel figures in papers\n\n\n15 Dec\nggtypst 0.2.1\nTypst text and maths in ggplot2, Rust backend, LaTeX maths via MiTeX\nMatches plot typography to Typst documents; native glyphs need ragg, png() or cairo_pdf()\n\n\n3 Dec\nggplot2 4.0.5\nHotfix for 4.0.4: plots again accept aesthetic mappings that extensions reclass as uneval with S7 1.0.0\nUpgrade if an extension broke after 4.0.4\n\n\n28 Nov\nggfourfold\nNew ggplot2 layer for fourfold displays of 2x2 tables (from the October Top 40)\nA tidy way to show before-and-after or pass/fail splits"
   },
   {
-    "objectID": "about.html#publications",
-    "href": "about.html#publications",
-    "title": "About",
-    "section": "",
-    "text": "My paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book."
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#geoai-and-geospatial-data-science",
+    "href": "blog/2026-12-r-data-science-digest/index.html#geoai-and-geospatial-data-science",
+    "title": "R and data science digest, December 2026",
+    "section": "GeoAI and geospatial data science",
+    "text": "GeoAI and geospatial data science\nOpen Earth-observation foundation models and the tooling to fine-tune them moved forward on several fronts; none of the items is Africa-specific.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n21 Dec\nterra 1.9-67\nUpdate to the core R raster and vector package (listed in R Weekly W52)\nRaster pipelines built on it should re-run tests after updating\n\n\n16 Dec\nsits 2.0.0\nMajor release for satellite image time series and data cubes in R\nLand use change over time, in R, for settlement and demand signals\n\n\n8 Dec\nDual-branch adaptation of geospatial foundation models\narXiv paper adapting pretrained foundation models to segment satellite image time series, code released\nA method for adding the time dimension to a foundation model you already use\n\n\n7 Dec\nCopernicus global soil moisture\nSurface Soil Moisture and Soil Water Index now global at about 1 km, consistent from 2015\nFree covariate for agriculture and rural demand models across Africa\n\n\n2 Dec\nOGC WCPS 1.2 public comment\nProposed datacube processing standard for gridded data; comments due 1 Jan 2027\nSignals where datacube query standards are heading\n\n\n1 Dec\nNVIDIA GeoNeMo\nOpen toolkit for geospatial foundation models and agents, with cuGeo and cuRF\nFine-tuning path for satellite GeoAI; no licence or GitHub repo named on the launch page yet\n\n\n30 Nov\ngeoai-py 0.44.2\nPython package for AI on satellite imagery, aerial photos and vector data (MIT, Python 3.12+)\nQuick building and object extraction for prototypes\n\n\n18 Nov\nAi2 and Taylor Geospatial partnership\nOpen benchmarks for comparing EO foundation models, the OlmoEarth model family and an expanded Fields of The World dataset\nGives a fair way to choose between foundation models before you commit\n\n\nIn review\ncsquares\nR package for the c-Squares spatial grid query system, seeking rOpenSci reviewers\nPossible grid alternative for spatial indexing\n\n\n\nThe Earth Observation Essentials newsletter of 7 Dec and the International Geospatial Digest of 15 Dec carry the wider market news, such as new SAR satellites from ICEYE and Umbra."
   },
   {
-    "objectID": "about.html#phd",
-    "href": "about.html#phd",
-    "title": "About",
-    "section": "",
-    "text": "I’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page."
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#telecom-ai",
+    "href": "blog/2026-12-r-data-science-digest/index.html#telecom-ai",
+    "title": "R and data science digest, December 2026",
+    "section": "Telecom AI",
+    "text": "Telecom AI\nDecember’s telecom AI news is about AI moving into commercial RAN and operations, and 3GPP fencing how far AI agents reach into 6G.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\nAmdocs and NVIDIA RAN agents\nAI agents for multivendor RAN planning and optimisation: energy saving, traffic steering and cell outage compensation, built on Nemotron\nNo operator deployments announced yet\n\n\n23 Dec\nDeutsche Telekom AI in the mobile core\nIn-call voice translation in 17 languages and call summaries, live in Germany and Greece, with Mavenir\nShows operators selling AI as a network service, not only using it internally\n\n\n22 Dec\nSamsung and Intel AI vRAN\nAI channel classifiers and AI link adaptation on Intel Xeon 6, commercial-ready\nCPU-based AI-RAN; Samsung reports about 20% more downlink throughput and 69% better uplink coverage on line-of-sight cells in its own trials\n\n\n22 Dec\n3GPP TSG #114 summary\nBoston plenaries (7 to 11 Dec): MRSS stays the main 5G-to-6G path, one intent-handling function in the 6G core, no standard core-to-AI-agent interfaces in Release 21\nSets the limits for agentic AI papers and use cases; optional AI in connectivity procedures returns at SA#115 in March 2027\n\n\n21 Dec\nEricsson on the 6G RAN architecture\nExplains the agreed AI/ML data collection framework linking the 6G RAN and OAM over streaming interfaces\nTells you where training data for RAN models will come from in 6G\n\n\n18 Dec\nGSMA Open Telco AI 2.5\nFour AT&T open telecom models, with training and inference code on GitHub\nA telecom retrieval and reasoning stack for advisory agents; the article names no licence, so check before commercial use\n\n\n21 Oct\nNVIDIA and Nokia AI-RAN with operators\nGTC Berlin: T-Mobile’s first commercial AI-RAN call, and nine EMEA operators building NVIDIA infrastructure, including Cassava in Africa\nOlder, but the African reference point for AI-RAN; Cassava is expanding\n\n\n\nNo dated O-RAN Alliance announcement on AI turned up for December 2026."
   },
   {
-    "objectID": "about.html#tools-i-reach-for",
-    "href": "about.html#tools-i-reach-for",
-    "title": "About",
-    "section": "",
-    "text": "R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html",
-    "href": "blog/2026-12-leo-slant-range/index.html",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "",
-    "text": "The short version Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.\nDirect-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the slant range: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky."
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html#the-geometry",
-    "href": "blog/2026-12-leo-slant-range/index.html#the-geometry",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "The geometry",
-    "text": "The geometry\nPut the Earth’s centre, the handset and the satellite in one triangle. With Earth radius \\(R\\), altitude \\(h\\) and elevation angle \\(\\varepsilon\\) above the local horizon, the law of cosines gives the slant range\n\\[\nd = \\sqrt{(R + h)^2 - R^2\\cos^2\\varepsilon} \\;-\\; R\\sin\\varepsilon .\n\\]\nAt \\(\\varepsilon = 90^\\circ\\) this is just \\(h\\). As the satellite sinks towards the horizon, \\(d\\) grows quickly.\nFrom \\(d\\) follow the two numbers a link budget needs. The one-way propagation delay is \\(d/c\\), and the free-space path loss is\n\\[\n\\text{FSPL} = 20\\log_{10}\\!\\left(\\frac{4\\pi d f}{c}\\right)\\ \\text{dB}.\n\\]"
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html#in-r",
-    "href": "blog/2026-12-leo-slant-range/index.html#in-r",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "In R",
-    "text": "In R\n\nR_earth &lt;- 6371          # km\nc_light &lt;- 299792.458    # km/s\n\nslant_range &lt;- function(elev_deg, h_km, R = R_earth) {\n  e &lt;- elev_deg * pi / 180\n  sqrt((R + h_km)^2 - (R * cos(e))^2) - R * sin(e)\n}\n\nlink &lt;- function(elev_deg, h_km = 550, f_mhz = 2000) {\n  d &lt;- slant_range(elev_deg, h_km)\n  data.frame(\n    elevation_deg = elev_deg,\n    range_km      = round(d),\n    one_way_ms    = round(1000 * d / c_light, 2),\n    fspl_dB       = round(20 * log10(4 * pi * (d * 1e3) * (f_mhz * 1e6) / (c_light * 1e3)), 1)\n  )\n}\n\nlink(c(90, 60, 30, 20, 10), h_km = 550, f_mhz = 2000)\n#&gt;   elevation_deg range_km one_way_ms fspl_dB\n#&gt; 1            90      550       1.83   153.3\n#&gt; 2            60      627       2.09   154.4\n#&gt; 3            30      993       3.31   158.4\n#&gt; 4            20     1294       4.31   160.7\n#&gt; 5            10     1815       6.05   163.6\n\nFor a satellite at 550 km on a 2 GHz carrier, dropping from overhead to 10° elevation more than triples the distance and adds about 10 dB of path loss. That is the margin a handset has to find, or the coverage you lose, near the edge of a beam."
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
-    "href": "blog/2026-12-leo-slant-range/index.html#why-not-assume-a-flat-earth",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "Why not assume a flat Earth?",
-    "text": "Why not assume a flat Earth?\nA flat-Earth model gives \\(d = h / \\sin\\varepsilon\\). It is fine overhead and wrong near the horizon, where the Earth’s curvature lifts the satellite away from the observer’s tangent plane.\n\nlibrary(ggplot2)\n\ncurve &lt;- data.frame(elevation = seq(5, 90, by = 0.5))\ncurve$Spherical &lt;- slant_range(curve$elevation, 550)\ncurve$Flat &lt;- 550 / sin(curve$elevation * pi / 180)\nlong &lt;- tidyr::pivot_longer(curve, -elevation, names_to = \"model\", values_to = \"range_km\")\n\np &lt;- ggplot(long, aes(elevation, range_km, colour = model)) +\n  geom_line(linewidth = 0.9) +\n  scale_colour_manual(values = c(Spherical = \"#0072B2\", Flat = \"#D55E00\"), name = NULL) +\n  scale_x_continuous(\"Elevation angle (degrees)\", breaks = seq(10, 90, 10)) +\n  scale_y_continuous(\"Slant range (km)\", labels = scales::label_comma()) +\n  labs(title = \"Near the horizon, a flat Earth overstates the distance\",\n       subtitle = \"Satellite at 550 km altitude\") +\n  theme_minimal(base_size = 13, base_family = \"Inter\") +\n  theme(plot.title = element_text(face = \"bold\"), plot.title.position = \"plot\",\n        legend.position = \"top\", legend.justification = \"left\",\n        panel.grid.minor = element_blank())\np\n\n\n\n\n\n\n\nFigure 1: Slant range to a satellite at 550 km, on a spherical and a flat Earth.\n\n\n\n\n\n\nelev &lt;- c(60, 30, 20, 10)\nsph  &lt;- slant_range(elev, 550)\nflat &lt;- 550 / sin(elev * pi / 180)\ndata.frame(elevation_deg = elev, flat_overstates_by = sprintf(\"%.0f%%\", 100 * (flat / sph - 1)))\n#&gt;   elevation_deg flat_overstates_by\n#&gt; 1            60                 1%\n#&gt; 2            30                11%\n#&gt; 3            20                24%\n#&gt; 4            10                75%"
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
-    "href": "blog/2026-12-leo-slant-range/index.html#a-few-cautions",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "A few cautions",
-    "text": "A few cautions\n\nThese are vacuum, straight-line numbers. Atmospheric and rain loss, antenna patterns and polarisation come on top.\nThe one-way delay here is handset to satellite. With a transparent (bent-pipe) payload, the path to the base station continues down to a gateway, so the service delay is longer.\nThe satellite moves at about 7.6 km/s at this altitude, so the range, delay and Doppler shift all change during a call."
-  },
-  {
-    "objectID": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
-    "href": "blog/2026-12-leo-slant-range/index.html#explore-it-interactively",
-    "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
-    "section": "Explore it interactively",
-    "text": "Explore it interactively\nLeoScope is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install."
+    "objectID": "blog/2026-12-r-data-science-digest/index.html#notes-on-sources",
+    "href": "blog/2026-12-r-data-science-digest/index.html#notes-on-sources",
+    "title": "R and data science digest, December 2026",
+    "section": "Notes on sources",
+    "text": "Notes on sources\n\nDates are when each item was published, or when R Weekly or rOpenSci listed it where the package page itself could not be read.\nThe sits 2.0.0 release page and the sf CRAN page could not be read while I put this together, so the sits entry rests on the rOpenSci digest and sf is left out.\nField results in the Samsung and Intel item come from Samsung’s own analysis, as the Intel article states."
   },
   {
     "objectID": "index.html#three-ways-in",
