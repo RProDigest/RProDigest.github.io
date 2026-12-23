@@ -336,6 +336,13 @@
     "text": "MSc dissertation\n\nMSc Data Science, with Distinction · University of East London · 2026\n\nTowards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation\nAsks whether offline reinforcement learning can cut 5G energy use without training on a live network. A surrogate model of the network is paired with three offline RL agents (TD3+BC, IQL and CQL), trained on historical network data from the Huawei/ITU AI for Good challenge. A conference paper based on it, Dual-Engine Offline RL Framework for Energy Optimisation in 5G RAN, is in preparation."
   },
   {
+    "objectID": "publications.html#books",
+    "href": "publications.html#books",
+    "title": "Publications and books",
+    "section": "Books",
+    "text": "Books\n\nBook · Under review\n\nAdaptive Bandit Methods with R\nMubanga Nsofu.\nTeaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package: package on GitHub · package website."
+  },
+  {
     "objectID": "publications.html#talks-and-presentations",
     "href": "publications.html#talks-and-presentations",
     "title": "Publications and books",
@@ -355,12 +362,5 @@
     "title": "Publications and books",
     "section": "In preparation",
     "text": "In preparation\n\nDraft paper\n\nSemantic encoders with latent prediction for IoT over satellite channels\nMubanga Nsofu, Rao S. Yenamandra, Sameer Lalwani and Asokan Ram."
-  },
-  {
-    "objectID": "publications.html#books",
-    "href": "publications.html#books",
-    "title": "Publications and books",
-    "section": "Books",
-    "text": "Books\n\nForthcoming\n\nAdaptive Bandit Methods with R\nTeaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package."
   }
 ]
