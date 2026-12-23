@@ -67,6 +67,7 @@ format:
     theme:
       light: [cosmo, assets/theme.scss]
       dark: [cosmo, assets/theme-dark.scss]
+    respect-user-color-scheme: true
     css: assets/site.css
     toc: false
     smooth-scroll: true
