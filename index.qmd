@@ -184,7 +184,7 @@ I'm also looking for a part-time PhD in safe offline reinforcement learning for 
   <li><div><span class="lbl">Vendor</span><strong>Huawei and ZTE</strong><span class="d">Network equipment</span></div></li>
   <li><div><span class="lbl">Chipset</span><strong>Qualcomm</strong><span class="d">Twelve years</span></div></li>
   <li><div><span class="lbl">Operator</span><strong>Mobile network operator</strong><span class="d">Network optimisation with data science</span></div></li>
-  <li><div><span class="lbl">Research</span><strong>IEEE GLOBECOM 2018</strong><span class="d">End-to-end wireless performance from application quality indicators</span></div></li>
+  <li><div><span class="lbl">Research</span><strong>Papers, talks, software and a book</strong><span class="d">IEEE GLOBECOM 2018 paper, MSc dissertation with Distinction, an O-RAN rApp talk at IEEE RRSA, the Terrestrial to NTN Explorer on Zenodo, a satellite IoT paper in preparation and a forthcoming book on bandits with R. <a href="publications.html">All publications</a></span></div></li>
 </ol>
 ```
 :::
