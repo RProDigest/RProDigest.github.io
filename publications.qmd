@@ -1,0 +1,74 @@
+---
+title: "Publications and books"
+description: "Papers, my MSc dissertation, talks, software and books, grouped by where each one stands."
+---
+
+## Peer-reviewed papers
+
+::: {.pub}
+[IEEE GLOBECOM 2018]{.venue}
+
+### End-to-end wireless network performance evaluation based on application quality indicators
+
+[Paper link to add]{.text-muted}
+:::
+
+<!-- TODO(Mubanga): add the IEEE Xplore link or DOI above, your co-authors, and your other IEEE papers as more .pub blocks. -->
+
+## MSc dissertation {#dissertation}
+
+::: {.pub}
+[MSc Data Science, with Distinction · University of East London · 2026]{.venue}
+
+### Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation
+
+Asks whether offline reinforcement learning can cut 5G energy use without training on a live network. A surrogate model of the network is paired with three offline RL agents (TD3+BC, IQL and CQL), trained on historical network data from the Huawei/ITU AI for Good challenge. A conference paper based on it, *Dual-Engine Offline RL Framework for Energy Optimisation in 5G RAN*, is in preparation.
+:::
+
+## Talks and presentations
+
+::: {.pub}
+[IEEE RRSA meeting, after the IEEE Open RAN Summit · 2 December 2026]{.venue}
+
+### One rApp on any O-RAN RIC
+
+Asokan Ram, Mubanga Nsofu and Rao S. Yenamandra. Presented remotely by Asokan Ram. The full paper behind the talk is *Twin-in-the-Loop rApp on a Virtual RIC for O-RAN*.
+:::
+
+::: {.pub}
+[Fourth Annual Online Unicaf Master's Conference · November 2026]{.venue}
+
+### Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation
+
+My MSc dissertation work, presented at the conference. Nominated for the Best Presentation Award, one of three nominees from the School of Sciences, Health Sciences, Technology and Engineering.
+:::
+
+## Software and data
+
+::: {.pub}
+[Zenodo · software · 21 November 2026]{.venue}
+
+### Terrestrial to NTN Explorer: measured terrestrial service and computed satellite passes, for any place and date
+
+Rao S. Yenamandra, Asokan Ram and Mubanga Nsofu. CC BY 4.0. DOI: [10.5281/zenodo.24411040](https://doi.org/10.5281/zenodo.24411040)
+:::
+
+## In preparation
+
+::: {.pub}
+[Draft paper]{.venue}
+
+### Semantic encoders with latent prediction for IoT over satellite channels
+
+Mubanga Nsofu, Rao S. Yenamandra, Sameer Lalwani and Asokan Ram.
+:::
+
+## Books
+
+::: {.pub}
+[Forthcoming]{.venue}
+
+### Adaptive Bandit Methods with R
+
+Teaches bandit algorithms by building transparent implementations in R. It is the companion to the [banditlab](https://github.com/RProDigest/banditlab) package.
+:::

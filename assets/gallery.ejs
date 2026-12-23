@@ -1,0 +1,19 @@
+```{=html}
+<div class="gallery">
+<% for (const item of items) { %>
+<figure class="gallery-item" data-group="<%= item.group %>">
+  <a href="<%- item.image %>" class="lightbox" data-gallery="visuals" data-title="<%= item.title %>" data-description="<%= item.description %>" aria-label="Open the full-size chart: <%= item.title %>">
+    <img src="<%- item.thumb %>" alt="<%= item.title %>: <%= item.description %>" loading="lazy" decoding="async" width="720" height="405">
+  </a>
+  <figcaption>
+    <strong><%= item.title %></strong>
+    <span class="desc"><%= item.description %></span>
+    <span class="meta">
+      <% for (const p of (item.packages || [])) { %><span class="pkg"><%= p %></span><% } %>
+      <a href="<%- item.code %>">Code</a>
+    </span>
+  </figcaption>
+</figure>
+<% } %>
+</div>
+```

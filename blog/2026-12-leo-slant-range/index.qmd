@@ -1,0 +1,112 @@
+---
+title: "How far away is that satellite? Slant range, delay and path loss for LEO"
+description: "A satellite 550 km up is not 550 km away unless it is overhead. The geometry behind non-terrestrial network links, in a dozen lines of R."
+date: 2026-12-22
+categories: [telecoms, satellite, R]
+image: thumbnail.png
+image-alt: "Slant range to a satellite at 550 km altitude against elevation angle, on a spherical and a flat Earth."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.
+:::
+
+
+Direct-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the **slant range**: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky.
+
+## The geometry
+
+Put the Earth's centre, the handset and the satellite in one triangle. With Earth radius $R$, altitude $h$ and elevation angle $\varepsilon$ above the local horizon, the law of cosines gives the slant range
+
+$$
+d = \sqrt{(R + h)^2 - R^2\cos^2\varepsilon} \;-\; R\sin\varepsilon .
+$$
+
+At $\varepsilon = 90^\circ$ this is just $h$. As the satellite sinks towards the horizon, $d$ grows quickly.
+
+From $d$ follow the two numbers a link budget needs. The one-way propagation delay is $d/c$, and the free-space path loss is
+
+$$
+\text{FSPL} = 20\log_{10}\!\left(\frac{4\pi d f}{c}\right)\ \text{dB}.
+$$
+
+## In R
+
+```{r}
+#| label: link
+R_earth <- 6371          # km
+c_light <- 299792.458    # km/s
+
+slant_range <- function(elev_deg, h_km, R = R_earth) {
+  e <- elev_deg * pi / 180
+  sqrt((R + h_km)^2 - (R * cos(e))^2) - R * sin(e)
+}
+
+link <- function(elev_deg, h_km = 550, f_mhz = 2000) {
+  d <- slant_range(elev_deg, h_km)
+  data.frame(
+    elevation_deg = elev_deg,
+    range_km      = round(d),
+    one_way_ms    = round(1000 * d / c_light, 2),
+    fspl_dB       = round(20 * log10(4 * pi * (d * 1e3) * (f_mhz * 1e6) / (c_light * 1e3)), 1)
+  )
+}
+
+link(c(90, 60, 30, 20, 10), h_km = 550, f_mhz = 2000)
+```
+
+For a satellite at 550 km on a 2 GHz carrier, dropping from overhead to 10° elevation more than triples the distance and adds about 10 dB of path loss. That is the margin a handset has to find, or the coverage you lose, near the edge of a beam.
+
+## Why not assume a flat Earth?
+
+A flat-Earth model gives $d = h / \sin\varepsilon$. It is fine overhead and wrong near the horizon, where the Earth's curvature lifts the satellite away from the observer's tangent plane.
+
+```{r}
+#| label: fig-slant
+#| fig-cap: "Slant range to a satellite at 550 km, on a spherical and a flat Earth."
+#| fig-alt: "Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster."
+library(ggplot2)
+
+curve <- data.frame(elevation = seq(5, 90, by = 0.5))
+curve$Spherical <- slant_range(curve$elevation, 550)
+curve$Flat <- 550 / sin(curve$elevation * pi / 180)
+long <- tidyr::pivot_longer(curve, -elevation, names_to = "model", values_to = "range_km")
+
+p <- ggplot(long, aes(elevation, range_km, colour = model)) +
+  geom_line(linewidth = 0.9) +
+  scale_colour_manual(values = c(Spherical = "#0072B2", Flat = "#D55E00"), name = NULL) +
+  scale_x_continuous("Elevation angle (degrees)", breaks = seq(10, 90, 10)) +
+  scale_y_continuous("Slant range (km)", labels = scales::label_comma()) +
+  labs(title = "Near the horizon, a flat Earth overstates the distance",
+       subtitle = "Satellite at 550 km altitude") +
+  theme_minimal(base_size = 13, base_family = "Inter") +
+  theme(plot.title = element_text(face = "bold"), plot.title.position = "plot",
+        legend.position = "top", legend.justification = "left",
+        panel.grid.minor = element_blank())
+p
+```
+
+```{r}
+#| label: save-thumbnail
+#| include: false
+ggsave("thumbnail.png", p, width = 8, height = 4.6, dpi = 150, bg = "white")
+```
+
+```{r}
+#| label: flat-error
+elev <- c(60, 30, 20, 10)
+sph  <- slant_range(elev, 550)
+flat <- 550 / sin(elev * pi / 180)
+data.frame(elevation_deg = elev, flat_overstates_by = sprintf("%.0f%%", 100 * (flat / sph - 1)))
+```
+
+## A few cautions
+
+- These are vacuum, straight-line numbers. Atmospheric and rain loss, antenna patterns and polarisation come on top.
+- The one-way delay here is handset to satellite. With a transparent (bent-pipe) payload, the path to the base station continues down to a gateway, so the service delay is longer.
+- The satellite moves at about 7.6 km/s at this altitude, so the range, delay and Doppler shift all change during a call.
+
+## Explore it interactively
+
+[LeoScope](https://rprodigest.github.io/LeoScope/) is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install.

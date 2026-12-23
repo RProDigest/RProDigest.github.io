@@ -1,0 +1,17 @@
+---
+title: "Contact"
+description: "Questions about a post, an idea for a tutorial, or a talk invitation? These are the best ways to reach me."
+---
+
+::: {.contact-list}
+- [<i class="bi bi-envelope" aria-hidden="true"></i><span>Email<small>RProDigest\@protonmail.com</small></span>](mailto:RProDigest@protonmail.com)
+- [<i class="bi bi-linkedin" aria-hidden="true"></i><span>LinkedIn<small>Mubanga Nsofu</small></span>](https://www.linkedin.com/in/mubanga-nsofu/)
+- [<i class="bi bi-twitter-x" aria-hidden="true"></i><span>X<small>\@RProDigest</small></span>](https://x.com/RProDigest)
+- [<i class="bi bi-github" aria-hidden="true"></i><span>GitHub<small>RProDigest</small></span>](https://github.com/RProDigest)
+:::
+
+Found a mistake in a post or some code? Opening an issue on the relevant GitHub repository is the quickest way to get it fixed.
+
+::: {.callout-note appearance="simple"}
+The views on this site are my own and do not represent any employer.
+:::

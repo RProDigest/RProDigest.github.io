@@ -1,0 +1,14 @@
+```{=html}
+<div class="post-rows list">
+<% for (const item of items) { %>
+<a class="post-row" href="<%- item.path %>" <%= metadataAttrs(item) %>>
+  <div>
+    <div class="kicker"><time class="listing-date"><%= item.date %></time><% if (item['reading-time']) { %><span><%= item['reading-time'] %> read</span><% } %><span class="cat"><%= (item.categories || []).slice(0,2).join(' · ') %></span></div>
+    <h3 class="listing-title"><%= item.title %></h3>
+    <p class="listing-description"><%= item.description %></p>
+  </div>
+  <% if (item.image) { %><div class="pthumb"><img src="<%- item.image %>" alt="" loading="lazy" decoding="async"></div><% } %>
+</a>
+<% } %>
+</div>
+```

@@ -1,0 +1,150 @@
+---
+title: "Wald or Wilson? Honest error bars for low-traffic cells"
+description: "One dropped call out of 40 is not a 2.5% drop rate you can trust. Why the textbook interval fails on small cells, and the one-line fix in base R."
+date: 2026-12-22
+categories: [statistics, telecoms, R]
+image: thumbnail.png
+image-alt: "Coverage of the Wald and Wilson 95% intervals for a proportion with 50 trials, against the true rate."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with `prop.test(x, n, correct = FALSE)`.
+:::
+
+
+Network KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.
+
+This post shows where it breaks and what to use instead.
+
+## The textbook interval
+
+For $x$ events out of $n$ attempts, the estimate is $\hat p = x/n$. The Wald interval is
+
+$$
+\hat p \pm z\sqrt{\frac{\hat p(1-\hat p)}{n}},
+$$
+
+with $z = 1.96$ for 95%. It comes from treating $\hat p$ as normally distributed, which the Central Limit Theorem allows when $n$ is large and $p$ is not close to 0 or 1.
+
+Call drop rates are close to 0 almost by design. Here is a cell that carried 40 calls in an hour and dropped one:
+
+```{r}
+#| label: wald-one-cell
+x <- 1
+n <- 40
+p_hat <- x / n
+z <- qnorm(0.975)
+
+wald <- p_hat + c(-1, 1) * z * sqrt(p_hat * (1 - p_hat) / n)
+round(wald, 4)
+```
+
+The lower limit is negative, which is impossible for a rate. With zero drops it is worse: $\hat p = 0$ and the interval collapses to the single point $[0, 0]$, claiming perfect certainty from 40 calls.
+
+## The Wilson interval
+
+Edwin Wilson's 1927 interval inverts the score test instead of plugging $\hat p$ into the variance. Its centre is pulled towards one half and its width never collapses:
+
+$$
+\frac{\hat p + \dfrac{z^2}{2n}}{1 + \dfrac{z^2}{n}}
+\;\pm\;
+\frac{z}{1 + \dfrac{z^2}{n}}\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}
+$$
+
+You do not need to type it. Base R's `prop.test()` without the continuity correction returns exactly this interval:
+
+```{r}
+#| label: wilson-one-cell
+wilson <- function(x, n, conf = 0.95) {
+  prop.test(x, n, conf.level = conf, correct = FALSE)$conf.int[1:2]
+}
+
+round(wilson(1, 40), 4)
+round(wilson(0, 40), 4)
+```
+
+One drop in 40 calls is consistent with a true drop rate anywhere from about 0.4% to 12.9%. That is the honest answer, and it tells you this cell needs more data before anyone tunes it.
+
+## How often does each interval contain the truth?
+
+A 95% interval should contain the true rate in 95% of samples. For a proportion we can compute that coverage exactly, by summing the binomial probability of every count whose interval contains the true $p$.
+
+```{r}
+#| label: coverage
+#| message: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+coverage <- function(p, n, method) {
+  x <- 0:n
+  ci <- switch(method,
+    Wald = {
+      ph <- x / n
+      se <- sqrt(ph * (1 - ph) / n)
+      cbind(ph - z * se, ph + z * se)
+    },
+    Wilson = t(vapply(x, wilson, numeric(2), n = n))
+  )
+  inside <- ci[, 1] <= p & p <= ci[, 2]
+  sum(dbinom(x, n, p)[inside])
+}
+
+grid <- expand_grid(p = seq(0.002, 0.15, by = 0.001),
+                    method = c("Wald", "Wilson")) |>
+  rowwise() |>
+  mutate(coverage = coverage(p, n = 50, method = method)) |>
+  ungroup()
+
+grid |>
+  group_by(method) |>
+  summarise(mean_coverage = mean(coverage), worst = min(coverage))
+```
+
+```{r}
+#| label: fig-coverage
+#| fig-cap: "Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."
+#| fig-alt: "Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down."
+okabe_ito <- c(Wald = "#D55E00", Wilson = "#0072B2")
+
+p <- ggplot(grid, aes(p, coverage, colour = method)) +
+  geom_hline(yintercept = 0.95, linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.8) +
+  annotate("text", x = 0.15, y = 0.957, label = "Target: 95%",
+           hjust = 1, vjust = 0, size = 3.6, colour = "grey30") +
+  scale_x_continuous("True rate", labels = scales::label_percent()) +
+  scale_y_continuous("Coverage", labels = scales::label_percent(),
+                     limits = c(0, 1)) +
+  scale_colour_manual(values = okabe_ito, name = NULL) +
+  labs(title = "With 50 attempts, the Wald interval misses far too often",
+       subtitle = "Exact coverage of nominal 95% intervals for a binomial proportion") +
+  theme_minimal(base_size = 13, base_family = "Inter") +
+  theme(plot.title = element_text(face = "bold"),
+        plot.title.position = "plot",
+        legend.position = "top", legend.justification = "left",
+        panel.grid.minor = element_blank())
+p
+```
+
+```{r}
+#| label: save-thumbnail
+#| include: false
+ggsave("thumbnail.png", p, width = 8, height = 4.6, dpi = 150, bg = "white")
+```
+
+Averaged over true rates from 0.2% to 15%, the Wald interval contains the truth only 82% of the time, and at its worst about 10%. The Wilson interval averages 95%, with a worst case of 86%.
+
+Two things stand out. The Wald interval's coverage collapses at low rates, which is exactly where drop rates live. And both lines saw-tooth, because the binomial is discrete; Wilson's teeth just sit around the target instead of far below it.
+
+## What to do in practice
+
+- **Report Wilson intervals for rate KPIs**, at least when $n\hat p$ or $n(1-\hat p)$ is under about 10. `prop.test(x, n, correct = FALSE)` is enough.
+- **Rank cells by the upper limit, not the point estimate**, when you are hunting for bad cells. A cell at 0/12 and a cell at 3/900 should not be treated alike.
+- **Ask for more traffic before acting.** If the interval spans the target, the honest finding is "not enough data yet".
+- If you need an interval that never under-covers, `binom.test()` gives the Clopper-Pearson interval. It is conservative, so expect wider bars.
+
+## Further reading
+
+- Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212.
+- Brown, L. D., Cai, T. T. and DasGupta, A. (2001). Interval estimation for a binomial proportion. *Statistical Science*, 16(2), 101-133.

@@ -1,0 +1,69 @@
+---
+title: "About"
+description: "Telecoms engineer and data scientist, based in Johannesburg."
+---
+
+::: {.about-grid}
+::: {.avatar .has-photo}
+```{=html}
+<picture><source srcset="images/mubanga.webp" type="image/webp"><img src="images/mubanga.jpg" alt="Mubanga Nsofu" width="640" height="800" loading="lazy" decoding="async"></picture>
+```
+:::
+
+::: {.about-body}
+I'm **Mubanga Nsofu**, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I've spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.
+
+I started this site to share what I've learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as **\@RProDigest**.
+
+<!-- TODO(Mubanga): add a sentence or two in your own words, for example why you write, or what you'd like readers to take away. -->
+
+## What I work on
+
+- **ML and AI-driven network optimisation:** LTE and 5G RAN performance, energy efficiency and data-driven tuning
+- **6G:** radio resource management (RRM) and energy saving, two of the topics I'm following most closely
+- **O-RAN and AI-RAN:** AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking
+- **Simulation with NVIDIA Sionna:** link- and system-level models of radio networks
+- **Reinforcement learning and world models:** bandits and RL for network control, and learned models of a network's dynamics to plan and train agents
+- **GeoAI and decision intelligence** for African markets
+- **R and data visualisation:** explanatory graphics built with the tidyverse
+
+## Career path
+
+```{=html}
+<ol class="steps" aria-label="Career path">
+  <li><div><span class="lbl">Vendor</span><strong>Huawei and ZTE</strong><span class="d">Network equipment vendor roles</span></div></li>
+  <li><div><span class="lbl">Chipset</span><strong>Qualcomm</strong><span class="d">Twelve years on the chipset side of mobile technology</span></div></li>
+  <li><div><span class="lbl">Operator</span><strong>Mobile network operator</strong><span class="d">Network optimisation with data science, today</span></div></li>
+</ol>
+```
+
+## Education
+
+```{=html}
+<ul class="edu">
+  <li><strong>MSc Data Science, with Distinction</strong><span>University of East London</span><a class="edu-note" href="publications.html#dissertation">Dissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)</a></li>
+  <li><strong>MSc Data Analytics, GPA 4.0/4.0</strong><span>Nexford University</span></li>
+  <li><strong>PGDip Big Data, with Merit</strong><span>University of Liverpool</span></li>
+  <li><strong>BEng Electrical Engineering</strong><span>University of Zambia</span></li>
+</ul>
+```
+
+## Publications
+
+My paper *End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators* appeared at IEEE GLOBECOM 2018. My MSc dissertation, [*Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation*](publications.qmd#dissertation), earned a Distinction at the University of East London in 2026. See [publications](publications.qmd) for my other papers, talks and book.
+
+## PhD and research collaboration {#phd}
+
+I'm a Research Coordinator at [AWI Labs (Applied Wireless Intelligence)](https://www.awilabs.xyz/), a research group working on AI-native wireless networks.
+
+I'm looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I'd be glad to hear from you through my [contact page](contact.qmd).
+
+## Tools I reach for
+
+R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.
+
+::: {.callout-note appearance="simple"}
+The views on this site are my own and do not represent any employer.
+:::
+:::
+:::

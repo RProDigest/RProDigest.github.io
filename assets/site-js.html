@@ -1,0 +1,47 @@
+<script>
+// Small enhancements: copy buttons for install commands, gallery filters, share links on posts.
+document.addEventListener('DOMContentLoaded', () => {
+  // Copy an install command
+  for (const btn of document.querySelectorAll('.copy-install')) {
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(code); btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i>'; btn.setAttribute('aria-label', 'Copied'); }
+      catch (e) { btn.innerHTML = '<i class="bi bi-x" aria-hidden="true"></i>'; }
+      setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i>'; }, 1600);
+    });
+  }
+
+  // Gallery filter chips, with counts
+  const chips = document.querySelectorAll('.chips button[data-filter]');
+  if (chips.length) {
+    const items = document.querySelectorAll('.gallery-item');
+    for (const b of chips) {
+      const f = b.dataset.filter;
+      const n = f === 'all' ? items.length : [...items].filter(i => i.dataset.group === f).length;
+      const s = document.createElement('span'); s.className = 'n'; s.textContent = n; b.appendChild(s);
+      b.addEventListener('click', () => {
+        for (const x of chips) x.setAttribute('aria-pressed', String(x === b));
+        for (const it of items) it.hidden = !(f === 'all' || it.dataset.group === f);
+      });
+    }
+  }
+
+  // Share links and a way back at the end of each post
+  if (document.body.classList.contains('page-post')) {
+    const main = document.querySelector('main.content');
+    if (main) {
+      const url = encodeURIComponent(location.href);
+      const title = encodeURIComponent(document.title);
+      const end = document.createElement('div');
+      end.className = 'post-end';
+      end.innerHTML =
+        '<a class="more-link" href="../index.html">More posts</a>' +
+        '<span class="share">Share' +
+        '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" aria-label="Share on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>' +
+        '<a href="https://x.com/intent/post?url=' + url + '&text=' + title + '" aria-label="Share on X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>' +
+        '</span>';
+      main.appendChild(end);
+    }
+  }
+});
+</script>

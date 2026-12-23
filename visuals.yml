@@ -1,0 +1,134 @@
+# One entry per chart. Captions follow the ggplot-musings README.
+# group: ai | telecoms | stories | maps     home: true puts it on the home page
+- title: "Why go deep?"
+  description: "Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction."
+  image: images/visuals/why-go-deep.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/why-go-deep-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Why%20go%20Deep"
+  group: ai
+  home: true
+- title: "AI-RAN is crossing the chasm"
+  description: "AI-RAN on the diffusion-of-innovations curve, with the three pillars that bridge Moore's chasm."
+  image: images/visuals/ai-ran-chasm.jpg
+  packages: [tidyverse, ggtext, patchwork]
+  thumb: images/visuals/ai-ran-chasm-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/AI%20RAN"
+  group: telecoms
+  home: true
+- title: "Attention is a soft lookup"
+  description: "Hard and soft attention maps, the encoder module and positional encoding, from Alfredo Canziani's NYU notes."
+  image: images/visuals/attention-transformer.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/attention-transformer-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Attention%20and%20the%20Transformer"
+  group: ai
+  home: true
+- title: "Custom chips: is it working?"
+  description: "Broadcom against NVIDIA in three numbers: growth, quarterly revenue and a forecast that custom chips could out-ship GPUs by 2028."
+  image: images/visuals/custom-chips.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/custom-chips-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Custom%20Chips"
+  group: telecoms
+  home: true
+- title: "Classification is geometry"
+  description: "Alfredo Canziani's notes on how networks stretch space, with every transformation computed in R."
+  image: images/visuals/space-stretching.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/space-stretching-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Linear%20Algebra%20and%20DataViz"
+  group: ai
+  home: true
+- title: "SQL, meet the grammar of graphics"
+  description: "Posit's ggsql, clause by clause: a SQL query that draws a chart, with the ggplot2 twin of every layer."
+  image: images/visuals/ggsql-grammar.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/ggsql-grammar-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/ggsql"
+  group: stories
+  home: true
+- title: "From threshold logic to deep learning"
+  description: "Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs."
+  image: images/visuals/ai-history.jpg
+  packages: [ggplot2]
+  thumb: images/visuals/ai-history-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/AI%20History"
+  group: ai
+- title: "More compute, lower error"
+  description: "Illustrative scaling laws on a log-log scale, after Kaplan et al. (2020) and Hoffmann et al. (2022)."
+  image: images/visuals/scaling-laws.jpg
+  packages: [ggplot2, ggtext]
+  thumb: images/visuals/scaling-laws-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Compute"
+  group: ai
+- title: "Simpson's paradox: water usage"
+  description: "Why an \"average\" misleads: data centres versus golf courses, globally and locally."
+  image: images/visuals/simpsons-paradox.jpg
+  packages: [tidyverse, ggtext, patchwork]
+  thumb: images/visuals/simpsons-paradox-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/DataCentreSimulation"
+  group: stories
+- title: "Let the data speak"
+  description: "The same numbers on two axes: how a truncated scale turns a 4% change into a dramatic story."
+  image: images/visuals/let-the-data-speak.jpg
+  packages: [ggplot2, patchwork]
+  thumb: images/visuals/let-the-data-speak-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Let%20The%20Data%20Speak"
+  group: stories
+- title: "Toyota diesel: V6 versus V8"
+  description: "Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque."
+  image: images/visuals/toyota-diesel.jpg
+  packages: [tidyverse, ggtext]
+  thumb: images/visuals/toyota-diesel-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Toyota%20Diesel"
+  group: stories
+- title: "Wildfires in South Africa"
+  description: "Ten days of NASA FIRMS fire detections, 16 to 25 August 2023, animated with gganimate. This is the last frame."
+  image: images/visuals/sa-wildfires.jpg
+  packages: [tidyverse, sf, gganimate, ggmap]
+  thumb: images/visuals/sa-wildfires-thumb.webp
+  code: "https://github.com/RProDigest/R-Maps-With-NASA-Data"
+  group: maps
+- title: "UK tech hubs"
+  description: "Eight UK tech hubs by activity score, coloured by tier and labelled with each hub's specialisations."
+  image: images/visuals/uk-tech-hubs.jpg
+  packages: [tidyverse, sf, rnaturalearth, ggrepel]
+  thumb: images/visuals/uk-tech-hubs-thumb.webp
+  code: "https://github.com/RProDigest/uk-tech-hubs-data-ecology"
+  group: maps
+- title: "Marriage age in Europe"
+  description: "A globe-style map of the average age women marry across Europe, from Eurostat data."
+  image: images/visuals/europe-marriage.jpg
+  packages: [tidyverse, sf, eurostat, rnaturalearth]
+  thumb: images/visuals/europe-marriage-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Globe_Plot_Europe"
+  group: maps
+- title: "Greenhouse gas emissions"
+  description: "Emissions by country income group, in megatonnes of CO₂ equivalent per year."
+  image: images/visuals/ghg-emissions.jpg
+  packages: [tidyplots, tidyverse]
+  thumb: images/visuals/ghg-emissions-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/TidyPlots"
+  group: stories
+- title: "Life expectancy by continent"
+  description: "A Gapminder heat map of mean life expectancy from 1952 to 2007."
+  image: images/visuals/life-expectancy.jpg
+  packages: [tidyplots, gapminder]
+  thumb: images/visuals/life-expectancy-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/TidyPlots"
+  group: stories
+- title: "Palmer penguins"
+  description: "Gentoo penguins' size advantage: body mass against flipper length by species and sex."
+  image: images/visuals/penguins.jpg
+  packages: [tidyverse, ggtext, patchwork, palmerpenguins]
+  thumb: images/visuals/penguins-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/penguins"
+  group: stories
+- title: "ggforce annotations"
+  description: "Shorter flippers versus longer reach, with outliers called out using ggforce and tidyclust."
+  image: images/visuals/ggforce-penguins.jpg
+  packages: [ggforce, tidyclust, ggtext]
+  thumb: images/visuals/ggforce-penguins-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/ggforce"
+  group: stories

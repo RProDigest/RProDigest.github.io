@@ -1,0 +1,119 @@
+---
+title: "Stop splitting traffic evenly: a first bandit experiment in R"
+description: "A fixed A/B/C test spends two thirds of its traffic on settings that lose. Multi-armed bandits learn while they earn. A worked example with banditlab."
+date: 2026-12-22
+categories: [reinforcement learning, R, telecoms]
+image: thumbnail.png
+image-alt: "Cumulative regret of four policies over 2,000 decisions: an even split grows fastest, Thompson sampling slowest."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.
+:::
+
+
+Suppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.
+
+A **multi-armed bandit** treats the same problem as a running decision. At every step it picks one option (an *arm*), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: **regret**, the reward you gave up compared with always playing the best arm.
+
+I wrote [banditlab](https://github.com/RProDigest/banditlab) to make these experiments small, reproducible and tidy. Here is a first one.
+
+## Three settings, unknown success rates
+
+The environment holds the true rates. The policies never see them.
+
+```{r}
+#| label: setup
+library(banditlab)
+library(ggplot2)
+
+env <- bandit_bernoulli(c(setting_a = 0.20, setting_b = 0.25, setting_c = 0.32))
+env
+```
+
+## Four ways to choose
+
+`policy_random()` picks uniformly at random, which is exactly an even three-way split. The other three learn as they go.
+
+```{r}
+#| label: policies
+policies <- list(
+  even_split = policy_random(),
+  epsilon    = policy_epsilon_greedy(epsilon = 0.1),
+  ucb        = policy_ucb1(),
+  thompson   = policy_thompson()
+)
+```
+
+## Run it, many times
+
+A single run of a random process proves nothing, so the engine replicates. One seed controls everything, and every policy faces the same random stream in replicate *r*, so the comparison is paired.
+
+```{r}
+#| label: run
+result <- run_experiment(
+  env, policies,
+  horizon = 2000,
+  replications = 100,
+  seed = 2026,
+  checkpoints = seq(100, 2000, by = 100)
+)
+summary(result)
+```
+
+## What it looks like
+
+```{r}
+#| label: fig-regret
+#| fig-cap: "Cumulative regret over 2,000 decisions, across 100 replicates."
+#| fig-alt: "Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten."
+p <- autoplot(result, metric = "cumulative_regret") +
+  labs(title = "Learning policies give up far less than an even split") +
+  theme(plot.title.position = "plot")
+p
+```
+
+```{r}
+#| label: save-thumbnail
+#| include: false
+ggsave("thumbnail.png", p, width = 8, height = 4.6, dpi = 150, bg = "white")
+```
+
+```{r}
+#| label: fig-share
+#| fig-cap: "Share of decisions that went to the best setting."
+#| fig-alt: "Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one."
+autoplot(result, metric = "optimal_action_share")
+```
+
+The even split's regret grows in a straight line, because it never stops sending two thirds of the traffic to the weaker settings. The learning policies bend. In this run, Thompson sampling and epsilon-greedy send most decisions to the best setting within a few hundred steps, while UCB1 keeps exploring and is still near 60% at step 2,000.
+
+Look at the width of epsilon-greedy's band too. In some replicates it settles on the wrong setting early and stays there, which is why its mean regret in the summary (35) sits well above its median (20). Averages hide that kind of risk, so it pays to look at the spread.
+
+## How big is the gap?
+
+Because the replicates are paired, we can compare each policy with the even split replicate by replicate.
+
+```{r}
+#| label: compare
+cmp <- compare_policies(result, baseline = "even_split")
+aggregate(difference ~ policy, data = cmp, FUN = mean)
+```
+
+Over 2,000 decisions, every learning policy has far lower regret than the even split: between about 60 and 100 fewer expected successes given up. Because each replicate is paired, you can also look at the full distribution of `difference` rather than just its mean.
+
+## Where bandits fit in a network
+
+Bandits suit decisions that repeat quickly and pay back fast: link adaptation, choosing among a few parameter presets, picking a content or codec option. They are a poor fit when the reward arrives days later or when one bad choice is costly, because they learn by trying.
+
+For a radio example, the banditlab article [Bandits for RAN optimisation: 5G NR link adaptation](https://rprodigest.github.io/banditlab/articles/nr-link-adaptation.html) compares bandit policies with a static CQI rule and outer-loop link adaptation, in stationary and drifting channels.
+
+## Try it
+
+```r
+# install.packages("remotes")
+remotes::install_github("RProDigest/banditlab")
+```
+
+Then change the rates, the horizon or the policies above and see how the picture moves. Closer rates make the problem harder: try 0.30 against 0.32 and watch how long each policy takes to tell them apart.

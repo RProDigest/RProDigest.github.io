@@ -1,0 +1,67 @@
+/*-- scss:defaults --*/
+// Brand: one deep signal blue plus neutrals. The Okabe-Ito palette stays inside the charts only.
+$brand: #0B5CAB;
+
+$ink:   #10141A;
+$muted: #4A5563;
+
+$body-bg: #FFFFFF;
+$body-color: $ink;
+$link-color: $brand;
+$primary: $brand;
+$secondary: $muted;
+$border-color: #E2E6EB;
+
+$font-family-sans-serif: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+$headings-font-family: "Schibsted Grotesk", "Atkinson Hyperlegible", system-ui, sans-serif;
+$font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-size-root: 18px;
+$line-height-base: 1.65;
+$headings-font-weight: 800;
+$headings-color: $ink;
+
+$navbar-bg: #FFFFFF;
+$navbar-fg: $ink;
+$navbar-hl: $brand;
+$footer-bg: #10141A;
+$footer-fg: #B8C2CE;
+
+$code-color: #10141A;
+$code-bg: #F4F6F8;
+$code-block-bg: #F4F6F8;
+$code-block-border-color: transparent;
+
+$border-radius: 10px;
+$btn-border-radius: 999px;
+
+/*-- scss:rules --*/
+// Rules shared by the light and dark themes.
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -0.022em; line-height: 1.1; }
+h2 { margin-top: 2.4rem; }
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 3px solid $brand; outline-offset: 3px; border-radius: 6px; }
+
+.navbar { border-bottom: 1px solid $border-color; padding-top: .5rem; padding-bottom: .5rem; }
+.navbar-brand { font-family: $headings-font-family; font-weight: 800; letter-spacing: -0.01em; }
+.navbar-logo { width: 34px; height: 34px; max-height: 34px; border-radius: 8px; }
+.navbar .nav-link { font-weight: 700; font-size: .95rem; }
+.navbar .nav-link.active { color: $brand !important; }
+.navbar-nav .nav-item:last-child .nav-link {
+  background: $brand; color: $body-bg !important; border-radius: 999px;
+  padding: .35rem 1rem !important; margin-left: .4rem;
+}
+@media (max-width: 991.98px) { .navbar-nav .nav-item:last-child .nav-link { display: inline-block; margin: .5rem 0 .2rem; } }
+
+.nav-footer { border-top: 0; font-size: .92rem; padding: 1.4rem 0; }
+.nav-footer a { color: #E8ECF1; }
+
+div.sourceCode, pre { border-radius: 12px; }
+pre code { font-size: .84rem; }
+code { font-size: .87em; font-variant-ligatures: none; }
+.callout, .callout.callout-style-default { border: 1px solid $border-color !important; border-radius: 12px; }
+blockquote, .blockquote { border-left: 0; border: 1px solid $border-color; border-radius: 12px; padding: 1rem 1.25rem; color: inherit; }
+::selection { background: rgba(11,92,171,.22); }
+html { scrollbar-color: #9AA6B4 transparent; }
+input, textarea { caret-color: $brand; accent-color: $brand; }
+

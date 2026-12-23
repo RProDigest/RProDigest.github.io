@@ -1,0 +1,32 @@
+---
+title: "Projects"
+description: "Open-source R packages, apps and analyses: bandit experiments, satellite link geometry, urban graphs, machine learning and maps."
+page-layout: full
+listing:
+  - id: packages
+    contents: projects.yml
+    template: assets/cards.ejs
+    include:
+      kind: package
+  - id: apps-analyses
+    contents: projects.yml
+    template: assets/cards.ejs
+    exclude:
+      kind: package
+---
+
+## R packages
+
+Small, tested tools that fill a gap I kept running into. Each installs from GitHub with one line.
+
+::: {#packages}
+:::
+
+## Apps and analyses
+
+Applied work, each with its code on GitHub.
+
+::: {#apps-analyses}
+:::
+
+More of my code, including course work and smaller experiments, is on [GitHub](https://github.com/RProDigest).

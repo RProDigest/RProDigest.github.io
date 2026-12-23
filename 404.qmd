@@ -1,0 +1,6 @@
+---
+title: "Page not found"
+description: "The page you were looking for isn't here. It may have moved."
+---
+
+Try the [home page](/index.qmd), the [writing](/blog/index.qmd) or the search in the menu.

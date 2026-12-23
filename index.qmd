@@ -1,0 +1,207 @@
+---
+pagetitle: "Mubanga Nsofu: R, data science and AI in telecoms"
+description: "Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest)."
+page-layout: custom
+body-classes: page-home
+lightbox: true
+listing:
+  - id: home-visuals
+    contents: visuals.yml
+    template: assets/gallery.ejs
+    include:
+      home: true
+  - id: home-tools
+    contents: projects.yml
+    template: assets/cards.ejs
+    include:
+      home: true
+  - id: home-posts
+    contents: "blog/*/index.qmd"
+    template: assets/post-rows.ejs
+    sort: "date desc"
+    max-items: 3
+    date-format: "D MMM YYYY"
+---
+
+<!-- Loads the lightbox for the charts below; this image is hidden. -->
+![](images/favicon.png){.d-none group="_init" fig-alt=""}
+
+::: {.hero}
+::: {.wrap .hero-grid}
+::: {.hero-text}
+# Practical R and data science, [explained with charts]{.hl}.
+
+[I'm **Mubanga Nsofu**, a telecoms engineer and data scientist in Johannesburg. I write short, runnable explainers on R, data visualisation and AI for LTE, 5G and satellite networks, and I publish every chart with its code.]{.lede}
+
+::: {.btn-row}
+[Start reading](blog/index.qmd){.btn-primary-x}
+[Browse the charts](visuals.qmd){.btn-secondary-x}
+:::
+
+::: {.trust-wrap}
+- <i class="bi bi-broadcast" aria-hidden="true"></i> 20+ years in telecoms
+- <i class="bi bi-cpu" aria-hidden="true"></i> Huawei, ZTE, Qualcomm
+- <i class="bi bi-journal-text" aria-hidden="true"></i> IEEE GLOBECOM author
+- <i class="bi bi-diagram-3" aria-hidden="true"></i> [Research Coordinator, AWI Labs](https://www.awilabs.xyz/)
+- <i class="bi bi-mortarboard" aria-hidden="true"></i> [MSc Data Science, Distinction](publications.qmd#dissertation)
+:::
+:::
+
+```{=html}
+<figure class="feature-card">
+  <a href="images/visuals/why-go-deep.jpg" class="lightbox" data-gallery="featured" data-title="Why go deep?" data-description="Yann LeCun's case for deep learning: images, text and speech are built in layers of increasing abstraction." aria-label="Open the featured chart full size: Why go deep?">
+    <img src="images/visuals/why-go-deep-thumb.webp" alt="Why go deep? A chart showing how images, text and speech are built in layers of increasing abstraction, and how networks grew from 7 to 50 layers." width="720" height="405" fetchpriority="high">
+  </a>
+  <figcaption><span><strong>Featured chart:</strong> Why go deep?</span><a class="arrow-link" href="https://github.com/RProDigest/ggplot-musings/tree/main/Why%20go%20Deep">See how it's made</a></figcaption>
+</figure>
+```
+:::
+:::
+
+::: {.band .band-surface}
+::: {.wrap}
+::: {.section-head}
+::: {.head-text}
+## Three ways in
+
+Pick the thread that matches what you're working on.
+:::
+:::
+
+::: {.paths}
+::: {.path-card}
+### R and data visualisation
+
+Explanatory graphics with the tidyverse and ggplot2, each with its code.
+
+- [Browse all 18 charts](visuals.qmd) [From deep-learning lectures to industry trends]{.small-note}
+- [ggplot-musings on GitHub](https://github.com/RProDigest/ggplot-musings) [One folder per chart: code and finished graphic]{.small-note}
+- [Wald or Wilson? Honest error bars](blog/2026-12-wilson-intervals/index.qmd) [A chart that shows when a textbook method fails]{.small-note}
+
+[See the charts](visuals.qmd){.more-link}
+:::
+
+::: {.path-card}
+### Data science and machine learning
+
+Bandits, gradient boosting and spatial graphs, in small, reproducible examples.
+
+- [Stop splitting traffic evenly](blog/2026-12-first-bandit-experiment/index.qmd) [A first bandit experiment in R]{.small-note}
+- [banditlab](https://github.com/RProDigest/banditlab) [R package for bandit experiments]{.small-note}
+- [German credit risk with mlr3](https://github.com/RProDigest/german-credit-risk-mlr3) [XGBoost tuned by Bayesian optimisation]{.small-note}
+
+[See the projects](projects.qmd){.more-link}
+:::
+
+::: {.path-card}
+### AI in telecoms
+
+Where data science meets LTE, 5G and satellite networks.
+
+- [How far away is that satellite?](blog/2026-12-leo-slant-range/index.qmd) [Slant range, delay and path loss for LEO]{.small-note}
+- [LeoScope](https://rprodigest.github.io/LeoScope/) [Satellite link geometry in your browser]{.small-note}
+- [Bandits for 5G NR link adaptation](https://rprodigest.github.io/banditlab/articles/nr-link-adaptation.html) [A banditlab case study]{.small-note}
+- [My MSc dissertation](publications.qmd#dissertation) [Offline RL to cut 5G energy use, with Distinction]{.small-note}
+
+[Read the telecoms posts](blog/index.qmd#category=telecoms){.more-link}
+:::
+:::
+:::
+:::
+
+::: {.band}
+::: {.wrap}
+::: {.section-head}
+::: {.head-text}
+## Charts that explain an idea at a glance
+
+Click any chart to see it full size. Each one lists the packages behind it and links to its code.
+:::
+
+[All 18 charts](visuals.qmd){.more-link}
+:::
+
+::: {#home-visuals}
+:::
+:::
+:::
+
+::: {.band .band-surface}
+::: {.wrap}
+::: {.section-head}
+::: {.head-text}
+## Tools I've built
+
+R packages for bandit experiments, satellite link geometry and urban graphs. Install any of them from GitHub.
+:::
+
+[All projects](projects.qmd){.more-link}
+:::
+
+::: {#home-tools}
+:::
+:::
+:::
+
+::: {.band}
+::: {.wrap}
+::: {.section-head}
+::: {.head-text}
+## Latest posts
+:::
+
+[All posts](blog/index.qmd){.more-link}
+:::
+
+::: {#home-posts}
+:::
+:::
+:::
+
+::: {.band .band-surface}
+::: {.wrap .about-strip}
+::: {.avatar .has-photo}
+```{=html}
+<picture><source srcset="images/mubanga.webp" type="image/webp"><img src="images/mubanga.jpg" alt="Mubanga Nsofu" width="640" height="800" loading="lazy" decoding="async"></picture>
+```
+:::
+
+::: {.about-text}
+## About me in a minute
+
+I've worked in mobile networks for more than 20 years, on the vendor, chipset and operator sides. Today I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.
+
+This site is where I share what I learn, in the form I find most useful: a short explanation, a chart that makes the idea obvious, and code you can run.
+
+I'm also looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and 6G networks. If you supervise in this area, [here is what I have in mind](about.qmd#phd).
+
+[More about me](about.qmd){.more-link}
+:::
+
+::: {.about-steps}
+```{=html}
+<ol class="steps" aria-label="Career path">
+  <li><div><span class="lbl">Vendor</span><strong>Huawei and ZTE</strong><span class="d">Network equipment</span></div></li>
+  <li><div><span class="lbl">Chipset</span><strong>Qualcomm</strong><span class="d">Twelve years</span></div></li>
+  <li><div><span class="lbl">Operator</span><strong>Mobile network operator</strong><span class="d">Network optimisation with data science</span></div></li>
+  <li><div><span class="lbl">Research</span><strong>IEEE GLOBECOM 2018</strong><span class="d">End-to-end wireless performance from application quality indicators</span></div></li>
+</ol>
+```
+:::
+:::
+:::
+
+::: {.band .cta-band}
+::: {.wrap .cta-grid}
+::: {.cta-text}
+## Questions, ideas or a talk invitation?
+
+I enjoy hearing what others are doing with R and network data. If a post helped, or you'd like a tutorial on something, get in touch.
+:::
+
+::: {.btn-row}
+[Say hello](contact.qmd){.btn-primary-x .btn-on-brand}
+[Follow \@RProDigest](https://x.com/RProDigest){.btn-secondary-x .btn-outline-on-brand}
+:::
+:::
+:::

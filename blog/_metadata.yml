@@ -1,0 +1,15 @@
+author: "Mubanga Nsofu"
+body-classes: page-post
+toc: true
+toc-location: right
+toc-title: "On this page"
+code-fold: false
+knitr:
+  opts_chunk:
+    dev: "ragg_png"
+    dpi: 160
+    fig.width: 8
+    fig.height: 4.6
+    fig.align: "center"
+    comment: "#>"
+    collapse: true

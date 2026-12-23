@@ -1,0 +1,90 @@
+# One entry per project. kind: package | app | analysis
+# logo: true shows the image contained (for hex logos) rather than cropped.
+- title: banditlab
+  install: 'remotes::install_github("RProDigest/banditlab")'
+  type: R package
+  kind: package
+  description: "A small, tested framework for multi-armed bandit experiments: environments, classic policies, one replicated experiment engine and tidy results. Includes a 5G NR link adaptation case study."
+  image: images/projects/banditlab-logo.png
+  logo: true
+  tags: [reinforcement learning, bandits, ggplot2]
+  links:
+    - text: Docs
+      href: https://rprodigest.github.io/banditlab/
+    - text: Code
+      href: https://github.com/RProDigest/banditlab
+  home: true
+- title: LeoScope
+  install: 'remotes::install_github("RProDigest/LeoScope")'
+  type: R package and Shiny app
+  kind: package
+  description: "Link geometry for non-terrestrial networks: slant range, delay and free-space path loss to two satellites from one handset, on a spherical Earth. Runs in the browser with webR."
+  image: images/projects/leoscope.png
+  tags: [satellite, NTN, Shiny, webR]
+  links:
+    - text: Try it
+      href: https://rprodigest.github.io/LeoScope/
+    - text: Code
+      href: https://github.com/RProDigest/LeoScope
+  home: true
+- title: cityloom
+  install: 'remotes::install_github("RProDigest/cityloom")'
+  type: R package
+  kind: package
+  description: "Weaves buildings, streets, zones, points of interest, transit feeds and flows into typed spatial graphs, and exports them to igraph, tidygraph, spdep or PyTorch Geometric."
+  image: images/projects/cityloom-logo.png
+  logo: true
+  tags: [GeoAI, sf, graphs]
+  links:
+    - text: Code
+      href: https://github.com/RProDigest/cityloom
+  home: true
+- title: ggplot-musings
+  type: Visual notes
+  kind: analysis
+  description: "Explanatory data visualisations in R and the tidyverse, including visual notes on deep learning lectures. Every chart ships with its code."
+  image: images/visuals/why-go-deep-thumb.webp
+  tags: [ggplot2, tidyverse, data viz]
+  links:
+    - text: Gallery
+      href: visuals.qmd
+    - text: Code
+      href: https://github.com/RProDigest/ggplot-musings
+- title: Takealot shopper insights
+  type: Python Shiny app
+  kind: app
+  description: "Shopper segmentation with KMeans and purchase-intent prediction with XGBoost, explained with SHAP, in a live Shiny for Python app. MSc Data Analytics capstone."
+  image: images/visuals/takealot-framework-thumb.webp
+  tags: [XGBoost, SHAP, clustering]
+  links:
+    - text: Live app
+      href: https://mubanga-nsofu.shinyapps.io/takealot_shopper_insights/
+    - text: Code
+      href: https://github.com/RProDigest/takealot-shopper-insights
+- title: German credit risk with mlr3
+  type: Analysis
+  kind: analysis
+  description: "XGBoost tuned by Bayesian optimisation in mlr3, evaluated with ROC and precision-recall curves: ROC AUC 0.774 and average precision 0.632 against a 0.32 baseline."
+  image: images/visuals/german-credit-roc-thumb.webp
+  tags: [mlr3, XGBoost, credit risk]
+  links:
+    - text: Code
+      href: https://github.com/RProDigest/german-credit-risk-mlr3
+- title: UK tech hubs
+  type: Geospatial analysis
+  kind: analysis
+  description: "The data ecology of UK tech clusters, with interactive mapview maps of London and Manchester and a comparison of the two cities."
+  image: images/visuals/uk-tech-hubs-thumb.webp
+  tags: [sf, mapview, ggplot2]
+  links:
+    - text: Code
+      href: https://github.com/RProDigest/uk-tech-hubs-data-ecology
+- title: Wildfires in South Africa
+  type: Animated map
+  kind: analysis
+  description: "An animated map of NASA FIRMS fire detections across South Africa, built with sf, ggplot2 and gganimate."
+  image: images/visuals/sa-wildfires-thumb.webp
+  tags: [gganimate, sf, NASA FIRMS]
+  links:
+    - text: Code
+      href: https://github.com/RProDigest/R-Maps-With-NASA-Data

@@ -1,0 +1,84 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - images/**
+  render:
+    - "*.qmd"
+    - "blog/**/*.qmd"
+
+execute:
+  freeze: auto
+
+website:
+  title: "Mubanga Nsofu"
+  description: "Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest)."
+  site-url: https://rprodigest.github.io
+  favicon: images/favicon.png
+  image: images/og-card.png
+  open-graph:
+    locale: en_GB
+  twitter-card:
+    creator: "@RProDigest"
+    card-style: summary_large_image
+  search:
+    location: navbar
+    type: overlay
+  page-navigation: false
+  back-to-top-navigation: true
+  navbar:
+    logo: images/logo.svg
+    logo-alt: "Mubanga Nsofu, home"
+    title: "Mubanga Nsofu"
+    collapse-below: lg
+    right:
+      - text: Writing
+        href: blog/index.qmd
+      - text: Charts
+        href: visuals.qmd
+      - text: Projects
+        href: projects.qmd
+      - text: Publications
+        href: publications.qmd
+      - text: About
+        href: about.qmd
+      - text: Contact
+        href: contact.qmd
+  page-footer:
+    left: |
+      © 2026 Mubanga Nsofu · Views are my own · [Publications](/publications.qmd) · Built with [Quarto](https://quarto.org/)
+    right:
+      - icon: github
+        href: https://github.com/RProDigest
+        aria-label: GitHub
+      - icon: linkedin
+        href: https://www.linkedin.com/in/mubanga-nsofu/
+        aria-label: LinkedIn
+      - icon: twitter-x
+        href: https://x.com/RProDigest
+        aria-label: X
+      - icon: rss
+        href: blog/index.xml
+        aria-label: RSS feed for the blog
+
+format:
+  html:
+    theme:
+      light: [cosmo, assets/theme.scss]
+      dark: [cosmo, assets/theme-dark.scss]
+    css: assets/site.css
+    toc: false
+    smooth-scroll: true
+    link-external-newwindow: true
+    link-external-icon: false
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: a11y
+    lightbox: auto
+    include-in-header:
+      - text: |
+          <link rel="preconnect" href="https://fonts.googleapis.com">
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+          <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+          <meta name="theme-color" content="#FFFFFF">
+    include-after-body: assets/site-js.html

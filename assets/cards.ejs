@@ -1,0 +1,17 @@
+```{=html}
+<div class="cards">
+<% for (const item of items) { %>
+<article class="card-p">
+  <div class="thumb<%= item.logo ? ' logo' : '' %>"><img src="<%- item.image %>" alt="" loading="lazy" decoding="async"></div>
+  <div class="body">
+    <div class="type"><%= item.type %></div>
+    <h3><%= item.title %></h3>
+    <p><%= item.description %></p>
+    <% if (item.install) { %><div class="install"><% const ins = String(item.install); const cut = ins.indexOf("(") + 1; %><code><span class="nw"><%= ins.slice(0, cut) %></span><span class="nw"><%= ins.slice(cut) %></span></code><button type="button" class="copy-install" aria-label="Copy the install command for <%= item.title %>" title="Copy"><i class="bi bi-clipboard" aria-hidden="true"></i></button></div><% } %>
+    <% if (item.tags) { %><div class="tags"><% for (const t of item.tags) { %><span class="pkg"><%= t %></span><% } %></div><% } %>
+    <div class="links"><% for (const l of (item.links || [])) { %><a href="<%- l.href %>"><%= l.text %></a><% } %></div>
+  </div>
+</article>
+<% } %>
+</div>
+```

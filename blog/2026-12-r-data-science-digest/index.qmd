@@ -1,0 +1,99 @@
+---
+title: "R and data science digest, December 2026"
+description: "The month's news in R, ggplot2, GeoAI and telecom AI: sits 2.0.0, ggtypst, NVIDIA GeoNeMo, a Quarto security fix, GSMA Open Telco AI 2.5 and the 3GPP 6G plenaries."
+date: 2026-12-23
+categories: [digest, R, GeoAI, telecoms]
+image: thumbnail.png
+image-alt: "Title card: December 2026 digest of R, data science, GeoAI and telecom AI, with its four sections listed."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+The biggest news for satellite GeoAI is NVIDIA's open GeoNeMo toolkit and sits 2.0.0 in R; for ggplot work it is ggtypst, which renders Typst text and maths inside plots.
+:::
+
+This digest covers 1 to 23 December 2026, plus a few late-November items that landed in December digests.
+
+## Top picks
+
+1. **[NVIDIA GeoNeMo](https://blogs.nvidia.com/blog/geonemo-open-toolkit/)** (1 Dec): an open toolkit for building geospatial foundation models and agents, with GPU geospatial and radar libraries (cuGeo, cuRF) and model-tuning tools. Why it matters: a ready path to fine-tune foundation models on satellite imagery for site selection and building detection, with Esri, Planet and Clay among the partners working with it.
+2. **[sits 2.0.0](https://github.com/e-sensing/sits/releases/tag/v2.0.0)** (listed in the [rOpenSci December digest](https://www.r-bloggers.com/2026/12/ropensci-news-digest-december-2026/), 16 Dec): a major release of the R package for satellite image time series and Earth observation data cubes. Why it matters: the most complete R-native way to classify land use change over time, which feeds settlement growth and demand signals.
+3. **[ggtypst 0.2.1](https://yousa-mirage.github.io/Blog/2026-12-15-ggtypst/)** (post 15 Dec): renders Typst text and formulas in ggplot2 with `geom_typst()` and `element_typst()`, with no separate Typst or LaTeX install. Why it matters: Quarto/Typst papers and blog posts can carry plots whose labels and maths match the document font. It is on R-universe, not CRAN.
+4. **[Quarto 1.11.10 security update](https://opensource.posit.co/blog/2026-12-21_quarto-preview-security-update/)** (21 Dec): fixes two flaws in `quarto preview`, one of which let a website you visit control a running preview, the other exposed port 8000 on all interfaces for Shiny documents. Why it matters: if you preview Quarto daily, upgrading to 1.11.10 (or 1.12.4 pre-release) is worth doing now.
+5. **[GSMA Open Telco AI 2.5](https://www.gsma.com/newsroom/article/otel-2-5-open-telco-ai-builds-momentum-with-four-new-att-models-for-practical-telco-grade-ai/)** (18 Dec): four AT&T-built open telecom models (30B LLM, 740M embedding, 1B reranker, 26B decision model) for standards reading, fault troubleshooting and network operations. Why it matters: a telecom-tuned retrieval stack you could run on premises for a RAN configuration or optimisation advisory agent.
+6. **[Samsung and Intel AI-powered vRAN](https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/samsung-ai-powered-vran-commercial-networks.html)** (22 Dec): commercial-ready vRAN on Intel Xeon 6 running AI channel classifiers and AI link adaptation on the same CPUs. Why it matters: AI-RAN on CPUs, not only GPUs, is a cheaper route for operators in African markets; Samsung's field figures are about 20% more downlink throughput.
+7. **[Positron 2026.12 SQL support](https://opensource.posit.co/blog/2026-12-17_positron-sql/)** (17 Dec): per-file database connections with schema-aware completions, diagnostics and query runs, on by default; Data Connections leaves preview. Why it matters: KPI and counter work against databases can stay in one IDE, and `{sql}` and `{ggsql}` Quarto cells get the same help.
+8. **[3GPP TSG #114 in Boston](https://techblog.comsoc.org/2026/12/22/3gpp-boston-plenaries-tsg-114-6g-ran-progress-guardrails-for-6g-core-network-architecture/)** (7 to 11 Dec): 6G migration options narrowed, and the 6G core will use one intent-handling function with no standard interfaces to AI agents in Release 21. Why it matters: it sets how far AI agents can reach into 6G networks, which frames agentic AI use cases and papers.
+
+## R packages and tooling
+
+Most December R news is maintenance releases; the useful new arrivals are routing, fast nearest-neighbour search and Python-side tidymodels tools.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 21 Dec | [R Weekly 2026-W52](https://rweekly.org/) | Latest weekly roundup: new and updated CRAN packages and posts | The source for most rows below |
+| 21 Dec | [peabiru 0.1.0](https://cran.r-project.org/package=peabiru) | New CRAN package for multimodal routing on OpenStreetMap and GTFS networks | Worth a look for route planning and travel-time features |
+| 21 Dec | [faissR 0.1](https://cran.r-project.org/package=faissR) | New CRAN package for nearest neighbours, prediction and clustering with FAISS | Fast similarity search over embeddings or cell features in R |
+| 21 Dec | [dbscan 1.3.1](https://cran.r-project.org/package=dbscan) | Update to density-based clustering | Common tool for clustering sites, users or drive-test points |
+| 17 Dec | [mlfeatures with scikit-learn](https://opensource.posit.co/blog/2026-12-17_mlfeatures-with-scikit-learn/) | Posit post on using mlfeatures recipes inside scikit-learn pipelines, cross-validation and tuning | Recipes-style preprocessing for the Python side of mixed R and Python projects |
+| 16 Dec | [Bioconductor moves to R-Universe](https://blog.bioconductor.org/posts/2026-12-16-r-universe-collaboration-update/) | Bioconductor is moving its build, review and release workflows onto R-Universe (via the [rOpenSci digest](https://www.r-bloggers.com/2026/12/ropensci-news-digest-december-2026/)) | R-Universe is becoming core infrastructure, a good home for packages that are not yet on CRAN |
+| 16 Dec | [Pointblank 1.x for Python](https://opensource.posit.co/blog/2026-12-16_pointblank-1-4/) | Data validation library: validation plans, scheduled runs and training-data checks | Automated quality checks on KPI feeds before models use them |
+| 15 Dec | [useR! and LatinR 2027](https://user2027.r-project.org/) | Joint conference in Santiago, Chile, 20 to 23 July 2027; call for proposals opened 15 Dec | A venue for talks on R packages |
+| 3 Dec | [marimo 0.26.1](https://pypi.org/pypi/marimo) | Latest marimo notebook release | Keeps marimo and molab simulation notebooks current |
+| Nov | [covr 4.0.0](https://www.jimhester.com/post/covr-4-0-0/) | Faster `package_coverage()` and `report()`, plus coverage for Rust code | Quicker test coverage runs for packages |
+| 28 Nov | [October 2026 Top 40 New CRAN Packages](https://www.r-bloggers.com/2026/11/october-2026-top-40-new-cran-packages/) | Monthly pick of new packages, including controlledburn (exact polygon rasterising), gaussianprocesses and foresightr (rolling-origin forecast backtests) | foresightr suits KPI forecasting checks; controlledburn suits raster coverage work |
+
+rOpenSci software peer review is paused from 18 Dec 2026 to 4 Jan 2027, so any submission waits until January.
+
+## ggplot2 and data visualisation
+
+ggplot2 itself only had a hotfix this month; the interesting work is in extensions and table tools.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 21 Dec | [ggthemes 8.0.0](https://cran.r-project.org/package=ggthemes) | Major update of the extra themes, scales and geoms package | Check themed plots after upgrading, since a major version can change defaults |
+| 21 Dec | [tinytable 0.20.0](https://cran.r-project.org/package=tinytable) | Table package update with new DOCX styling and interactive tables | Clean tables beside plots in Quarto, Word and HTML |
+| 21 Dec | [Why two aligned plots can still be 4 mm off](https://shanlong-who.github.io/DSIR-blog/posts/ggforma-panel-alignment/) | Post using ggforma to measure and fix a panel misalignment between ggplot2 and lattice | A good technique piece for multi-panel figures in papers |
+| 15 Dec | [ggtypst 0.2.1](https://yousa-mirage.github.io/Blog/2026-12-15-ggtypst/) | Typst text and maths in ggplot2, Rust backend, LaTeX maths via MiTeX | Matches plot typography to Typst documents; native glyphs need ragg, `png()` or `cairo_pdf()` |
+| 3 Dec | [ggplot2 4.0.5](https://ggplot2.tidyverse.org/news/) | Hotfix for 4.0.4: plots again accept aesthetic mappings that extensions reclass as `uneval` with S7 1.0.0 | Upgrade if an extension broke after 4.0.4 |
+| 28 Nov | [ggfourfold](https://www.r-bloggers.com/2026/11/october-2026-top-40-new-cran-packages/) | New ggplot2 layer for fourfold displays of 2x2 tables (from the October Top 40) | A tidy way to show before-and-after or pass/fail splits |
+
+## GeoAI and geospatial data science
+
+Open Earth-observation foundation models and the tooling to fine-tune them moved forward on several fronts; none of the items is Africa-specific.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 21 Dec | [terra 1.9-67](https://cran.r-project.org/package=terra) | Update to the core R raster and vector package (listed in R Weekly W52) | Raster pipelines built on it should re-run tests after updating |
+| 16 Dec | [sits 2.0.0](https://github.com/e-sensing/sits/releases/tag/v2.0.0) | Major release for satellite image time series and data cubes in R | Land use change over time, in R, for settlement and demand signals |
+| 8 Dec | [Dual-branch adaptation of geospatial foundation models](https://arxiv.org/abs/2612.11516) | arXiv paper adapting pretrained foundation models to segment satellite image time series, code released | A method for adding the time dimension to a foundation model you already use |
+| 7 Dec | [Copernicus global soil moisture](https://dataspace.copernicus.eu/news/2026-12-7-surface-roots-copernicus-expands-soil-moisture-monitoring-worldwide) | Surface Soil Moisture and Soil Water Index now global at about 1 km, consistent from 2015 | Free covariate for agriculture and rural demand models across Africa |
+| 2 Dec | [OGC WCPS 1.2 public comment](https://www.ogc.org/) | Proposed datacube processing standard for gridded data; comments due 1 Jan 2027 | Signals where datacube query standards are heading |
+| 1 Dec | [NVIDIA GeoNeMo](https://blogs.nvidia.com/blog/geonemo-open-toolkit/) | Open toolkit for geospatial foundation models and agents, with cuGeo and cuRF | Fine-tuning path for satellite GeoAI; no licence or GitHub repo named on the launch page yet |
+| 30 Nov | [geoai-py 0.44.2](https://pypi.org/project/geoai-py/) | Python package for AI on satellite imagery, aerial photos and vector data (MIT, Python 3.12+) | Quick building and object extraction for prototypes |
+| 18 Nov | [Ai2 and Taylor Geospatial partnership](https://allenai.org/blog/taylor-geospatial-partnership) | Open benchmarks for comparing EO foundation models, the OlmoEarth model family and an expanded Fields of The World dataset | Gives a fair way to choose between foundation models before you commit |
+| In review | [csquares](https://github.com/ropensci/software-review/issues/830) | R package for the c-Squares spatial grid query system, seeking rOpenSci reviewers | Possible grid alternative for spatial indexing |
+
+The [Earth Observation Essentials newsletter of 7 Dec](https://newsletter.terrawatchspace.com/earth-observation-essentials-december-7-2026/) and the [International Geospatial Digest of 15 Dec](https://gogeomatics.ca/international-geospatial-digest-december-15-2026/) carry the wider market news, such as new SAR satellites from ICEYE and Umbra.
+
+## Telecom AI
+
+December's telecom AI news is about AI moving into commercial RAN and operations, and 3GPP fencing how far AI agents reach into 6G.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 23 Dec | [Amdocs and NVIDIA RAN agents](https://telecomlead.com/news/telecom-news-gsma-att-amdocs-nvidia-ai-technology-deutsche-telekom-openai-elevenlabs-mavenir-129206) | AI agents for multivendor RAN planning and optimisation: energy saving, traffic steering and cell outage compensation, built on Nemotron | No operator deployments announced yet |
+| 23 Dec | [Deutsche Telekom AI in the mobile core](https://telecomlead.com/news/telecom-news-gsma-att-amdocs-nvidia-ai-technology-deutsche-telekom-openai-elevenlabs-mavenir-129206) | In-call voice translation in 17 languages and call summaries, live in Germany and Greece, with Mavenir | Shows operators selling AI as a network service, not only using it internally |
+| 22 Dec | [Samsung and Intel AI vRAN](https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/samsung-ai-powered-vran-commercial-networks.html) | AI channel classifiers and AI link adaptation on Intel Xeon 6, commercial-ready | CPU-based AI-RAN; Samsung reports about 20% more downlink throughput and 69% better uplink coverage on line-of-sight cells in its own trials |
+| 22 Dec | [3GPP TSG #114 summary](https://techblog.comsoc.org/2026/12/22/3gpp-boston-plenaries-tsg-114-6g-ran-progress-guardrails-for-6g-core-network-architecture/) | Boston plenaries (7 to 11 Dec): MRSS stays the main 5G-to-6G path, one intent-handling function in the 6G core, no standard core-to-AI-agent interfaces in Release 21 | Sets the limits for agentic AI papers and use cases; optional AI in connectivity procedures returns at SA#115 in March 2027 |
+| 21 Dec | [Ericsson on the 6G RAN architecture](https://www.ericsson.com/en/blog/2026/12/inside-the-6g-ran-architecture-what-carries-over-from-5g-and-whats-new) | Explains the agreed AI/ML data collection framework linking the 6G RAN and OAM over streaming interfaces | Tells you where training data for RAN models will come from in 6G |
+| 18 Dec | [GSMA Open Telco AI 2.5](https://www.gsma.com/newsroom/article/otel-2-5-open-telco-ai-builds-momentum-with-four-new-att-models-for-practical-telco-grade-ai/) | Four AT&T open telecom models, with training and inference code on GitHub | A telecom retrieval and reasoning stack for advisory agents; the article names no licence, so check before commercial use |
+| 21 Oct | [NVIDIA and Nokia AI-RAN with operators](https://nvidianews.nvidia.com/news/nvidia-nokia-and-leading-telecom-operators-turn-networks-into-distributed-intelligence-platforms) | GTC Berlin: T-Mobile's first commercial AI-RAN call, and nine EMEA operators building NVIDIA infrastructure, including Cassava in Africa | Older, but the African reference point for AI-RAN; Cassava is expanding |
+
+No dated O-RAN Alliance announcement on AI turned up for December 2026.
+
+## Notes on sources
+
+- Dates are when each item was published, or when R Weekly or rOpenSci listed it where the package page itself could not be read.
+- The sits 2.0.0 release page and the sf CRAN page could not be read while I put this together, so the sits entry rests on the rOpenSci digest and sf is left out.
+- Field results in the Samsung and Intel item come from Samsung's own analysis, as the Intel article states.
