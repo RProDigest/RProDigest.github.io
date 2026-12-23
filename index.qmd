@@ -31,7 +31,13 @@ listing:
 ::: {.hero-text}
 # Practical R and data science, [explained with charts]{.hl}.
 
+::: {.hero-intro}
+```{=html}
+<picture class="hero-photo"><source srcset="images/mubanga.webp" type="image/webp"><img src="images/mubanga.jpg" alt="Photo of Mubanga Nsofu" width="72" height="90" decoding="async"></picture>
+```
+
 [I'm **Mubanga Nsofu**, a telecoms engineer and data scientist in Johannesburg. I write short, runnable explainers on R, data visualisation and AI for LTE, 5G and satellite networks, and I publish every chart with its code.]{.lede}
+:::
 
 ::: {.btn-row}
 [Start reading](blog/index.qmd){.btn-primary-x}

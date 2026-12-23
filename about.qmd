@@ -15,7 +15,6 @@ I'm **Mubanga Nsofu**, a telecoms engineer and data scientist from Zambia, based
 
 I started this site to share what I've learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as **\@RProDigest**.
 
-<!-- TODO(Mubanga): add a sentence or two in your own words, for example why you write, or what you'd like readers to take away. -->
 
 ## What I work on
 

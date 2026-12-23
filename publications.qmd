@@ -13,7 +13,6 @@ description: "Papers, my MSc dissertation, talks, software and books, grouped by
 [Paper link to add]{.text-muted}
 :::
 
-<!-- TODO(Mubanga): add the IEEE Xplore link or DOI above, your co-authors, and your other IEEE papers as more .pub blocks. -->
 
 ## MSc dissertation {#dissertation}
 
