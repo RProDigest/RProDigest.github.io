@@ -3,6 +3,7 @@ project:
   output-dir: _site
   resources:
     - images/**
+    - CNAME
   render:
     - "*.qmd"
     - "blog/**/*.qmd"
@@ -13,7 +14,7 @@ execute:
 website:
   title: "Mubanga Nsofu"
   description: "Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest)."
-  site-url: https://rprodigest.github.io
+  site-url: https://mubangansofu.com
   favicon: images/favicon.png
   image: images/og-card.png
   open-graph:
