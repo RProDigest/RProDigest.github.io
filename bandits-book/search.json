@@ -14,7 +14,7 @@
     "href": "index.html#current-manuscript-release",
     "title": "Adaptive Bandit Methods with R",
     "section": "0.1 Current manuscript release",
-    "text": "0.1 Current manuscript release\nThis release establishes the complete 23-chapter structure for a planned book of roughly 380 pages. Parts I and II are drafted as the first substantive manuscript section. The remaining chapters contain the approved structure and will be completed in staged releases with executable R code, tests, figures and exercises.",
+    "text": "0.1 Current manuscript release\nThis release contains all 24 chapters, across seven parts, in draft. The manuscript is under review, and the text may change before publication.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Adaptive Bandit Methods with R</span>"
     ]
