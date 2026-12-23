@@ -4,6 +4,7 @@ project:
   resources:
     - images/**
     - CNAME
+    - bandits-book/**
   render:
     - "*.qmd"
     - "blog/**/*.qmd"

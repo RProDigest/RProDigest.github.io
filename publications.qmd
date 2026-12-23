@@ -33,7 +33,9 @@ Asks whether offline reinforcement learning can cut 5G energy use without traini
 
 Mubanga Nsofu.
 
-Teaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package: [package on GitHub](https://github.com/RProDigest/banditlab) · [package website](https://rprodigest.github.io/banditlab/).
+Teaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package.
+
+[Read the draft online](bandits-book/index.html) · [PDF](bandits-book/Adaptive-Bandit-Methods-with-R.pdf) · [EPUB](bandits-book/Adaptive-Bandit-Methods-with-R.epub) · [banditlab on GitHub](https://github.com/RProDigest/banditlab) · [banditlab website](https://rprodigest.github.io/banditlab/)
 :::
 
 ## Talks and presentations

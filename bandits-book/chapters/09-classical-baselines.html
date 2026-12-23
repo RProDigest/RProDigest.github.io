@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10&nbsp; Baseline Policies – Adaptive Bandit Methods with R</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/10-epsilon-greedy.html" rel="next">
+<link href="../chapters/08-visualising-learning.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-0a6b7249c26820e032cb0bd839ff02b1.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-a650804e777b326bf1a0b0c4c361015f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-832e3d7b6b94ddcc90a000f8fabe51a9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><div class="review-banner" role="note" style="padding:.55rem 1rem;font-size:.92rem;text-align:center;border-bottom:1px solid rgba(127,127,127,.35);background:rgba(11,92,171,.08);"><strong>Under review.</strong> This book is being reviewed, and the text may change before it is published. <a href="https://mubangansofu.com/">Back to mubangansofu.com</a></div><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-classical-baselines.html">Part III: Stochastic Bandit Policies</a></li><li class="breadcrumb-item"><a href="../chapters/09-classical-baselines.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Baseline Policies</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Adaptive Bandit Methods with R</a> 
+        <div class="sidebar-tools-main">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Adaptive Bandit Methods with R</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../preface.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I: Decisions and Adaptive Experimentation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-decisions-under-uncertainty.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Decisions Under Uncertainty</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-ab-testing-adaptive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">From A/B Testing to Adaptive Experimentation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-exploration-exploitation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploration and Exploitation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-tidy-bandit-framework.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">A Tidy Framework for Bandit Simulation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II: Statistical and Computational Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-probability-bandits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Probability for Bandit Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-rewards-policies-regret.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Rewards, Policies and Regret</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-simulation-reproducibility.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Simulation and Reproducibility in R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-visualising-learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Visualising Learning Over Time</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III: Stochastic Bandit Policies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-classical-baselines.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Baseline Policies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-epsilon-greedy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Epsilon-Greedy Policies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/11-upper-confidence-bound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Upper Confidence Bound Methods</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/12-thompson-sampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Thompson Sampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/13-policy-comparison.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Comparing Policies and Identifying the Best Arm</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV: Changing and Delayed Environments</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/14-non-stationary-bandits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Non-Stationary Bandits</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/15-delayed-batched-rewards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Delayed and Batched Rewards</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V: Contextual Decision Making</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/16-contextual-bandits.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Contextual Bandits</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/17-linucb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">LinUCB</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/18-linear-thompson.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Linear Thompson Sampling</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VI: Evaluation and Inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/19-offline-policy-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Offline Policy Evaluation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/20-adaptive-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Inference for Adaptive Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part VII: Responsible Practice and Case Studies</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/21-guardrails-governance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Guardrails, Fairness and Governance</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/22-telecom-case-study.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Telecommunications Network Optimisation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/23-product-case-study.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Product Experimentation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/24-building-bandit-service.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Building and Operating a Bandit Service</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">References</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes"><span class="header-section-number">10.1</span> Learning outcomes</a></li>
+  <li><a href="#running-case-what-must-a-policy-beat" id="toc-running-case-what-must-a-policy-beat" class="nav-link" data-scroll-target="#running-case-what-must-a-policy-beat"><span class="header-section-number">10.2</span> Running case: what must a policy beat?</a></li>
+  <li><a href="#a-common-experimental-environment" id="toc-a-common-experimental-environment" class="nav-link" data-scroll-target="#a-common-experimental-environment"><span class="header-section-number">10.3</span> A common experimental environment</a></li>
+  <li><a href="#uniform-random-selection" id="toc-uniform-random-selection" class="nav-link" data-scroll-target="#uniform-random-selection"><span class="header-section-number">10.4</span> Uniform random selection</a></li>
+  <li><a href="#greedy-selection-and-early-lock-in" id="toc-greedy-selection-and-early-lock-in" class="nav-link" data-scroll-target="#greedy-selection-and-early-lock-in"><span class="header-section-number">10.5</span> Greedy selection and early lock-in</a></li>
+  <li><a href="#failure-laboratory-initial-values-are-not-exploration" id="toc-failure-laboratory-initial-values-are-not-exploration" class="nav-link" data-scroll-target="#failure-laboratory-initial-values-are-not-exploration"><span class="header-section-number">10.6</span> Failure laboratory: initial values are not exploration</a></li>
+  <li><a href="#explore-then-commit" id="toc-explore-then-commit" class="nav-link" data-scroll-target="#explore-then-commit"><span class="header-section-number">10.7</span> Explore-then-commit</a></li>
+  <li><a href="#tuning-the-exploration-budget" id="toc-tuning-the-exploration-budget" class="nav-link" data-scroll-target="#tuning-the-exploration-budget"><span class="header-section-number">10.8</span> Tuning the exploration budget</a></li>
+  <li><a href="#epsilon-greedy-as-an-engineered-baseline" id="toc-epsilon-greedy-as-an-engineered-baseline" class="nav-link" data-scroll-target="#epsilon-greedy-as-an-engineered-baseline"><span class="header-section-number">10.9</span> Epsilon-greedy as an engineered baseline</a></li>
+  <li><a href="#tuning-epsilon" id="toc-tuning-epsilon" class="nav-link" data-scroll-target="#tuning-epsilon"><span class="header-section-number">10.10</span> Tuning epsilon</a></li>
+  <li><a href="#checking-the-propensity-logs" id="toc-checking-the-propensity-logs" class="nav-link" data-scroll-target="#checking-the-propensity-logs"><span class="header-section-number">10.11</span> Checking the propensity logs</a></li>
+  <li><a href="#a-fair-baseline-tournament" id="toc-a-fair-baseline-tournament" class="nav-link" data-scroll-target="#a-fair-baseline-tournament"><span class="header-section-number">10.12</span> A fair baseline tournament</a></li>
+  <li><a href="#what-the-baselines-teach-us" id="toc-what-the-baselines-teach-us" class="nav-link" data-scroll-target="#what-the-baselines-teach-us"><span class="header-section-number">10.13</span> What the baselines teach us</a></li>
+  <li><a href="#decision-checkpoint" id="toc-decision-checkpoint" class="nav-link" data-scroll-target="#decision-checkpoint"><span class="header-section-number">10.14</span> Decision checkpoint</a></li>
+  <li><a href="#chapter-summary" id="toc-chapter-summary" class="nav-link" data-scroll-target="#chapter-summary"><span class="header-section-number">10.15</span> Chapter summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">10.16</span> Exercises</a>
+  <ul class="collapse">
+  <li><a href="#foundation" id="toc-foundation" class="nav-link" data-scroll-target="#foundation"><span class="header-section-number">10.16.1</span> Foundation</a></li>
+  <li><a href="#applied" id="toc-applied" class="nav-link" data-scroll-target="#applied"><span class="header-section-number">10.16.2</span> Applied</a></li>
+  <li><a href="#extension" id="toc-extension" class="nav-link" data-scroll-target="#extension"><span class="header-section-number">10.16.3</span> Extension</a></li>
+  </ul></li>
+  <li><a href="#exercise-guidance" id="toc-exercise-guidance" class="nav-link" data-scroll-target="#exercise-guidance"><span class="header-section-number">10.17</span> Exercise guidance</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/09-classical-baselines.html">Part III: Stochastic Bandit Policies</a></li><li class="breadcrumb-item"><a href="../chapters/09-classical-baselines.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Baseline Policies</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-baseline-policies" class="quarto-section-identifier"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Baseline Policies</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="learning-outcomes" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="learning-outcomes"><span class="header-section-number">10.1</span> Learning outcomes</h2>
+<p>By the end of this chapter, you should be able to:</p>
+<ul>
+<li>implement uniform random, greedy, explore-then-commit and epsilon-greedy policies as <code>banditlab</code> policy objects;</li>
+<li>explain, with a short derivation, why each baseline produces linear or persistent regret under stationary rewards;</li>
+<li>run a replicated tuning study and distinguish typical performance from tail risk;</li>
+<li>diagnose greedy lock-in and explain why optimistic initial values do not fully repair it; and</li>
+<li>run a fair, reusable tournament that later chapters can extend to directed exploration.</li>
+</ul>
+</section>
+<section id="running-case-what-must-a-policy-beat" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="running-case-what-must-a-policy-beat"><span class="header-section-number">10.2</span> Running case: what must a policy beat?</h2>
+<p>Before the network desk adopts UCB or Thompson sampling, it needs an honest answer to a simpler question: how much does a serious policy actually have to beat? A policy that only edges out uniform random allocation is not worth the added complexity and monitoring burden. This chapter builds that floor. It also builds a ceiling of sorts, in the form of a well-tuned explore-then-commit policy, so that later chapters can be judged against a demanding baseline rather than a strawman.</p>
+<p>Every method introduced from here on is compared against the four policies developed in this chapter, using the same benchmark protocol.</p>
+</section>
+<section id="a-common-experimental-environment" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="a-common-experimental-environment"><span class="header-section-number">10.3</span> A common experimental environment</h2>
+<p><a href="03-exploration-exploitation.html" class="quarto-xref"><span>Chapter 4</span></a> and <a href="04-tidy-bandit-framework.html" class="quarto-xref"><span>Chapter 5</span></a> already covered the exploration and exploitation trade-off and built a transparent simulation framework by hand. This chapter turns those ideas into tested <code>banditlab</code> policy objects and asks a more engineering-focused question: given a fixed environment, how do these policies actually behave under repetition, and how much does each cost in cumulative regret?</p>
+<p>One environment is used throughout the chapter, so that every simulation in this chapter is directly comparable.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(banditlab)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>baseline_environment <span class="ot">&lt;-</span> <span class="fu">bandit_bernoulli</span>(<span class="fu">c</span>(<span class="at">A =</span> <span class="fl">0.05</span>, <span class="at">B =</span> <span class="fl">0.09</span>, <span class="at">C =</span> <span class="fl">0.04</span>))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>baseline_environment</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;bernoulli_environment&gt; 3 arms: A, B, C
+expected rewards:
+   A    B    C 
+0.05 0.09 0.04 
+optimal arm(s): B</code></pre>
+</div>
+</div>
+<p>Arm B is optimal with <span class="math inline">\(\mu_B = 0.09\)</span>. The gaps are small relative to the noise in a Bernoulli draw, which is deliberate: a large, obvious gap would make every baseline look competent, and this chapter is partly about showing where competence breaks down. Recall the notation from <a href="06-rewards-policies-regret.html" class="quarto-xref"><span>Chapter 7</span></a>: <span class="math inline">\(\mu_a = E[Y \mid A = a]\)</span>, the optimal arm is <span class="math inline">\(a^* \in \arg\max_a \mu_a\)</span>, the gap of arm <span class="math inline">\(a\)</span> is <span class="math inline">\(\Delta_a = \mu^* - \mu_a\)</span>, and cumulative pseudo-regret after <span class="math inline">\(T\)</span> decisions is</p>
+<p><span class="math display">\[
+R_T = \sum_{t=1}^{T} \left( \mu^* - \mu_{A_t} \right) = \sum_a \Delta_a N_a(T),
+\]</span></p>
+<p>where <span class="math inline">\(N_a(T)\)</span> is the number of times arm <span class="math inline">\(a\)</span> has been selected by time <span class="math inline">\(T\)</span>. This decomposition is the working tool for the whole chapter: every regret result below is explained by how a policy allocates <span class="math inline">\(N_a(T)\)</span> across arms with different gaps.</p>
+</section>
+<section id="uniform-random-selection" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="uniform-random-selection"><span class="header-section-number">10.4</span> Uniform random selection</h2>
+<p>The uniform random policy selects an arm with probability <span class="math inline">\(1/k\)</span> at every step, independently of history. It is the simplest policy <code>banditlab</code> provides, <code>policy_random()</code>, and it takes no configuration.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>random_check <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">policy_random</span>(),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">500</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">keep_trajectories =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">as_tibble</span>(random_check, <span class="st">"trajectories"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(propensity)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 2
+  propensity     n
+       &lt;dbl&gt; &lt;int&gt;
+1      0.333   500</code></pre>
+</div>
+</div>
+<p>Every logged propensity is exactly <span class="math inline">\(1/3\)</span>, and it is exact rather than approximate: <code>select_arm.random_policy()</code> returns <code>1 / k</code> directly, with no estimation involved. This is the cleanest propensity in the book so far and a useful reference point when reading noisier logs from adaptive policies later.</p>
+<p>Because the selection probability does not depend on history, <span class="math inline">\(E[N_a(T)] = T/k\)</span> exactly, for every arm and every <span class="math inline">\(T\)</span>. Substituting into the regret decomposition above,</p>
+<p><span class="math display">\[
+E[R_T] = \sum_a \Delta_a \cdot \frac{T}{k} = \frac{T}{k} \sum_a \Delta_a.
+\]</span></p>
+<p>Expected regret grows exactly linearly in <span class="math inline">\(T\)</span>, with a slope fixed by the average gap across arms. Nothing a random policy observes ever changes its future behaviour, so there is no mechanism by which it could do otherwise. This is not a defect to be fixed. It is the reason random allocation is useful as a control: its regret is predictable enough that it can be computed in advance, which makes it a stable lower benchmark rather than a serious candidate for deployment.</p>
+<p>The simulation below checks the prediction against 200 replicates of a longer run, recording cumulative regret at nine checkpoints.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>random_long <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">policy_random</span>(),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">6000</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">replications =</span> <span class="dv">200</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">11</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">checkpoints =</span> <span class="fu">seq</span>(<span class="dv">500</span>, <span class="dv">6000</span>, <span class="at">by =</span> <span class="dv">500</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>rates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="fl">0.05</span>, <span class="at">B =</span> <span class="fl">0.09</span>, <span class="at">C =</span> <span class="fl">0.04</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>average_gap <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">max</span>(rates) <span class="sc">-</span> rates)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>random_checkpoints <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(random_long, <span class="st">"checkpoints"</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>random_band <span class="ot">&lt;-</span> random_checkpoints <span class="sc">|&gt;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(step) <span class="sc">|&gt;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_regret =</span> <span class="fu">median</span>(cumulative_regret),</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower =</span> <span class="fu">quantile</span>(cumulative_regret, <span class="fl">0.10</span>),</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper =</span> <span class="fu">quantile</span>(cumulative_regret, <span class="fl">0.90</span>),</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>random_band <span class="sc">|&gt;</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(step, median_regret)) <span class="sc">+</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> lower, <span class="at">ymax =</span> upper), <span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">fill =</span> <span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> average_gap,</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Cumulative pseudo-regret under uniform random selection"</span>,</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Solid line: simulated median. Dashed line: T/k times the average gap."</span>,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Decision step"</span>,</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Cumulative pseudo-regret"</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_banditlab</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-random-regret" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-random-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-classical-baselines_files/figure-html/fig-random-regret-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-random-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.1: Median cumulative pseudo-regret for uniform random selection across 200 replicates, with the theoretical linear prediction overlaid as a dashed reference line. The slope is the average gap across arms, T/k times that average, and the simulated median tracks it almost exactly at every checkpoint.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The ribbon is also informative. Its width grows with <span class="math inline">\(T\)</span>, but only because cumulative regret is a sum of <span class="math inline">\(T\)</span> noisy terms; it does not narrow relative to the horizon, and no amount of additional data lets random selection identify arm B. That distinguishes linear regret from the noise around it: the noise is ordinary sampling variation, while the linear trend is structural.</p>
+</section>
+<section id="greedy-selection-and-early-lock-in" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="greedy-selection-and-early-lock-in"><span class="header-section-number">10.5</span> Greedy selection and early lock-in</h2>
+<p>The greedy policy estimates each arm’s mean reward from observed pulls and always selects the arm with the highest current estimate, breaking ties uniformly at random. <code>banditlab</code> provides it as <code>policy_greedy()</code>. By default, <code>initial_value = NULL</code>, which means every arm is pulled once, in random order, before greedy selection begins; supplying a numeric <code>initial_value</code> instead treats untried arms as having that estimated value, which produces optimistic initial values when the value is set above the plausible reward range.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>greedy_forced_init <span class="ot">&lt;-</span> <span class="fu">policy_greedy</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>greedy_optimistic <span class="ot">&lt;-</span> <span class="fu">policy_greedy</span>(<span class="at">initial_value =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>With <code>initial_value = 1</code>, every untried arm looks better than any Bernoulli reward could possibly be, so the first few decisions are driven entirely by optimism rather than by a forced round-robin. Because the value estimate is a plain sample average, that optimism is corrected the moment an arm is actually pulled: after one observation, the estimate reverts to an ordinary empirical mean and the arm competes on equal footing with the others. Optimistic initialisation is therefore best understood as a way of forcing the first exploratory pass, not as a persistent source of exploration afterwards.</p>
+</section>
+<section id="failure-laboratory-initial-values-are-not-exploration" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="failure-laboratory-initial-values-are-not-exploration"><span class="header-section-number">10.6</span> Failure laboratory: initial values are not exploration</h2>
+<p>Both variants above still rely on sample-average estimates, and a sample average from a handful of noisy pulls can rank the arms incorrectly. The question is how often this happens in practice, and whether optimism helps.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>greedy_compare <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">greedy_forced_init =</span> greedy_forced_init,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">greedy_optimistic =</span> greedy_optimistic</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">1500</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">replications =</span> <span class="dv">400</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">21</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">checkpoints =</span> <span class="fu">seq</span>(<span class="dv">100</span>, <span class="dv">1500</span>, <span class="at">by =</span> <span class="dv">100</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>greedy_summary <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(greedy_compare)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>greedy_summary <span class="sc">|&gt;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(optimal_action_share, <span class="at">fill =</span> policy)) <span class="sc">+</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"identity"</span>, <span class="at">alpha =</span> <span class="fl">0.55</span>, <span class="at">bins =</span> <span class="dv">30</span>, <span class="at">colour =</span> <span class="st">"white"</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_banditlab</span>() <span class="sc">+</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"How often does greedy selection find arm B?"</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Share of the 1,500-step horizon spent on the optimal arm, one point per replicate"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Optimal action share"</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of replicates"</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Policy"</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_banditlab</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-greedy-lockin" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-greedy-lockin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-classical-baselines_files/figure-html/fig-greedy-lockin-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-greedy-lockin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.2: Distribution of the optimal-action share across 400 replicates, for greedy selection with forced single-pull initialisation and with an optimistic initial value. Both distributions are markedly bimodal: a policy either finds arm B early and stays close to it, or commits elsewhere and never recovers.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>greedy_summary <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(policy) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_below_half =</span> <span class="fu">mean</span>(optimal_action_share <span class="sc">&lt;</span> <span class="fl">0.5</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  policy             share_below_half
+  &lt;chr&gt;                         &lt;dbl&gt;
+1 greedy_forced_init            0.488
+2 greedy_optimistic             0.478</code></pre>
+</div>
+</div>
+<p>Under both initialisation schemes, close to half of all replicates spend less than half the horizon on arm B. Optimistic initialisation barely changes this figure. The reason is visible in the mechanism: optimism only guarantees that each arm is <em>tried</em>, exactly as forced initialisation does. It says nothing about what happens afterwards. Once every arm has one observation, both variants are ordinary greedy selection, and ordinary greedy selection has no way to revisit an arm it currently believes is worse, however that belief was formed. A single unlucky early draw on arm B, or a single lucky one on A or C, is enough to lock in a suboptimal arm for the rest of the run.</p>
+<p>This matters operationally. A practitioner who reads that optimistic initialisation “encourages exploration” may reasonably expect it to reduce lock-in substantially. Here it does not, because the exploration it adds is a single, one-off pass rather than an ongoing budget. Persistent exploration, not a better start, is what the rest of this chapter is really about.</p>
+</section>
+<section id="explore-then-commit" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="explore-then-commit"><span class="header-section-number">10.7</span> Explore-then-commit</h2>
+<p>Explore-then-commit separates learning from deployment into two phases: play every arm a fixed number of times, then commit permanently to the arm with the best observed average. <code>banditlab</code> provides it as <code>policy_etc(explore_steps)</code>, where <code>explore_steps</code> is the number of pulls per arm, matching the parameter <span class="math inline">\(m\)</span> used in the standard treatment of the algorithm <span class="citation" data-cites="lattimore2020">(<a href="../references.html#ref-lattimore2020" role="doc-biblioref">Lattimore and Szepesvári 2020</a>)</span>. With <span class="math inline">\(k\)</span> arms, the policy explores for exactly <span class="math inline">\(mk\)</span> rounds before committing.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>etc_policy <span class="ot">&lt;-</span> <span class="fu">policy_etc</span>(<span class="at">explore_steps =</span> <span class="dv">60</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>etc_trace <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  etc_policy,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">400</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">5</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">keep_trajectories =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">as_tibble</span>(etc_trace, <span class="st">"trajectories"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(reason)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  reason      n
+  &lt;chr&gt;   &lt;int&gt;
+1 commit    220
+2 explore   180</code></pre>
+</div>
+</div>
+<p>With <code>explore_steps = 60</code> and three arms, exploration lasts exactly 180 rounds; every decision after that is logged with <code>reason = "commit"</code>, and the committed arm is fixed the moment exploration ends.</p>
+<p>The trade-off in choosing <span class="math inline">\(m\)</span> is analysed formally by <span class="citation" data-cites="lattimore2020">Lattimore and Szepesvári (<a href="../references.html#ref-lattimore2020" role="doc-biblioref">2020</a>)</span>. Their Theorem 6.1 bounds the regret of explore-then-commit as a sum of two terms: one that grows with <span class="math inline">\(m\)</span>, from paying each arm’s gap during every exploration round, and one that shrinks with <span class="math inline">\(m\)</span>, from the probability that the empirical means after <span class="math inline">\(m\)</span> pulls per arm still rank the wrong arm on top. This second term decays exponentially in <span class="math inline">\(m\Delta^2\)</span>, so a small gap <span class="math inline">\(\Delta\)</span> requires a much larger <span class="math inline">\(m\)</span> to make an incorrect commitment unlikely. Balancing the two terms leads to a choice of <span class="math inline">\(m\)</span> of order <span class="math inline">\(\Delta^{-2}\log(T\Delta^2)\)</span>, and with that choice the resulting regret bound has the same <span class="math inline">\(\sqrt{T}\)</span> order as the unavoidable regret of any sensible policy on this class of problems. Two consequences matter for practice. First, the best <span class="math inline">\(m\)</span> depends on the unknown gap <span class="math inline">\(\Delta\)</span>, so it cannot be computed exactly before the experiment starts. Second, the penalty for guessing wrong is asymmetric: choosing <span class="math inline">\(m\)</span> too small risks the exponential-probability term dominating, which is expensive, while choosing <span class="math inline">\(m\)</span> too large only pays the linear exploration cost, which is easier to bound.</p>
+</section>
+<section id="tuning-the-exploration-budget" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="tuning-the-exploration-budget"><span class="header-section-number">10.8</span> Tuning the exploration budget</h2>
+<p>The simulation below sweeps <code>explore_steps</code> across five values in the baseline environment, holding horizon, replications and seed fixed so the comparison is fair.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>etc_sweep_policies <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">etc_10  =</span> <span class="fu">policy_etc</span>(<span class="dv">10</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">etc_30  =</span> <span class="fu">policy_etc</span>(<span class="dv">30</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">etc_60  =</span> <span class="fu">policy_etc</span>(<span class="dv">60</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">etc_120 =</span> <span class="fu">policy_etc</span>(<span class="dv">120</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">etc_250 =</span> <span class="fu">policy_etc</span>(<span class="dv">250</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>etc_sweep <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  etc_sweep_policies,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">3000</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">replications =</span> <span class="dv">300</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">31</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>etc_sweep_summary <span class="ot">&lt;-</span> <span class="fu">summary</span>(etc_sweep) <span class="sc">|&gt;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">explore_steps =</span> <span class="fu">as.integer</span>(<span class="fu">str_remove</span>(policy, <span class="st">"etc_"</span>)),</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">.before =</span> <span class="dv">1</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>etc_sweep_summary <span class="sc">|&gt;</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(explore_steps, mean_regret, median_regret) <span class="sc">|&gt;</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>explore_steps, <span class="at">names_to =</span> <span class="st">"statistic"</span>, <span class="at">values_to =</span> <span class="st">"regret"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(explore_steps, regret, <span class="at">linetype =</span> statistic, <span class="at">colour =</span> statistic)) <span class="sc">+</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_banditlab</span>() <span class="sc">+</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Exploration length trades off underexploration against wasted reward"</span>,</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Exploration pulls per arm (m)"</span>,</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Cumulative pseudo-regret at T = 3,000"</span>,</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Statistic"</span>, <span class="at">linetype =</span> <span class="st">"Statistic"</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_banditlab</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-etc-sweep" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-etc-sweep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-classical-baselines_files/figure-html/fig-etc-sweep-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-etc-sweep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.3: Mean and median cumulative pseudo-regret at the end of a 3,000-step horizon, across five exploration lengths, 300 replicates each. Mean regret is minimised around 120 pulls per arm and rises again at 250; median regret keeps falling more slowly because once exploration reliably finds arm B, a longer forced phase only adds a small, predictable cost.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With only 10 pulls per arm, most replicates commit to the wrong arm: median regret is close to the worst possible outcome for this horizon, even though mean regret is lower because a substantial minority commit correctly and pull the average down. By 30 pulls per arm, the ranking flips: most replicates now commit correctly, so median regret is small, while mean regret remains inflated by the shrinking but still real minority that commit wrong. From 120 pulls onward, correct commitment is close to certain, and the two statistics converge, with median regret creeping upward simply because a longer mandatory exploration phase costs more regardless of the outcome. This is the exponential-versus-linear trade-off from Theorem 6.1 made visible: past a point, the exponential term is negligible and the remaining cost is exploration itself.</p>
+<p>The practical lesson is not “use <span class="math inline">\(m = 120\)</span> here.” It is that the mean and median tell different parts of the story, and that a single scalar summary of a tuning sweep can be misleading in either direction depending on which one is reported.</p>
+</section>
+<section id="epsilon-greedy-as-an-engineered-baseline" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="epsilon-greedy-as-an-engineered-baseline"><span class="header-section-number">10.9</span> Epsilon-greedy as an engineered baseline</h2>
+<p><a href="03-exploration-exploitation.html" class="quarto-xref"><span>Chapter 4</span></a> already develops epsilon-greedy conceptually and implements it by hand, including the marginal propensity calculation that a logged policy must report. <code>banditlab</code> provides the engineered version as <code>policy_epsilon_greedy(epsilon = 0.1, initial_value = NULL, schedule = NULL)</code>. Its selection logic is the same shared machinery used by <code>policy_greedy()</code>: <code>initial_value</code> behaves exactly as described above, and with probability <code>epsilon</code> the policy explores uniformly, otherwise it exploits the current best estimate. The logged <code>propensity</code> is the same marginal probability derived in <a href="04-tidy-bandit-framework.html" class="quarto-xref"><span>Chapter 5</span></a>, combining both routes to selection, so the resulting log remains usable for importance-weighted evaluation.</p>
+<p>The <code>schedule</code> argument, when supplied, is a function of the current step <code>t</code> that returns the exploration probability at that step, overriding the fixed <code>epsilon</code>. This is the package equivalent of the decaying schedule built by hand in <a href="03-exploration-exploitation.html" class="quarto-xref"><span>Chapter 4</span></a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>decaying_policy <span class="ot">&lt;-</span> <span class="fu">policy_epsilon_greedy</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">schedule =</span> <span class="cf">function</span>(t) <span class="fu">min</span>(<span class="dv">1</span>, <span class="dv">5</span> <span class="sc">/</span> <span class="fu">sqrt</span>(t))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>decaying_run <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  decaying_policy,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">400</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">3</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">keep_trajectories =</span> <span class="cn">TRUE</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="fu">as_tibble</span>(decaying_run, <span class="st">"trajectories"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(step, arm, propensity, reason)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+   step arm   propensity reason        
+  &lt;int&gt; &lt;chr&gt;      &lt;dbl&gt; &lt;chr&gt;         
+1     1 A          0.333 initialisation
+2    25 A          0.333 exploration   
+3   100 C          0.667 exploitation  
+4   400 B          0.833 exploitation  </code></pre>
+</div>
+</div>
+<p>The four rows show three different regimes. Step 1 is still forced initialisation, the same one-pull-per-arm pass used by <code>policy_greedy()</code>, regardless of what the schedule would say. By step 25, <code>schedule(25) = 1</code>, so the policy is exploring with certainty and the propensity is the uniform <span class="math inline">\(1/3\)</span>. By step 100, <code>schedule(100) = 0.5</code> and the policy has settled into exploitation, so the propensity reported is the marginal exploitation probability for whichever arm currently leads. By step 400, the schedule has decayed to <code>schedule(400) = 0.25</code>, and the leading arm’s propensity has risen correspondingly. The logged propensity therefore tracks both which route produced the decision and how the schedule has reshaped <code>epsilon</code> at that step; a decaying-epsilon log cannot be analysed with a single fixed propensity value, only with the step-specific one actually recorded.</p>
+<p>With a fixed epsilon, persistent exploration has a direct cost. At every step, the marginal probability of selecting any specific suboptimal arm <span class="math inline">\(a\)</span> is at least <span class="math inline">\(\epsilon / k\)</span>, regardless of how much evidence has accumulated against it, because the exploration route to selection never disappears. Consequently <span class="math inline">\(E[N_a(T)] \geq (\epsilon/k) T\)</span> for every suboptimal arm, and</p>
+<p><span class="math display">\[
+E[R_T] = \sum_a \Delta_a E[N_a(T)] \geq \frac{\epsilon}{k} T \sum_a \Delta_a.
+\]</span></p>
+<p>Fixed epsilon-greedy therefore has regret that is linear in <span class="math inline">\(T\)</span>, with a slope proportional to <span class="math inline">\(\epsilon\)</span>, on top of whatever regret it accumulates while its estimates are still settling. This is the price of exploration that never turns off. A schedule that decays <span class="math inline">\(\epsilon_t \to 0\)</span> can in principle avoid this floor, at the cost of losing the ability to react if the environment ever changes, a point already raised in <a href="03-exploration-exploitation.html" class="quarto-xref"><span>Chapter 4</span></a>.</p>
+</section>
+<section id="tuning-epsilon" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="tuning-epsilon"><span class="header-section-number">10.10</span> Tuning epsilon</h2>
+<p>The derivation above says that larger epsilon costs more regret on average. It says nothing about the <em>shape</em> of that cost, and shape is where a practitioner’s real decision lives. The sweep below compares six fixed values, from near-greedy to substantially exploratory, under the same horizon, replications and seed used throughout this chapter.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>epsilon_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.005</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.20</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>epsilon_policies <span class="ot">&lt;-</span> epsilon_values <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_names</span>(<span class="sc">~</span> <span class="fu">paste0</span>(<span class="st">"epsilon_"</span>, .x)) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(policy_epsilon_greedy)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>epsilon_tuning <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  epsilon_policies,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">3000</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">replications =</span> <span class="dv">300</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">41</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">checkpoints =</span> <span class="fu">seq</span>(<span class="dv">300</span>, <span class="dv">3000</span>, <span class="at">by =</span> <span class="dv">300</span>)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>epsilon_tuning_summary <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(epsilon_tuning) <span class="sc">|&gt;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">epsilon =</span> <span class="fu">as.numeric</span>(<span class="fu">str_remove</span>(policy, <span class="st">"epsilon_"</span>)), <span class="at">.before =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(epsilon) <span class="sc">|&gt;</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_regret =</span> <span class="fu">median</span>(cumulative_regret),</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">q90_regret =</span> <span class="fu">quantile</span>(cumulative_regret, <span class="fl">0.90</span>),</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">locked_share =</span> <span class="fu">mean</span>(optimal_action_share <span class="sc">&lt;</span> <span class="fl">0.5</span>),</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>epsilon_tuning_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 4
+  epsilon median_regret q90_regret locked_share
+    &lt;dbl&gt;         &lt;dbl&gt;      &lt;dbl&gt;        &lt;dbl&gt;
+1   0.001          2.23      150.         0.48 
+2   0.005          3.03      149.         0.413
+3   0.01           4.61      145.         0.373
+4   0.05           8.43       85.1        0.153
+5   0.1           13.3        63.7        0.107
+6   0.2           20.8        43.3        0.04 </code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>epsilon_tuning_summary <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(epsilon, median_regret, q90_regret) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="sc">-</span>epsilon, <span class="at">names_to =</span> <span class="st">"statistic"</span>, <span class="at">values_to =</span> <span class="st">"regret"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">statistic =</span> <span class="fu">if_else</span>(statistic <span class="sc">==</span> <span class="st">"median_regret"</span>, <span class="st">"Median"</span>, <span class="st">"90th percentile"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(epsilon, regret, <span class="at">colour =</span> statistic, <span class="at">linetype =</span> statistic)) <span class="sc">+</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> epsilon_values) <span class="sc">+</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_banditlab</span>() <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Low epsilon wins on typical performance, loses on tail risk"</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Epsilon (log scale)"</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Cumulative pseudo-regret at T = 3,000"</span>,</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Statistic"</span>, <span class="at">linetype =</span> <span class="st">"Statistic"</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_banditlab</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-epsilon-tuning" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-epsilon-tuning-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-classical-baselines_files/figure-html/fig-epsilon-tuning-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-epsilon-tuning-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.4: Median cumulative pseudo-regret and its 90th percentile, at T = 3,000, across six fixed values of epsilon. The two statistics move in opposite directions: median regret rises steadily with epsilon, while the 90th percentile falls sharply, because more exploration protects against the small but real chance of early lock-in that dominates the low-epsilon tail.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two lines cross because they answer different questions. Median regret rewards <span class="math inline">\(\epsilon = 0.001\)</span>: at that rate exploration is so rare that a replicate which happens to find arm B early pays almost nothing for the rest of the run. The 90th percentile punishes the same choice, because a replicate that does not find arm B early has almost no mechanism to correct course, and the resulting regret sits near the worst possible outcome for this horizon.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>epsilon_tuning_summary <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(epsilon, locked_share)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 2
+  epsilon locked_share
+    &lt;dbl&gt;        &lt;dbl&gt;
+1   0.001        0.48 
+2   0.005        0.413
+3   0.01         0.373
+4   0.05         0.153
+5   0.1          0.107
+6   0.2          0.04 </code></pre>
+</div>
+</div>
+<p>The <code>locked_share</code> column, the fraction of replicates spending less than half the horizon on arm B, makes the mechanism explicit. At <span class="math inline">\(\epsilon = 0.001\)</span>, close to half of all replicates lock in, essentially the same failure this chapter already documented for plain greedy selection. That share falls steadily as epsilon rises, and by <span class="math inline">\(\epsilon = 0.20\)</span> fewer than one replicate in twenty locks in. Choosing an epsilon by looking only at a table of mean or median regret would favour the value with the worst tail risk in this environment. Whether that trade is acceptable depends entirely on how the deployment would be judged: a team that only ever sees an average across many cells or many customers may be able to absorb a bad tail; a team accountable for the worst outcome in a small number of trials cannot.</p>
+</section>
+<section id="checking-the-propensity-logs" class="level2" data-number="10.11">
+<h2 data-number="10.11" class="anchored" data-anchor-id="checking-the-propensity-logs"><span class="header-section-number">10.11</span> Checking the propensity logs</h2>
+<p>The marginal-propensity claim is worth checking directly against real output rather than taking it on trust.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(testthat)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>frozen_state <span class="ot">&lt;-</span> <span class="fu">policy_state</span>(<span class="fu">policy_epsilon_greedy</span>(<span class="fl">0.2</span>), <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>))</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>frozen_state<span class="sc">$</span>pulls <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">10</span>L, <span class="at">B =</span> <span class="dv">10</span>L, <span class="at">C =</span> <span class="dv">10</span>L)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>frozen_state<span class="sc">$</span>reward_sum <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">A =</span> <span class="dv">4</span>, <span class="at">B =</span> <span class="dv">1</span>, <span class="at">C =</span> <span class="dv">1</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">71</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>draws <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6000</span>, <span class="sc">~</span> <span class="fu">select_arm</span>(frozen_state, <span class="at">t =</span> <span class="dv">31</span>))</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>draws_tbl <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">arm =</span> <span class="fu">map_chr</span>(draws, <span class="st">"arm"</span>),</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">propensity =</span> <span class="fu">map_dbl</span>(draws, <span class="st">"propensity"</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>propensity_by_arm <span class="ot">&lt;-</span> draws_tbl <span class="sc">|&gt;</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(arm, propensity) <span class="sc">|&gt;</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">empirical_share =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n))</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>propensity_by_arm</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  arm   propensity     n empirical_share
+  &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;           &lt;dbl&gt;
+1 A         0.867   5205          0.868 
+2 B         0.0667   388          0.0647
+3 C         0.0667   407          0.0678</code></pre>
+</div>
+</div>
+<p>With three arms and <span class="math inline">\(\epsilon = 0.2\)</span>, arm A is the unique current leader, so its marginal propensity should be <span class="math inline">\((1 - \epsilon) + \epsilon/3 = 0.8667\)</span> and each of the other two arms should show <span class="math inline">\(\epsilon/3 = 0.0667\)</span>. The table confirms both the exact logged values and that the empirical selection shares track them.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">expect_equal</span>(<span class="fu">sum</span>(propensity_by_arm<span class="sc">$</span>propensity), <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A useful invariant for any propensity-logging policy, built in or custom, is that the marginal probabilities across arms sum to one at every step, even when two arms happen to share the same value, as B and C do here. Verifying it once, deliberately, against the actual logged output is cheaper than discovering a violation downstream in an offline evaluation.</p>
+</section>
+<section id="a-fair-baseline-tournament" class="level2" data-number="10.12">
+<h2 data-number="10.12" class="anchored" data-anchor-id="a-fair-baseline-tournament"><span class="header-section-number">10.12</span> A fair baseline tournament</h2>
+<p>The comparison below runs all four baselines against the same environment, horizon, replication count and seed, using <code>explore_steps = 60</code> for explore-then-commit and <code>epsilon = 0.05</code> for epsilon-greedy: reasonable choices rather than the values that happened to minimise regret in the tuning studies above, since a practitioner rarely has the luxury of tuning against the true gaps.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>tournament <span class="ot">&lt;-</span> <span class="fu">run_experiment</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  baseline_environment,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">random =</span> <span class="fu">policy_random</span>(),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">greedy =</span> <span class="fu">policy_greedy</span>(),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">etc =</span> <span class="fu">policy_etc</span>(<span class="dv">60</span>),</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">epsilon_greedy =</span> <span class="fu">policy_epsilon_greedy</span>(<span class="fl">0.05</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">horizon =</span> <span class="dv">3000</span>,</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">replications =</span> <span class="dv">300</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">51</span>,</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">checkpoints =</span> <span class="fu">seq</span>(<span class="dv">200</span>, <span class="dv">3000</span>, <span class="at">by =</span> <span class="dv">200</span>)</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(tournament)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 8
+  policy         replications mean_regret median_regret regret_q025 regret_q975
+* &lt;chr&gt;                 &lt;int&gt;       &lt;dbl&gt;         &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 random                  300        90.0          90.1       87.5         92.4
+2 greedy                  300        68.7         120.         0.09       150. 
+3 etc                     300        35.9           5.4        5.4        146. 
+4 epsilon_greedy          300        30.7          10.6        4.38       121. 
+# ℹ 2 more variables: mean_reward &lt;dbl&gt;, mean_optimal_share &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<p>Two results are worth pausing on. Random has the tightest distribution of any policy here, because its regret is a near-deterministic linear function of <span class="math inline">\(T\)</span>: it has nothing to lock into, so it has nothing to be unlucky about. Greedy, by contrast, has the highest <em>median</em> regret of the four, worse than random’s, even though its mean regret is lower than random’s. This is the bimodal lock-in behaviour from the failure laboratory reappearing at the aggregate level: a policy that is often excellent and occasionally catastrophic can have a worse typical outcome than a policy that is reliably mediocre.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(tournament, <span class="at">metric =</span> <span class="st">"cumulative_regret"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-tournament-regret" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tournament-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-classical-baselines_files/figure-html/fig-tournament-regret-1.png" class="img-fluid figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tournament-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.5: Median cumulative pseudo-regret with 10th to 90th percentile bands, for all four baselines under identical conditions. Random’s band is narrow throughout. Greedy’s band is wide from the first checkpoint, reflecting the early bifurcation into replicates that find arm B and replicates that do not.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>compare_policies()</code> uses the fact that every policy here ran each replicate on the same random number stream, so the differences below are paired rather than independent.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">compare_policies</span>(tournament, <span class="at">baseline =</span> <span class="st">"epsilon_greedy"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(policy) <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_difference =</span> <span class="fu">mean</span>(difference),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">probability_worse =</span> <span class="fu">mean</span>(difference <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  policy mean_difference probability_worse
+  &lt;chr&gt;            &lt;dbl&gt;             &lt;dbl&gt;
+1 etc               5.15             0.413
+2 greedy           38.0              0.52 
+3 random           59.3              0.88 </code></pre>
+</div>
+</div>
+<p>Explore-then-commit and epsilon-greedy are close: explore-then-commit has a slightly higher mean difference but still beats epsilon-greedy in more than half of paired replicates, which is consistent with the tuning study showing both policies performing well once their respective parameters are past the early failure region. Greedy loses to epsilon-greedy on average but still wins in roughly half of all replicates individually, the signature of a bimodal outcome rather than a uniformly worse one. <code>baseline_environment</code>, the horizon, the replication count and the seeding convention used here are reused without modification in <a href="13-policy-comparison.html" class="quarto-xref"><span>Chapter 14</span></a>, where the tournament protocol is developed further.</p>
+</section>
+<section id="what-the-baselines-teach-us" class="level2" data-number="10.13">
+<h2 data-number="10.13" class="anchored" data-anchor-id="what-the-baselines-teach-us"><span class="header-section-number">10.13</span> What the baselines teach us</h2>
+<p>None of the four policies in this chapter directs its exploration toward the arms most likely to matter. Random spreads effort uniformly regardless of what has been learned. Greedy stops exploring the moment it has an opinion, correct or not. Explore-then-commit spends a fixed budget decided in advance, blind to how quickly the arms turn out to be distinguishable. Epsilon-greedy keeps exploring at a constant rate forever, whether or not there is still anything left to learn.</p>
+<p><a href="03-exploration-exploitation.html" class="quarto-xref"><span>Chapter 4</span></a> already introduced the alternative: policies that use the current uncertainty about each arm to decide where exploration is worth spending. Upper confidence bound methods, developed next, favour arms that are either doing well or poorly understood, using the same style of concentration argument that explains why explore-then-commit’s failure probability shrinks with <span class="math inline">\(m\)</span> <span class="citation" data-cites="auer2002">(<a href="../references.html#ref-auer2002" role="doc-biblioref">Auer et al. 2002</a>)</span>. Thompson sampling, covered after that, achieves a similar effect by sampling from each arm’s posterior distribution rather than computing an explicit bound <span class="citation" data-cites="thompson1933 russo2018">(<a href="../references.html#ref-thompson1933" role="doc-biblioref">Thompson 1933</a>; <a href="../references.html#ref-russo2018" role="doc-biblioref">Russo et al. 2018</a>)</span>. Both are judged in the chapters that follow against the same benchmark protocol established here: the same environment, the same horizon and replication conventions, and the same attention to the full distribution of outcomes, not only its mean.</p>
+</section>
+<section id="decision-checkpoint" class="level2" data-number="10.14">
+<h2 data-number="10.14" class="anchored" data-anchor-id="decision-checkpoint"><span class="header-section-number">10.14</span> Decision checkpoint</h2>
+<p>Before adopting any baseline as a production default, ask: does the policy ever stop exploring, and if so, under what condition? What is the cost of that exploration ceasing too early, given the size of the gaps this problem is likely to have? Is the typical outcome the one that matters, or does the deployment need protection against the tail? A policy summary that reports only a mean can hide a lock-in rate large enough to change the decision.</p>
+</section>
+<section id="chapter-summary" class="level2" data-number="10.15">
+<h2 data-number="10.15" class="anchored" data-anchor-id="chapter-summary"><span class="header-section-number">10.15</span> Chapter summary</h2>
+<p>Uniform random selection has linear regret by construction and serves as a stable floor rather than a candidate policy. Greedy selection can be efficient when early evidence happens to be representative and can lock into a suboptimal arm for the rest of the horizon when it is not; optimistic initial values reduce this risk only marginally, because they affect just the first pull of each arm. Explore-then-commit turns the exploration decision into a single tunable budget, with a bound from <span class="citation" data-cites="lattimore2020">Lattimore and Szepesvári (<a href="../references.html#ref-lattimore2020" role="doc-biblioref">2020</a>)</span> showing exactly how the best budget depends on the unknown gap between arms. Epsilon-greedy trades a small, permanent regret cost for protection against lock-in, and the size of that cost is a direct function of epsilon. None of these policies allocates exploration according to what is actually still uncertain. That is the gap the next chapter closes, starting with the upper confidence bound method.</p>
+</section>
+<section id="exercises" class="level2" data-number="10.16">
+<h2 data-number="10.16" class="anchored" data-anchor-id="exercises"><span class="header-section-number">10.16</span> Exercises</h2>
+<section id="foundation" class="level3" data-number="10.16.1">
+<h3 data-number="10.16.1" class="anchored" data-anchor-id="foundation"><span class="header-section-number">10.16.1</span> Foundation</h3>
+<p>Implement a fixed round-robin policy, using the extension interface from <a href="07-simulation-reproducibility.html" class="quarto-xref"><span>Chapter 8</span></a> (<code>policy_state()</code>, <code>select_arm()</code>, <code>update_state()</code>), that plays the arms in a repeating fixed order rather than choosing them randomly. State the propensity it should log at each step and explain whether it differs from <code>policy_random()</code>’s.</p>
+</section>
+<section id="applied" class="level3" data-number="10.16.2">
+<h3 data-number="10.16.2" class="anchored" data-anchor-id="applied"><span class="header-section-number">10.16.2</span> Applied</h3>
+<p>Extend the explore-then-commit sweep in this chapter to a four-arm environment with unequal gaps, and identify whether the exploration length that minimises mean regret also minimises median regret. Report both.</p>
+</section>
+<section id="extension" class="level3" data-number="10.16.3">
+<h3 data-number="10.16.3" class="anchored" data-anchor-id="extension"><span class="header-section-number">10.16.3</span> Extension</h3>
+<p>Construct a Bernoulli environment in which greedy selection beats epsilon-greedy over a short horizon (say, 200 steps) despite epsilon-greedy’s asymptotic advantage. Increase the horizon until the ranking reverses, and explain what changed.</p>
+</section>
+</section>
+<section id="exercise-guidance" class="level2" data-number="10.17">
+<h2 data-number="10.17" class="anchored" data-anchor-id="exercise-guidance"><span class="header-section-number">10.17</span> Exercise guidance</h2>
+<p>For the foundation exercise, a deterministic rotation has a deterministic propensity of exactly one for the scheduled arm at each step, which is a useful contrast with <code>policy_random()</code>’s constant <span class="math inline">\(1/k\)</span>. For the applied exercise, report both statistics from the same replicated run rather than two separate studies, so the comparison is on identical data. For the extension exercise, a short horizon favours policies with lower initial variance; connect the crossover point to the number of decisions needed for epsilon-greedy’s ongoing exploration cost to outweigh greedy’s lock-in risk in the specific environment you constructed.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-auer2002" class="csl-entry" role="listitem">
+Auer, Peter, Nicolò Cesa-Bianchi, and Paul Fischer. 2002. <span>“Finite-Time Analysis of the Multiarmed Bandit Problem.”</span> <em>Machine Learning</em> 47 (2–3): 235–56. <a href="https://doi.org/10.1023/A:1013689704352">https://doi.org/10.1023/A:1013689704352</a>.
+</div>
+<div id="ref-lattimore2020" class="csl-entry" role="listitem">
+Lattimore, Tor, and Csaba Szepesvári. 2020. <em>Bandit Algorithms</em>. Cambridge University Press. <a href="https://doi.org/10.1017/9781108571401">https://doi.org/10.1017/9781108571401</a>.
+</div>
+<div id="ref-russo2018" class="csl-entry" role="listitem">
+Russo, Daniel J., Benjamin Van Roy, Abbas Kazerouni, Ian Osband, and Zheng Wen. 2018. <span>“A Tutorial on Thompson Sampling.”</span> <em>Foundations and Trends in Machine Learning</em> 11 (1): 1–96. <a href="https://doi.org/10.1561/2200000070">https://doi.org/10.1561/2200000070</a>.
+</div>
+<div id="ref-thompson1933" class="csl-entry" role="listitem">
+Thompson, William R. 1933. <span>“On the Likelihood That One Unknown Probability Exceeds Another in View of the Evidence of Two Samples.”</span> <em>Biometrika</em> 25 (3/4): 285–94. <a href="https://doi.org/10.2307/2332286">https://doi.org/10.2307/2332286</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/08-visualising-learning.html" class="pagination-link" aria-label="Visualising Learning Over Time">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Visualising Learning Over Time</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/10-epsilon-greedy.html" class="pagination-link" aria-label="Epsilon-Greedy Policies">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Epsilon-Greedy Policies</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
