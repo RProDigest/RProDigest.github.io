@@ -6,13 +6,13 @@
       version="2.0">
 <channel>
 <title>Mubanga Nsofu</title>
-<link>https://rprodigest.github.io/blog/</link>
-<atom:link href="https://rprodigest.github.io/blog/index.xml" rel="self" type="application/rss+xml"/>
+<link>https://mubangansofu.com/blog/</link>
+<atom:link href="https://mubangansofu.com/blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Short explainers on R, data science and AI in telecoms. Each post starts with the short version and comes with code you can run.</description>
 <image>
-<url>https://rprodigest.github.io/images/og-card.png</url>
+<url>https://mubangansofu.com/images/og-card.png</url>
 <title>Mubanga Nsofu</title>
-<link>https://rprodigest.github.io/blog/</link>
+<link>https://mubangansofu.com/blog/</link>
 <height>76</height>
 <width>144</width>
 </image>
@@ -21,7 +21,7 @@
 <item>
   <title>R and data science digest, December 2026</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
-  <link>https://rprodigest.github.io/blog/2026-12-r-data-science-digest/</link>
+  <link>https://mubangansofu.com/blog/2026-12-r-data-science-digest/</link>
   <description><![CDATA[ 
 
 
@@ -326,14 +326,14 @@
   <category>R</category>
   <category>GeoAI</category>
   <category>telecoms</category>
-  <guid>https://rprodigest.github.io/blog/2026-12-r-data-science-digest/</guid>
+  <guid>https://mubangansofu.com/blog/2026-12-r-data-science-digest/</guid>
   <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://rprodigest.github.io/blog/2026-12-r-data-science-digest/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
+  <media:content url="https://mubangansofu.com/blog/2026-12-r-data-science-digest/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
 </item>
 <item>
   <title>Stop splitting traffic evenly: a first bandit experiment in R</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
-  <link>https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/</link>
+  <link>https://mubangansofu.com/blog/2026-12-first-bandit-experiment/</link>
   <description><![CDATA[ 
 
 
@@ -530,10 +530,10 @@ background-color: null;
 font-style: inherit;">"plot"</span>)</span>
 <span id="cb4-4">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten.">
+<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
+<a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates.
@@ -551,10 +551,10 @@ font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one.">
+<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
+<a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Share of decisions that went to the best setting.
@@ -629,14 +629,14 @@ font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div></
   <category>reinforcement learning</category>
   <category>R</category>
   <category>telecoms</category>
-  <guid>https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/</guid>
+  <guid>https://mubangansofu.com/blog/2026-12-first-bandit-experiment/</guid>
   <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://rprodigest.github.io/blog/2026-12-first-bandit-experiment/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
+  <media:content url="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
 </item>
 <item>
   <title>How far away is that satellite? Slant range, delay and path loss for LEO</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
-  <link>https://rprodigest.github.io/blog/2026-12-leo-slant-range/</link>
+  <link>https://mubangansofu.com/blog/2026-12-leo-slant-range/</link>
   <description><![CDATA[ 
 
 
@@ -1044,10 +1044,10 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://rprodigest.github.io/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
+<a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth.
@@ -1149,14 +1149,14 @@ font-style: inherit;">#&gt; 4            10                75%</span></span></co
   <category>telecoms</category>
   <category>satellite</category>
   <category>R</category>
-  <guid>https://rprodigest.github.io/blog/2026-12-leo-slant-range/</guid>
+  <guid>https://mubangansofu.com/blog/2026-12-leo-slant-range/</guid>
   <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://rprodigest.github.io/blog/2026-12-leo-slant-range/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
+  <media:content url="https://mubangansofu.com/blog/2026-12-leo-slant-range/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
 </item>
 <item>
   <title>Wald or Wilson? Honest error bars for low-traffic cells</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
-  <link>https://rprodigest.github.io/blog/2026-12-wilson-intervals/</link>
+  <link>https://mubangansofu.com/blog/2026-12-wilson-intervals/</link>
   <description><![CDATA[ 
 
 
@@ -1685,7 +1685,7 @@ font-style: inherit;">element_blank</span>())</span>
 <div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://rprodigest.github.io/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>
+<a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://mubangansofu.com/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%.
@@ -1720,9 +1720,9 @@ Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wal
   <category>statistics</category>
   <category>telecoms</category>
   <category>R</category>
-  <guid>https://rprodigest.github.io/blog/2026-12-wilson-intervals/</guid>
+  <guid>https://mubangansofu.com/blog/2026-12-wilson-intervals/</guid>
   <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
-  <media:content url="https://rprodigest.github.io/blog/2026-12-wilson-intervals/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
+  <media:content url="https://mubangansofu.com/blog/2026-12-wilson-intervals/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
 </item>
 </channel>
 </rss>
