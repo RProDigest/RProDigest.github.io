@@ -44,6 +44,9 @@ listing:
 - <i class="bi bi-journal-text" aria-hidden="true"></i> IEEE GLOBECOM author
 - <i class="bi bi-diagram-3" aria-hidden="true"></i> [Research Coordinator, AWI Labs](https://www.awilabs.xyz/)
 - <i class="bi bi-mortarboard" aria-hidden="true"></i> [MSc Data Science, Distinction](publications.qmd#dissertation)
+- <i class="bi bi-mortarboard" aria-hidden="true"></i> [MSc Data Analytics, GPA 4.0/4.0](about.qmd#education)
+- <i class="bi bi-mortarboard" aria-hidden="true"></i> [PGDip Big Data Analytics, Merit](about.qmd#education)
+- <i class="bi bi-mortarboard" aria-hidden="true"></i> [BEng Electrical Engineering](about.qmd#education)
 :::
 :::
 
