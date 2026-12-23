@@ -1,6 +1,7 @@
 ---
 title: "Charts"
 description: "Explanatory data visualisations in R, built with ggplot2 and the tidyverse. Each chart lists the packages behind it and links to its code, so you can see the result and then learn how it was made."
+description-meta: "Explanatory data visualisations in R with ggplot2 and the tidyverse, each with the packages behind it and a link to its code."
 page-layout: full
 lightbox: true
 listing:

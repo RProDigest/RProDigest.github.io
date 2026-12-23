@@ -1,5 +1,5 @@
 ---
-pagetitle: "Mubanga Nsofu: R, data science and AI in telecoms"
+pagetitle: "R, data science and AI in telecoms"
 description: "Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest)."
 page-layout: custom
 body-classes: page-home

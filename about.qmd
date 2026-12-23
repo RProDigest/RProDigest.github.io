@@ -1,6 +1,7 @@
 ---
 title: "About"
 description: "Telecoms engineer and data scientist, based in Johannesburg."
+description-meta: "Mubanga Nsofu is a telecoms engineer and data scientist in Johannesburg with 20+ years across vendor, chipset and operator roles."
 ---
 
 ::: {.about-grid}

@@ -1,5 +1,6 @@
 ---
 title: "R and data science digest, December 2026"
+description-meta: "December 2026 news in R, ggplot2, GeoAI and telecom AI: sits 2.0.0, ggtypst, NVIDIA GeoNeMo, GSMA Open Telco AI 2.5 and 3GPP 6G."
 description: "The month's news in R, ggplot2, GeoAI and telecom AI: sits 2.0.0, ggtypst, NVIDIA GeoNeMo, a Quarto security fix, GSMA Open Telco AI 2.5 and the 3GPP 6G plenaries."
 date: 2026-12-23
 categories: [digest, R, GeoAI, telecoms]
