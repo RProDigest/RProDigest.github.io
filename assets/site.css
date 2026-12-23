@@ -247,3 +247,14 @@ body.quarto-dark .btn-outline-on-brand { color: var(--ink) !important; }
 .edu li .edu-note:hover { text-decoration: underline; }
 .trust-wrap a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .trust-wrap a:hover { color: var(--brand); text-decoration-color: currentColor; }
+
+/* hero photo beside the intro */
+.hero-intro { display: flex; align-items: flex-start; gap: 1rem; }
+.hero-intro p { margin: 0; }
+.hero-photo { flex: none; display: block; width: 72px; height: 72px; margin-top: .2rem; }
+.hero-photo img { width: 72px; height: 72px; border-radius: 999px; object-fit: cover; object-position: center 18%; border: 2px solid var(--line); background: var(--surface-2); }
+@media (max-width: 575px) { .hero-photo, .hero-photo img { width: 56px; height: 56px; } }
+/* long inline code wraps on small screens instead of spilling out */
+:not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+/* wide tables scroll sideways inside their own box on phones, not the whole page */
+@media (max-width: 575px) { main table { display: block; max-width: 100%; overflow-x: auto; } }
