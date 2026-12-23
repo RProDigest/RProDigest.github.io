@@ -24,6 +24,18 @@ description: "Papers, my MSc dissertation, talks, software and books, grouped by
 Asks whether offline reinforcement learning can cut 5G energy use without training on a live network. A surrogate model of the network is paired with three offline RL agents (TD3+BC, IQL and CQL), trained on historical network data from the Huawei/ITU AI for Good challenge. A conference paper based on it, *Dual-Engine Offline RL Framework for Energy Optimisation in 5G RAN*, is in preparation.
 :::
 
+## Books {#books}
+
+::: {.pub}
+[Book · Under review]{.venue}
+
+### Adaptive Bandit Methods with R
+
+Mubanga Nsofu.
+
+Teaches bandit algorithms by building transparent implementations in R. It is the companion to the banditlab package: [package on GitHub](https://github.com/RProDigest/banditlab) · [package website](https://rprodigest.github.io/banditlab/).
+:::
+
 ## Talks and presentations
 
 ::: {.pub}
@@ -60,14 +72,4 @@ Rao S. Yenamandra, Asokan Ram and Mubanga Nsofu. CC BY 4.0. DOI: [10.5281/zenodo
 ### Semantic encoders with latent prediction for IoT over satellite channels
 
 Mubanga Nsofu, Rao S. Yenamandra, Sameer Lalwani and Asokan Ram.
-:::
-
-## Books
-
-::: {.pub}
-[Forthcoming]{.venue}
-
-### Adaptive Bandit Methods with R
-
-Teaches bandit algorithms by building transparent implementations in R. It is the companion to the [banditlab](https://github.com/RProDigest/banditlab) package.
 :::
