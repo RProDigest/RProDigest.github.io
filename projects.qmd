@@ -1,6 +1,6 @@
 ---
 title: "Projects"
-description: "Open-source R packages, apps and analyses: bandit experiments, satellite link geometry, urban graphs, machine learning and maps."
+description: "Open-source R packages, apps and analyses: bandit experiments, satellite link geometry, PIM and PDF tools, urban graphs, machine learning and maps."
 page-layout: full
 listing:
   - id: packages
