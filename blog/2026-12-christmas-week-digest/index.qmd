@@ -1,0 +1,82 @@
+---
+title: "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026"
+description-meta: "A quiet holiday week in R, ggplot2, GeoAI and telecom AI: tidymodels rbe, lunarcast, ggplot3d, a breaking Overture change and 3GPP's AI guardrails."
+description: "A quiet holiday week: tidymodels' rbe, lunarcast for moving holidays, ggplot3d, a breaking change in Overture Maps data, and 3GPP's line on AI in 6G."
+date: 2026-12-25
+categories: [digest, R, GeoAI, telecoms]
+image: thumbnail.png
+image-alt: "Title card: Christmas week digest of R, data science, GeoAI and telecom AI, 23 to 25 December 2026, with its four sections listed."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.
+:::
+
+This digest picks up where the [December digest](../2026-12-r-data-science-digest/index.qmd) left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter.
+
+## Top picks
+
+1. **[rbe 0.1.0](https://cran.r-project.org/package=rbe)** (23 Dec): a new tidymodels package for RuleFit models. A boosted tree ensemble (xgboost, lightgbm or catboost) generates rules, and a regularised glmnet model is then fitted on the original predictors plus the rules. Why it matters: you get readable if-then rules with accuracy close to boosted trees, inside the usual parsnip workflow.
+2. **[lunarcast 0.3.0](https://cran.r-project.org/package=lunarcast)** (24 Dec): forecasts time series affected by holidays whose dates move each year, such as Eid al-Fitr, Eid al-Adha, Chinese New Year and Easter. It has date tables for seven calendars, ARIMA-error regression and rolling-origin evaluation. Why it matters: demand, traffic and sales series in many markets peak around moving holidays that a plain seasonal model handles badly.
+3. **[ggplot3d 0.1.0](https://cran.r-project.org/package=ggplot3d)** (23 Dec): 3D points, paths, surfaces and solids inside ggplot2, with camera controls, faceting, rasters and simple features. Why it matters: 3D views of terrain or response surfaces without leaving the ggplot2 grammar.
+4. **[Overture Maps 2026-12-16 release](https://docs.overturemaps.org/blog/2026/12/16/release-notes/)** (catch-up, 16 Dec): the `bbox` fields in every theme now follow GeoParquet 1.1 order (xmin, ymin, xmax, ymax). Why it matters: code that reads `bbox` by position, such as `SELECT bbox.*` or `UNNEST(bbox)`, will give wrong results across releases.
+5. **[3GPP on the Boston plenaries](https://www.3gpp.org/news-events/3gpp-news/boston-news3)** (catch-up, 21 Dec): 3GPP's own write-up confirms that essential 6G connectivity procedures should not depend on new AI functions, while AI may support network operation and the handling of service intents. Why it matters: it is the official statement of how far AI goes into the 6G system, ahead of the architecture study's completion in March 2027.
+
+## R packages and tooling
+
+New CRAN arrivals this week lean towards interpretable machine learning and time series.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 24 Dec | [lunarcast 0.3.0](https://cran.r-project.org/package=lunarcast) | Calendar variation models for moving holidays, with built-in Islamic, Chinese, Korean, Vietnamese, Hindu, Hebrew and Christian dates, from monthly to sub-daily data | Holiday effects are spread over a window around each date and can be forecast from past effects |
+| 23 Dec | [rbe 0.1.0](https://cran.r-project.org/package=rbe) | RuleFit for regression and classification, after Friedman and Popescu (2008), built on parsnip and glmnet ([package site](https://tidymodels.github.io/rbe/)) | Interpretable rules for explaining what drives a target |
+| 23 Dec | [mgcpd 0.1.0](https://cran.r-project.org/package=mgcpd) | Change-point detection for multivariate and high-dimensional data using several similarity graphs, with permutation or approximate p-values | Finds when a set of metrics shifted together, not one series at a time |
+| 23 Dec | [shapr 1.1.1](https://cran.r-project.org/package=shapr) | Update to dependence-aware Shapley values for explaining predictions | Explanations that account for correlated features; no changelog was available to read |
+| 23 Dec | [pyport 0.1.0](https://cran.r-project.org/package=pyport) | Parses Python source without a Python install and converts Python packages into native R packages | An early and ambitious tool; test converted code carefully before relying on it |
+
+On 25 December no new packages appeared on CRAN, and five were removed (hal9001, vaccine, haldensify, txshift and survML), according to [CRANberries](http://dirk.eddelbuettel.com/cranberries/). If a project depends on one of them, it is worth pinning a version now.
+
+There was no new Quarto release this week. The latest news is still the [Quarto 1.11.10 security update](https://opensource.posit.co/blog/2026-12-21_quarto-preview-security-update/) of 21 December, and the [Posit open source blog](https://opensource.posit.co/blog/) has no posts after that date.
+
+## ggplot2 and data visualisation
+
+Two new tools this week, one for 3D plots and one for teaching data wrangling.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 24 Dec | [isotib 0.7.0](https://kjhealy.github.io/isotib/) | Kieran Healy's package that draws tibbles as isometric cubes and shows how `group_by()`, `mutate()`, `summarize()`, pivots and joins change a table ([announcement](https://www.r-bloggers.com/2026/12/the-isotib-package/)) | Clear figures for explaining a dplyr pipeline step by step; GitHub only, not on CRAN |
+| 23 Dec | [ggplot3d 0.1.0](https://cran.r-project.org/package=ggplot3d) | 3D layers for ggplot2: points, paths, surfaces, solids, indexed meshes, rasters and simple features, with camera controls and faceting ([package site](https://gillescolling.com/ggplot3d/)) | Built on S7, so it suits recent ggplot2 versions; check output with your device before using it in papers |
+
+## GeoAI and geospatial data science
+
+Little new geospatial data came out over the holidays; the main item is a breaking schema change from the week before.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 23 Dec | [centralplaces 0.1.0](https://cran.r-project.org/package=centralplaces) | Ranks settlements into service tiers from service inventories and travel flows, with Huff market areas, gravity models, Intramax regions and two-step floating catchment (2SFCA) accessibility; accepts `sf` objects | Classic central place and accessibility methods in one base-R package |
+| 23 Dec | [ParallelDSM 0.5.1](https://cran.r-project.org/package=ParallelDSM) | Back on CRAN: block-wise parallel prediction for digital soil mapping with random forests, quantile regression forests, extra-trees and gradient boosting | Keeps raster geometry and checks raster alignment, useful for any large raster prediction |
+| 21 Dec | [geoai-py 0.45.0](https://pypi.org/project/geoai-py/) | Catch-up: new release of the Python package for AI on satellite imagery, aerial photos and vector data | Release notes were not on the page I read, so check the changes before upgrading |
+| 16 Dec | [Overture Maps 2026-12-16 release](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) | Catch-up: schema v2.1.0; places grew 9.7% to 99.0 million; 2.55 billion buildings; `bbox` field order changed | Read `bbox` fields by name, not position, before mixing releases |
+
+The [Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/) posted no news after 16 December.
+
+## Telecom AI
+
+The telecom news is about where AI fits in 6G and how much operators plan to spend on it.
+
+| Date | Item | What it is | Why it matters |
+|---|---|---|---|
+| 23 Dec | [SK Telecom and Singtel 6G white paper](https://en.sedaily.com/business/2026/12/23/sk-telecom-singtel-forge-6g-alliance-for-autonomous-networks) | Joint 6G white paper naming AI-RAN and AI-based network autonomy as key directions; cooperation extended to 2029 with autonomous network demos on SK Telecom's test network ([TelecomLead summary](https://telecomlead.com/news/telecom-network-news-sk-telecom-singtel-telecom-italias-sparkle-fcc-129214)) | Another sign that operators see autonomous operations, not only radio gains, as the main AI payoff |
+| 23 Dec | [Telecoms.com industry survey](https://telecoms.com/ai/ai-tops-telcos-2027-investment-plans-but-ai-concerns-equally-loom-large) | Survey of 161 respondents: AI and automation top 2027 investment plans at 50%, while agentic AI (39%) and generative AI (38%) are most often called overhyped | Budgets are moving to AI even as doubt grows; lower operating cost is the value most cited (38%) |
+| 22 Dec | [Dell'Oro 6G RAN forecast](https://www.delloro.com/newsroom/6g-ran-market-forecast-2035/) | Catch-up: 6G RAN revenue to approach $30 billion by 2035; cumulative forecast cut by about 5%; 6.4 to 8.4 GHz expected to play the role C-band played in 5G | Expects AI in the RAN architecture from the start of 6G, but gives no AI-RAN share |
+| 21 Dec | [3GPP: Progress at Boston plenaries](https://www.3gpp.org/news-events/3gpp-news/boston-news3) | Catch-up: Release 20 nears functional freeze in early 2027; a new "Option 1" migration path to 6G RAN alongside spectrum sharing; essential connectivity must not depend on new AI functions | The official counterpart to the summary linked in the last digest |
+
+The [O-RAN Alliance announcements page](https://www.o-ran.org/announcements) has nothing newer than October 2026.
+
+## Notes on sources
+
+- Dates are when each item was published or, for CRAN packages, when CRAN published that version.
+- CRAN's own website would not open while I put this together, so the CRAN details come from the same pages on a CRAN mirror and from CRANberries. The links above go to CRAN itself.
+- The geoai-py date comes from its PyPI listing, which showed no release notes.
+- The survey figures come from Telecoms.com's own report, and the SK Telecom and Singtel details from the Seoul Economic Daily article.
