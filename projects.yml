@@ -39,6 +39,18 @@
     - text: Code
       href: https://github.com/RProDigest/cityloom
   home: true
+- title: ggran
+  install: 'remotes::install_github("RProDigest/ggran")'
+  type: R package
+  kind: package
+  description: "Schematic views of LTE, 5G NR and 5G-Advanced networks as ggplot2 layers that you colour by a KPI: multi-sector sites with one ring per carrier layer, architecture diagrams, TDD frames and tile maps."
+  image: images/projects/ggran.png
+  tags: [ggplot2, sf, RAN KPIs]
+  links:
+    - text: Lesson
+      href: lessons/ggplot2-kpis/site-atlas/index.qmd
+    - text: Code
+      href: https://github.com/RProDigest/ggran
 - title: ggplot-musings
   type: Visual notes
   kind: analysis
