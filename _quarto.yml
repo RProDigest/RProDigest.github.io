@@ -8,6 +8,7 @@ project:
   render:
     - "*.qmd"
     - "blog/**/*.qmd"
+    - "lessons/**/*.qmd"
 
 execute:
   freeze: auto
@@ -16,6 +17,8 @@ website:
   title: "Mubanga Nsofu"
   description: "Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest)."
   site-url: https://mubangansofu.com
+  repo-url: https://github.com/RProDigest/RProDigest.github.io
+  repo-branch: main
   favicon: images/favicon.png
   image: images/og-card.png
   open-graph:
@@ -36,6 +39,8 @@ website:
     right:
       - text: Writing
         href: blog/index.qmd
+      - text: Lessons
+        href: lessons/index.qmd
       - text: Charts
         href: visuals.qmd
       - text: Projects

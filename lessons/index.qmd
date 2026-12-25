@@ -1,0 +1,53 @@
+---
+title: "Lessons"
+description: "Short, hands-on R lessons for people who work with mobile network data. Each lesson has a reading, a quick check, a longer exercise and pointers to go further."
+body-classes: page-lessons
+toc: false
+---
+
+::: {.lesson-how}
+[How each lesson works]{.lbl}
+
+- **Reading:** the idea, with code you can run as you go.
+- **Check in:** a quick question to test what you just read. The answer is folded away.
+- **Practice exercise:** a longer task on the same data, with a hint and a worked solution.
+- **Learn more:** a folded section with related functions and further reading.
+:::
+
+The lessons are grouped into three units. Every example uses R and runs on data that ships with the packages, so you can follow along without access to a live network.
+
+```{=html}
+<section class="units" aria-label="Units">
+
+  <article class="unit" id="unit-1">
+    <p class="unit-num">Unit 1</p>
+    <h2>R for drive-test and capture data</h2>
+    <p>Reading drive-test logs and packet captures into tidy data frames, cleaning timestamps and joining radio measurements to the events around them.</p>
+    <ol class="lesson-list">
+      <li class="soon"><span class="l-title">Lessons in preparation</span><span class="badge-soon">Coming soon</span></li>
+    </ol>
+  </article>
+
+  <article class="unit" id="unit-2">
+    <p class="unit-num">Unit 2</p>
+    <h2>Charts for network KPIs</h2>
+    <p>Charts that show where a network is under strain: per-cell KPIs on site schematics, architecture diagrams coloured by health, and trends over time.</p>
+    <ol class="lesson-list">
+      <li><a href="ggplot2-kpis/site-atlas/index.html"><span class="l-num">2.1</span><span class="l-title">Colour sites, sectors and carrier layers by a KPI</span></a><span class="l-meta">ggran · about 40 minutes</span></li>
+      <li class="soon"><span class="l-title">More lessons</span><span class="badge-soon">Coming soon</span></li>
+    </ol>
+  </article>
+
+  <article class="unit" id="unit-3">
+    <p class="unit-num">Unit 3</p>
+    <h2>Building telecom R packages</h2>
+    <p>Turning analysis code you reuse into a small, tested R package: functions, example data, documentation and checks.</p>
+    <ol class="lesson-list">
+      <li class="soon"><span class="l-title">Lessons in preparation</span><span class="badge-soon">Coming soon</span></li>
+    </ol>
+  </article>
+
+</section>
+```
+
+Found a mistake or have an idea for a lesson? [Open an issue on GitHub](https://github.com/RProDigest/RProDigest.github.io/issues/new){.arrow-link}

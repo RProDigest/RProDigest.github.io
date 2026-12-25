@@ -259,3 +259,59 @@ body.quarto-dark .btn-outline-on-brand { color: var(--ink) !important; }
 :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
 /* wide tables scroll sideways inside their own box on phones, not the whole page */
 @media (max-width: 575px) { main table { display: block; max-width: 100%; overflow-x: auto; } }
+
+/* ---------- lessons ---------- */
+/* Landing page: units and their lessons */
+.lesson-how { border: 1px solid var(--line); background: var(--brand-tint); border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 2rem; max-width: 40em; }
+.lesson-how .lbl, .lesson-meta .lbl, .check-in > p > .lbl, .practice > p > .lbl { display: block; font-weight: 700; font-size: .86rem; color: var(--brand-strong); margin-bottom: .2rem; }
+.lesson-how ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.lesson-how li { margin: .2rem 0; }
+.units { display: grid; gap: 0; margin: 2rem 0 2.5rem; border-top: 2px solid var(--ink); }
+.unit { padding: 1.5rem 0 1.75rem; border-bottom: 1px solid var(--line); }
+.unit-num { margin: 0 0 .2rem; font-size: .86rem; font-weight: 700; color: var(--brand-strong); font-variant-numeric: tabular-nums; }
+.unit h2 { margin: 0 0 .45rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); border: 0; padding: 0; }
+.unit > p { color: var(--muted); }
+.lesson-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; max-width: 46em; }
+.lesson-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); max-width: none !important; }
+.lesson-list li a { display: inline-flex; align-items: baseline; gap: .75rem; font-weight: 700; text-decoration: none; }
+.lesson-list li a:hover .l-title { text-decoration: underline; }
+.lesson-list li:has(a):hover { border-color: var(--brand); }
+.lesson-list .l-num { font: 500 .85rem "IBM Plex Mono", monospace; color: var(--brand-strong); }
+.lesson-list .l-meta { margin-left: auto; font-size: .86rem; color: var(--muted); }
+.lesson-list li.soon { background: var(--surface); border-style: dashed; color: var(--muted); }
+.badge-soon { margin-left: auto; font-size: .78rem; font-weight: 700; border-radius: 999px; padding: .1rem .65rem; background: var(--surface-2); color: var(--muted); }
+
+/* Lesson pages */
+.page-lesson .quarto-title-block .subtitle { font-size: .92rem; font-weight: 700; color: var(--brand-strong); margin: 0 0 .4rem; order: -1; }
+.lesson-meta { display: grid; gap: .55rem; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; margin: 0 0 2rem; max-width: 40em; background: var(--surface); }
+.lesson-meta p { margin: 0; }
+.check-in, .practice { border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.75rem 0; background: var(--bg); }
+.practice { background: var(--surface); }
+.check-in > p:first-child, .practice > p:first-child { margin-bottom: .5rem; }
+.check-in details { margin-top: .75rem; }
+.check-in summary { cursor: pointer; font-weight: 700; color: var(--brand); min-height: 44px; display: flex; align-items: center; }
+.check-in summary:hover { text-decoration: underline; }
+.check-in details[open] summary { margin-bottom: .5rem; }
+
+/* Callouts on lesson pages use the one accent: blue for examples and notes, ink for warnings */
+.page-lesson .callout.callout-style-default { border-left: 4px solid var(--brand) !important; background: var(--bg); box-shadow: none; }
+.page-lesson .callout .callout-header { background: var(--brand-tint) !important; border-bottom: 1px solid var(--line); }
+.page-lesson .callout .callout-title-container { font-weight: 700; color: var(--ink); }
+.page-lesson .callout .callout-icon::before, .page-lesson .callout .callout-toggle::before { filter: none; }
+.page-lesson .callout-note .callout-icon::before,
+.page-lesson .callout-tip .callout-icon::before { background-image: none !important; content: "\F431"; font-family: "bootstrap-icons"; color: var(--brand); font-size: 1.05rem; line-height: 1; height: auto; width: auto; }
+.page-lesson .callout-tip .callout-icon::before { content: "\F46B"; }
+.page-lesson .callout-warning.callout-style-default { border-left-color: var(--ink) !important; }
+.page-lesson .callout-warning .callout-header { background: var(--surface-2) !important; }
+.page-lesson .callout-warning .callout-icon::before { background-image: none !important; content: "\F33B"; font-family: "bootstrap-icons"; color: var(--ink); font-size: 1.05rem; line-height: 1; height: auto; width: auto; }
+.page-lesson .callout:not(.callout-titled) .callout-icon::before { margin-top: .1rem; }
+.page-lesson .practice .callout { background: var(--bg); }
+
+.lesson-end { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; }
+.lesson-end p { display: contents; }
+.next-soon { color: var(--muted); font-size: .95rem; }
+@media (max-width: 575px) { .lesson-list .l-meta, .badge-soon { margin-left: 0; } }
+.lesson-actions { display: grid; gap: .35rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .88rem; }
+.lesson-actions a { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); text-decoration: none; min-height: 32px; }
+.lesson-actions a:hover { color: var(--brand); text-decoration: underline; }
+.lesson-end .lesson-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; border: 0; flex-basis: 100%; }
