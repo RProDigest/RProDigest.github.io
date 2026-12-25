@@ -17,7 +17,210 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Wed, 23 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 25 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2026-12-christmas-week-digest/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="tldr">
+<p><span class="lbl">The short version</span> It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.</p>
+</div>
+<p>This digest picks up where the <a href="../../blog/2026-12-r-data-science-digest/index.html">December digest</a> left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter.</p>
+<section id="top-picks" class="level2">
+<h2 class="anchored" data-anchor-id="top-picks">Top picks</h2>
+<ol type="1">
+<li><strong><a href="https://cran.r-project.org/package=rbe">rbe 0.1.0</a></strong> (23 Dec): a new tidymodels package for RuleFit models. A boosted tree ensemble (xgboost, lightgbm or catboost) generates rules, and a regularised glmnet model is then fitted on the original predictors plus the rules. Why it matters: you get readable if-then rules with accuracy close to boosted trees, inside the usual parsnip workflow.</li>
+<li><strong><a href="https://cran.r-project.org/package=lunarcast">lunarcast 0.3.0</a></strong> (24 Dec): forecasts time series affected by holidays whose dates move each year, such as Eid al-Fitr, Eid al-Adha, Chinese New Year and Easter. It has date tables for seven calendars, ARIMA-error regression and rolling-origin evaluation. Why it matters: demand, traffic and sales series in many markets peak around moving holidays that a plain seasonal model handles badly.</li>
+<li><strong><a href="https://cran.r-project.org/package=ggplot3d">ggplot3d 0.1.0</a></strong> (23 Dec): 3D points, paths, surfaces and solids inside ggplot2, with camera controls, faceting, rasters and simple features. Why it matters: 3D views of terrain or response surfaces without leaving the ggplot2 grammar.</li>
+<li><strong><a href="https://docs.overturemaps.org/blog/2026/12/16/release-notes/">Overture Maps 2026-12-16 release</a></strong> (catch-up, 16 Dec): the <code>bbox</code> fields in every theme now follow GeoParquet 1.1 order (xmin, ymin, xmax, ymax). Why it matters: code that reads <code>bbox</code> by position, such as <code>SELECT bbox.*</code> or <code>UNNEST(bbox)</code>, will give wrong results across releases.</li>
+<li><strong><a href="https://www.3gpp.org/news-events/3gpp-news/boston-news3">3GPP on the Boston plenaries</a></strong> (catch-up, 21 Dec): 3GPP’s own write-up confirms that essential 6G connectivity procedures should not depend on new AI functions, while AI may support network operation and the handling of service intents. Why it matters: it is the official statement of how far AI goes into the 6G system, ahead of the architecture study’s completion in March 2027.</li>
+</ol>
+</section>
+<section id="r-packages-and-tooling" class="level2">
+<h2 class="anchored" data-anchor-id="r-packages-and-tooling">R packages and tooling</h2>
+<p>New CRAN arrivals this week lean towards interpretable machine learning and time series.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Item</th>
+<th>What it is</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>24 Dec</td>
+<td><a href="https://cran.r-project.org/package=lunarcast">lunarcast 0.3.0</a></td>
+<td>Calendar variation models for moving holidays, with built-in Islamic, Chinese, Korean, Vietnamese, Hindu, Hebrew and Christian dates, from monthly to sub-daily data</td>
+<td>Holiday effects are spread over a window around each date and can be forecast from past effects</td>
+</tr>
+<tr class="even">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=rbe">rbe 0.1.0</a></td>
+<td>RuleFit for regression and classification, after Friedman and Popescu (2008), built on parsnip and glmnet (<a href="https://tidymodels.github.io/rbe/">package site</a>)</td>
+<td>Interpretable rules for explaining what drives a target</td>
+</tr>
+<tr class="odd">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=mgcpd">mgcpd 0.1.0</a></td>
+<td>Change-point detection for multivariate and high-dimensional data using several similarity graphs, with permutation or approximate p-values</td>
+<td>Finds when a set of metrics shifted together, not one series at a time</td>
+</tr>
+<tr class="even">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=shapr">shapr 1.1.1</a></td>
+<td>Update to dependence-aware Shapley values for explaining predictions</td>
+<td>Explanations that account for correlated features; no changelog was available to read</td>
+</tr>
+<tr class="odd">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=pyport">pyport 0.1.0</a></td>
+<td>Parses Python source without a Python install and converts Python packages into native R packages</td>
+<td>An early and ambitious tool; test converted code carefully before relying on it</td>
+</tr>
+</tbody>
+</table>
+<p>On 25 December no new packages appeared on CRAN, and five were removed (hal9001, vaccine, haldensify, txshift and survML), according to <a href="http://dirk.eddelbuettel.com/cranberries/">CRANberries</a>. If a project depends on one of them, it is worth pinning a version now.</p>
+<p>There was no new Quarto release this week. The latest news is still the <a href="https://opensource.posit.co/blog/2026-12-21_quarto-preview-security-update/">Quarto 1.11.10 security update</a> of 21 December, and the <a href="https://opensource.posit.co/blog/">Posit open source blog</a> has no posts after that date.</p>
+</section>
+<section id="ggplot2-and-data-visualisation" class="level2">
+<h2 class="anchored" data-anchor-id="ggplot2-and-data-visualisation">ggplot2 and data visualisation</h2>
+<p>Two new tools this week, one for 3D plots and one for teaching data wrangling.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Item</th>
+<th>What it is</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>24 Dec</td>
+<td><a href="https://kjhealy.github.io/isotib/">isotib 0.7.0</a></td>
+<td>Kieran Healy’s package that draws tibbles as isometric cubes and shows how <code>group_by()</code>, <code>mutate()</code>, <code>summarize()</code>, pivots and joins change a table (<a href="https://www.r-bloggers.com/2026/12/the-isotib-package/">announcement</a>)</td>
+<td>Clear figures for explaining a dplyr pipeline step by step; GitHub only, not on CRAN</td>
+</tr>
+<tr class="even">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=ggplot3d">ggplot3d 0.1.0</a></td>
+<td>3D layers for ggplot2: points, paths, surfaces, solids, indexed meshes, rasters and simple features, with camera controls and faceting (<a href="https://gillescolling.com/ggplot3d/">package site</a>)</td>
+<td>Built on S7, so it suits recent ggplot2 versions; check output with your device before using it in papers</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="geoai-and-geospatial-data-science" class="level2">
+<h2 class="anchored" data-anchor-id="geoai-and-geospatial-data-science">GeoAI and geospatial data science</h2>
+<p>Little new geospatial data came out over the holidays; the main item is a breaking schema change from the week before.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Item</th>
+<th>What it is</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=centralplaces">centralplaces 0.1.0</a></td>
+<td>Ranks settlements into service tiers from service inventories and travel flows, with Huff market areas, gravity models, Intramax regions and two-step floating catchment (2SFCA) accessibility; accepts <code>sf</code> objects</td>
+<td>Classic central place and accessibility methods in one base-R package</td>
+</tr>
+<tr class="even">
+<td>23 Dec</td>
+<td><a href="https://cran.r-project.org/package=ParallelDSM">ParallelDSM 0.5.1</a></td>
+<td>Back on CRAN: block-wise parallel prediction for digital soil mapping with random forests, quantile regression forests, extra-trees and gradient boosting</td>
+<td>Keeps raster geometry and checks raster alignment, useful for any large raster prediction</td>
+</tr>
+<tr class="odd">
+<td>21 Dec</td>
+<td><a href="https://pypi.org/project/geoai-py/">geoai-py 0.45.0</a></td>
+<td>Catch-up: new release of the Python package for AI on satellite imagery, aerial photos and vector data</td>
+<td>Release notes were not on the page I read, so check the changes before upgrading</td>
+</tr>
+<tr class="even">
+<td>16 Dec</td>
+<td><a href="https://docs.overturemaps.org/blog/2026/12/16/release-notes/">Overture Maps 2026-12-16 release</a></td>
+<td>Catch-up: schema v2.1.0; places grew 9.7% to 99.0 million; 2.55 billion buildings; <code>bbox</code> field order changed</td>
+<td>Read <code>bbox</code> fields by name, not position, before mixing releases</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://dataspace.copernicus.eu/">Copernicus Data Space Ecosystem</a> posted no news after 16 December.</p>
+</section>
+<section id="telecom-ai" class="level2">
+<h2 class="anchored" data-anchor-id="telecom-ai">Telecom AI</h2>
+<p>The telecom news is about where AI fits in 6G and how much operators plan to spend on it.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Date</th>
+<th>Item</th>
+<th>What it is</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>23 Dec</td>
+<td><a href="https://en.sedaily.com/business/2026/12/23/sk-telecom-singtel-forge-6g-alliance-for-autonomous-networks">SK Telecom and Singtel 6G white paper</a></td>
+<td>Joint 6G white paper naming AI-RAN and AI-based network autonomy as key directions; cooperation extended to 2029 with autonomous network demos on SK Telecom’s test network (<a href="https://telecomlead.com/news/telecom-network-news-sk-telecom-singtel-telecom-italias-sparkle-fcc-129214">TelecomLead summary</a>)</td>
+<td>Another sign that operators see autonomous operations, not only radio gains, as the main AI payoff</td>
+</tr>
+<tr class="even">
+<td>23 Dec</td>
+<td><a href="https://telecoms.com/ai/ai-tops-telcos-2027-investment-plans-but-ai-concerns-equally-loom-large">Telecoms.com industry survey</a></td>
+<td>Survey of 161 respondents: AI and automation top 2027 investment plans at 50%, while agentic AI (39%) and generative AI (38%) are most often called overhyped</td>
+<td>Budgets are moving to AI even as doubt grows; lower operating cost is the value most cited (38%)</td>
+</tr>
+<tr class="odd">
+<td>22 Dec</td>
+<td><a href="https://www.delloro.com/newsroom/6g-ran-market-forecast-2035/">Dell’Oro 6G RAN forecast</a></td>
+<td>Catch-up: 6G RAN revenue to approach $30 billion by 2035; cumulative forecast cut by about 5%; 6.4 to 8.4 GHz expected to play the role C-band played in 5G</td>
+<td>Expects AI in the RAN architecture from the start of 6G, but gives no AI-RAN share</td>
+</tr>
+<tr class="even">
+<td>21 Dec</td>
+<td><a href="https://www.3gpp.org/news-events/3gpp-news/boston-news3">3GPP: Progress at Boston plenaries</a></td>
+<td>Catch-up: Release 20 nears functional freeze in early 2027; a new “Option 1” migration path to 6G RAN alongside spectrum sharing; essential connectivity must not depend on new AI functions</td>
+<td>The official counterpart to the summary linked in the last digest</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://www.o-ran.org/announcements">O-RAN Alliance announcements page</a> has nothing newer than October 2026.</p>
+</section>
+<section id="notes-on-sources" class="level2">
+<h2 class="anchored" data-anchor-id="notes-on-sources">Notes on sources</h2>
+<ul>
+<li>Dates are when each item was published or, for CRAN packages, when CRAN published that version.</li>
+<li>CRAN’s own website would not open while I put this together, so the CRAN details come from the same pages on a CRAN mirror and from CRANberries. The links above go to CRAN itself.</li>
+<li>The geoai-py date comes from its PyPI listing, which showed no release notes.</li>
+<li>The survey figures come from Telecoms.com’s own report, and the SK Telecom and Singtel details from the Seoul Economic Daily article.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>digest</category>
+  <category>R</category>
+  <category>GeoAI</category>
+  <category>telecoms</category>
+  <guid>https://mubangansofu.com/blog/2026-12-christmas-week-digest/</guid>
+  <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2026-12-christmas-week-digest/thumbnail.png" medium="image" type="image/png" height="83" width="144"/>
+</item>
 <item>
   <title>R and data science digest, December 2026</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
@@ -1044,7 +1247,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
@@ -1682,7 +1885,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb4-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down.">
+<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://mubangansofu.com/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>

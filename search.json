@@ -119,6 +119,55 @@
     "text": "Explore it interactively\nLeoScope is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install."
   },
   {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html",
+    "href": "blog/2026-12-christmas-week-digest/index.html",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "",
+    "text": "The short version It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.\nThis digest picks up where the December digest left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#top-picks",
+    "href": "blog/2026-12-christmas-week-digest/index.html#top-picks",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Top picks",
+    "text": "Top picks\n\nrbe 0.1.0 (23 Dec): a new tidymodels package for RuleFit models. A boosted tree ensemble (xgboost, lightgbm or catboost) generates rules, and a regularised glmnet model is then fitted on the original predictors plus the rules. Why it matters: you get readable if-then rules with accuracy close to boosted trees, inside the usual parsnip workflow.\nlunarcast 0.3.0 (24 Dec): forecasts time series affected by holidays whose dates move each year, such as Eid al-Fitr, Eid al-Adha, Chinese New Year and Easter. It has date tables for seven calendars, ARIMA-error regression and rolling-origin evaluation. Why it matters: demand, traffic and sales series in many markets peak around moving holidays that a plain seasonal model handles badly.\nggplot3d 0.1.0 (23 Dec): 3D points, paths, surfaces and solids inside ggplot2, with camera controls, faceting, rasters and simple features. Why it matters: 3D views of terrain or response surfaces without leaving the ggplot2 grammar.\nOverture Maps 2026-12-16 release (catch-up, 16 Dec): the bbox fields in every theme now follow GeoParquet 1.1 order (xmin, ymin, xmax, ymax). Why it matters: code that reads bbox by position, such as SELECT bbox.* or UNNEST(bbox), will give wrong results across releases.\n3GPP on the Boston plenaries (catch-up, 21 Dec): 3GPP’s own write-up confirms that essential 6G connectivity procedures should not depend on new AI functions, while AI may support network operation and the handling of service intents. Why it matters: it is the official statement of how far AI goes into the 6G system, ahead of the architecture study’s completion in March 2027."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
+    "href": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "R packages and tooling",
+    "text": "R packages and tooling\nNew CRAN arrivals this week lean towards interpretable machine learning and time series.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nlunarcast 0.3.0\nCalendar variation models for moving holidays, with built-in Islamic, Chinese, Korean, Vietnamese, Hindu, Hebrew and Christian dates, from monthly to sub-daily data\nHoliday effects are spread over a window around each date and can be forecast from past effects\n\n\n23 Dec\nrbe 0.1.0\nRuleFit for regression and classification, after Friedman and Popescu (2008), built on parsnip and glmnet (package site)\nInterpretable rules for explaining what drives a target\n\n\n23 Dec\nmgcpd 0.1.0\nChange-point detection for multivariate and high-dimensional data using several similarity graphs, with permutation or approximate p-values\nFinds when a set of metrics shifted together, not one series at a time\n\n\n23 Dec\nshapr 1.1.1\nUpdate to dependence-aware Shapley values for explaining predictions\nExplanations that account for correlated features; no changelog was available to read\n\n\n23 Dec\npyport 0.1.0\nParses Python source without a Python install and converts Python packages into native R packages\nAn early and ambitious tool; test converted code carefully before relying on it\n\n\n\nOn 25 December no new packages appeared on CRAN, and five were removed (hal9001, vaccine, haldensify, txshift and survML), according to CRANberries. If a project depends on one of them, it is worth pinning a version now.\nThere was no new Quarto release this week. The latest news is still the Quarto 1.11.10 security update of 21 December, and the Posit open source blog has no posts after that date."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
+    "href": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "ggplot2 and data visualisation",
+    "text": "ggplot2 and data visualisation\nTwo new tools this week, one for 3D plots and one for teaching data wrangling.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nisotib 0.7.0\nKieran Healy’s package that draws tibbles as isometric cubes and shows how group_by(), mutate(), summarize(), pivots and joins change a table (announcement)\nClear figures for explaining a dplyr pipeline step by step; GitHub only, not on CRAN\n\n\n23 Dec\nggplot3d 0.1.0\n3D layers for ggplot2: points, paths, surfaces, solids, indexed meshes, rasters and simple features, with camera controls and faceting (package site)\nBuilt on S7, so it suits recent ggplot2 versions; check output with your device before using it in papers"
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
+    "href": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "GeoAI and geospatial data science",
+    "text": "GeoAI and geospatial data science\nLittle new geospatial data came out over the holidays; the main item is a breaking schema change from the week before.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\ncentralplaces 0.1.0\nRanks settlements into service tiers from service inventories and travel flows, with Huff market areas, gravity models, Intramax regions and two-step floating catchment (2SFCA) accessibility; accepts sf objects\nClassic central place and accessibility methods in one base-R package\n\n\n23 Dec\nParallelDSM 0.5.1\nBack on CRAN: block-wise parallel prediction for digital soil mapping with random forests, quantile regression forests, extra-trees and gradient boosting\nKeeps raster geometry and checks raster alignment, useful for any large raster prediction\n\n\n21 Dec\ngeoai-py 0.45.0\nCatch-up: new release of the Python package for AI on satellite imagery, aerial photos and vector data\nRelease notes were not on the page I read, so check the changes before upgrading\n\n\n16 Dec\nOverture Maps 2026-12-16 release\nCatch-up: schema v2.1.0; places grew 9.7% to 99.0 million; 2.55 billion buildings; bbox field order changed\nRead bbox fields by name, not position, before mixing releases\n\n\n\nThe Copernicus Data Space Ecosystem posted no news after 16 December."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
+    "href": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Telecom AI",
+    "text": "Telecom AI\nThe telecom news is about where AI fits in 6G and how much operators plan to spend on it.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\nSK Telecom and Singtel 6G white paper\nJoint 6G white paper naming AI-RAN and AI-based network autonomy as key directions; cooperation extended to 2029 with autonomous network demos on SK Telecom’s test network (TelecomLead summary)\nAnother sign that operators see autonomous operations, not only radio gains, as the main AI payoff\n\n\n23 Dec\nTelecoms.com industry survey\nSurvey of 161 respondents: AI and automation top 2027 investment plans at 50%, while agentic AI (39%) and generative AI (38%) are most often called overhyped\nBudgets are moving to AI even as doubt grows; lower operating cost is the value most cited (38%)\n\n\n22 Dec\nDell’Oro 6G RAN forecast\nCatch-up: 6G RAN revenue to approach $30 billion by 2035; cumulative forecast cut by about 5%; 6.4 to 8.4 GHz expected to play the role C-band played in 5G\nExpects AI in the RAN architecture from the start of 6G, but gives no AI-RAN share\n\n\n21 Dec\n3GPP: Progress at Boston plenaries\nCatch-up: Release 20 nears functional freeze in early 2027; a new “Option 1” migration path to 6G RAN alongside spectrum sharing; essential connectivity must not depend on new AI functions\nThe official counterpart to the summary linked in the last digest\n\n\n\nThe O-RAN Alliance announcements page has nothing newer than October 2026."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
+    "href": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Notes on sources",
+    "text": "Notes on sources\n\nDates are when each item was published or, for CRAN packages, when CRAN published that version.\nCRAN’s own website would not open while I put this together, so the CRAN details come from the same pages on a CRAN mirror and from CRANberries. The links above go to CRAN itself.\nThe geoai-py date comes from its PyPI listing, which showed no release notes.\nThe survey figures come from Telecoms.com’s own report, and the SK Telecom and Singtel details from the Seoul Economic Daily article."
+  },
+  {
     "objectID": "about.html",
     "href": "about.html",
     "title": "About",

@@ -10,6 +10,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/2026-12-christmas-week-digest/index.html",
       "/blog/2026-12-r-data-science-digest/index.html",
       "/blog/2026-12-first-bandit-experiment/index.html",
       "/blog/2026-12-leo-slant-range/index.html",
@@ -19,6 +20,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/2026-12-christmas-week-digest/index.html",
       "/blog/2026-12-r-data-science-digest/index.html",
       "/blog/2026-12-first-bandit-experiment/index.html",
       "/blog/2026-12-leo-slant-range/index.html",
