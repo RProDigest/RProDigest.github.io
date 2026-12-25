@@ -349,6 +349,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Writing</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../../lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../../visuals.html"> 
 <span class="menu-text">Charts</span></a>
   </li>  
@@ -606,6 +610,26 @@ document.addEventListener('DOMContentLoaded', () => {
         '<a href="https://x.com/intent/post?url=' + url + '&text=' + title + '" aria-label="Share on X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>' +
         '</span>';
       main.appendChild(end);
+    }
+  }
+  // Lesson pages: links to edit the page or report a problem on GitHub, beside the contents
+  if (document.body.classList.contains('page-lesson')) {
+    const path = location.pathname;
+    const at = path.indexOf('/lessons/');
+    if (at !== -1) {
+      let src = path.slice(at + 1);
+      src = src.endsWith('/') ? src + 'index.qmd' : src.replace(/\.html$/, '.qmd');
+      const repo = 'https://github.com/RProDigest/RProDigest.github.io';
+      const title = encodeURIComponent('Lesson: ' + document.title.split(' – ')[0]);
+      const box = document.createElement('div');
+      box.className = 'lesson-actions';
+      box.innerHTML =
+        '<a href="' + repo + '/edit/main/' + src + '"><i class="bi bi-github" aria-hidden="true"></i> Edit this page</a>' +
+        '<a href="' + repo + '/issues/new?title=' + title + '"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Report an issue</a>';
+      const toc = document.querySelector('#TOC, nav[role="doc-toc"]');
+      if (toc) toc.appendChild(box);
+      const end = document.querySelector('.lesson-end');
+      if (end) end.appendChild(box.cloneNode(true));
     }
   }
 });
