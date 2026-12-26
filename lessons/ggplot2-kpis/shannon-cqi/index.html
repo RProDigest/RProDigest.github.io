@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Mubanga Nsofu">
+<meta name="dcterms.date" content="2026-12-26">
+<meta name="description" content="Build an explanatory chart step by step: 5G NR’s 4-bit CQI table 2 as a staircase under Shannon’s limit, with geomtextpath, ggforce and ggtext.">
+
+<title>Draw Shannon’s limit and 5G’s CQI table with ggplot2 – Mubanga Nsofu</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../images/favicon.png" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-84a13f9d7990467718410454dc773501.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-7d8b1642200562ea5ba8c5447ac821df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-fade2107ff0938a8f5fb554bd0231bd1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-7d8b1642200562ea5ba8c5447ac821df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Schibsted+Grotesk:wght@600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFFFFF">
+
+
+<link rel="stylesheet" href="../../../assets/site.css">
+<meta property="og:title" content="Draw Shannon’s limit and 5G’s CQI table with ggplot2 – Mubanga Nsofu">
+<meta property="og:description" content="Build an explanatory chart step by step: 5G NR’s 4-bit CQI table 2 as a staircase under Shannon’s limit, with geomtextpath, ggforce and ggtext.">
+<meta property="og:image" content="https://mubangansofu.com/lessons/ggplot2-kpis/shannon-cqi/shannon_cqi.png">
+<meta property="og:site_name" content="Mubanga Nsofu">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image:height" content="1800">
+<meta property="og:image:width" content="3200">
+<meta name="twitter:title" content="Draw Shannon’s limit and 5G’s CQI table with ggplot2 – Mubanga Nsofu">
+<meta name="twitter:description" content="Build an explanatory chart step by step: 5G NR’s 4-bit CQI table 2 as a staircase under Shannon’s limit, with geomtextpath, ggforce and ggtext.">
+<meta name="twitter:image" content="https://mubangansofu.com/lessons/ggplot2-kpis/shannon-cqi/shannon_cqi.png">
+<meta name="twitter:creator" content="@RProDigest">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mubangansofu.com/lessons/ggplot2-kpis/shannon-cqi/">
+</head>
+
+<body class="nav-fixed page-lesson quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../images/logo.svg" alt="Mubanga Nsofu, home" class="navbar-logo light-content">
+    <img src="../../../images/logo.svg" alt="Mubanga Nsofu, home" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Mubanga Nsofu</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Writing</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../lessons/index.html"> 
+<span class="menu-text">Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../visuals.html"> 
+<span class="menu-text">Charts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this lesson</h2>
+   
+  <ul>
+  <li><a href="#reading" id="toc-reading" class="nav-link active" data-scroll-target="#reading">Reading</a>
+  <ul class="collapse">
+  <li><a href="#set-up" id="toc-set-up" class="nav-link" data-scroll-target="#set-up">Set up</a></li>
+  <li><a href="#step-1-the-cqi-table-as-data" id="toc-step-1-the-cqi-table-as-data" class="nav-link" data-scroll-target="#step-1-the-cqi-table-as-data">Step 1: the CQI table as data</a></li>
+  <li><a href="#step-2-the-shannon-curve" id="toc-step-2-the-shannon-curve" class="nav-link" data-scroll-target="#step-2-the-shannon-curve">Step 2: the Shannon curve</a></li>
+  <li><a href="#step-3-colours-and-font" id="toc-step-3-colours-and-font" class="nav-link" data-scroll-target="#step-3-colours-and-font">Step 3: colours and font</a></li>
+  <li><a href="#step-4-the-curve-labelled-along-its-line" id="toc-step-4-the-curve-labelled-along-its-line" class="nav-link" data-scroll-target="#step-4-the-curve-labelled-along-its-line">Step 4: the curve, labelled along its line</a></li>
+  <li><a href="#step-5-the-staircase" id="toc-step-5-the-staircase" class="nav-link" data-scroll-target="#step-5-the-staircase">Step 5: the staircase</a></li>
+  <li><a href="#step-6-points-and-cqi-numbers" id="toc-step-6-points-and-cqi-numbers" class="nav-link" data-scroll-target="#step-6-points-and-cqi-numbers">Step 6: points and CQI numbers</a></li>
+  <li><a href="#step-7-call-outs-on-the-first-and-last-steps" id="toc-step-7-call-outs-on-the-first-and-last-steps" class="nav-link" data-scroll-target="#step-7-call-outs-on-the-first-and-last-steps">Step 7: call-outs on the first and last steps</a></li>
+  <li><a href="#step-8-axes" id="toc-step-8-axes" class="nav-link" data-scroll-target="#step-8-axes">Step 8: axes</a></li>
+  <li><a href="#step-9-a-title-that-states-the-finding-and-a-subtitle-that-is-the-legend" id="toc-step-9-a-title-that-states-the-finding-and-a-subtitle-that-is-the-legend" class="nav-link" data-scroll-target="#step-9-a-title-that-states-the-finding-and-a-subtitle-that-is-the-legend">Step 9: a title that states the finding, and a subtitle that is the legend</a></li>
+  <li><a href="#step-10-the-theme" id="toc-step-10-the-theme" class="nav-link" data-scroll-target="#step-10-the-theme">Step 10: the theme</a></li>
+  <li><a href="#step-11-save-it" id="toc-step-11-save-it" class="nav-link" data-scroll-target="#step-11-save-it">Step 11: save it</a></li>
+  </ul></li>
+  <li><a href="#practice-exercise" id="toc-practice-exercise" class="nav-link" data-scroll-target="#practice-exercise">Practice exercise</a></li>
+  <li><a href="#learn-more" id="toc-learn-more" class="nav-link" data-scroll-target="#learn-more">Learn more</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Draw Shannon’s limit and 5G’s CQI table with ggplot2</h1>
+<p class="subtitle lead">Unit 2 · Lesson 2.2</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">ggplot2</div>
+    <div class="quarto-category">geomtextpath</div>
+    <div class="quarto-category">ggforce</div>
+    <div class="quarto-category">ggtext</div>
+    <div class="quarto-category">5G NR</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Build an explanatory chart step by step: 5G NR’s 4-bit CQI table 2 as a staircase under Shannon’s limit, with geomtextpath, ggforce and ggtext.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Mubanga Nsofu </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 26, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="lesson-meta">
+<p><span class="lbl">Time</span> About 45 minutes</p>
+<p><span class="lbl">You need</span> R 4.1 or later, the tidyverse, ggtext, geomtextpath, ggforce, ragg and systemfonts</p>
+<p><span class="lbl">You will learn to</span> turn a 3GPP table into tidy data, compute Shannon’s minimum SNR for each row, draw a staircase under a curve, write a label along a line, add call-outs, and colour words in a subtitle</p>
+</div>
+<section id="reading" class="level2">
+<h2 class="anchored" data-anchor-id="reading">Reading</h2>
+<p>The channel quality indicator (CQI) is how a 5G phone tells the network which modulation and code rate it can handle. 3GPP TS 38.214 lists the options in tables. Table 5.2.2.1-3, the 4-bit CQI table 2, has 15 usable entries from QPSK up to 256QAM, each with a code rate.</p>
+<p>Shannon’s limit, C/B = log₂(1 + SNR), gives the most bits per second per hertz that any receiver can get at a given signal-to-noise ratio. Turn it round and you get the lowest SNR at which a spectral efficiency is possible at all. Putting the CQI table under that curve shows how much signal quality each step needs before any real-world loss.</p>
+<p>This is the chart you will build:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="shannon_cqi.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Even a perfect receiver needs 22 dB for 5G’s top CQI"><img src="shannon_cqi.png" class="img-fluid figure-img" alt="A line chart of spectral efficiency against signal-to-noise ratio from -12 to 32 dB. A black curve labelled Shannon limit rises from left to right. Under it, 15 numbered steps in four shades of blue, one per CQI, each start on the curve. Call-outs mark CQI 1 (QPSK, 0.15 bits/s/Hz from -9.5 dB) and CQI 15 (256QAM, 7.41 bits/s/Hz from 22.3 dB)."></a></p>
+<figcaption>Even a perfect receiver needs 22 dB for 5G’s top CQI</figcaption>
+</figure>
+</div>
+<p>Every number in it is computed from the spec’s code rates, so nothing is typed in by hand. The full script is in the <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Shannon%20and%20CQI">ggplot-musings repository</a>. Here it is built up one step at a time. Print <code>p</code> after each step to watch the chart grow.</p>
+<section id="set-up" class="level3">
+<h3 class="anchored" data-anchor-id="set-up">Set up</h3>
+<p>Install the packages once.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"ggtext"</span>, <span class="st">"geomtextpath"</span>, <span class="st">"ggforce"</span>, <span class="st">"ragg"</span>, <span class="st">"systemfonts"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then load them. The first few lines make sure R uses a UTF-8 locale, so characters such as × and · in the caption print correctly on any system.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">l10n_info</span>()<span class="sc">$</span><span class="st">`</span><span class="at">UTF-8</span><span class="st">`</span>) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (loc <span class="cf">in</span> <span class="fu">c</span>(<span class="st">"C.UTF-8"</span>, <span class="st">"en_US.UTF-8"</span>, <span class="st">"en_ZA.UTF-8"</span>, <span class="st">"English_United States.utf8"</span>)) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">suppressWarnings</span>(<span class="fu">Sys.setlocale</span>(<span class="st">"LC_CTYPE"</span>, loc)) <span class="sc">!=</span> <span class="st">""</span>) <span class="cf">break</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggtext)        <span class="co"># markdown/HTML in titles and captions</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(geomtextpath)  <span class="co"># text that follows a path</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggforce)       <span class="co"># geom_mark_*() annotations</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-1-the-cqi-table-as-data" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-the-cqi-table-as-data">Step 1: the CQI table as data</h3>
+<p>Type the table in with <code>tribble()</code>, one row per CQI. Keep the code rate as the spec prints it, multiplied by 1024. CQI 0 means “out of range”, so it is left out.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># TS 38.214 Table 5.2.2.1-3. CQI 0 is "out of range" and is left out.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>cqi <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>cqi, <span class="sc">~</span>mod,     <span class="sc">~</span>qm, <span class="sc">~</span>rate1024,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>   <span class="dv">1</span>,   <span class="st">"QPSK"</span>,    <span class="dv">2</span>,   <span class="dv">78</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>   <span class="dv">2</span>,   <span class="st">"QPSK"</span>,    <span class="dv">2</span>,  <span class="dv">193</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>   <span class="dv">3</span>,   <span class="st">"QPSK"</span>,    <span class="dv">2</span>,  <span class="dv">449</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>   <span class="dv">4</span>,   <span class="st">"16QAM"</span>,   <span class="dv">4</span>,  <span class="dv">378</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>   <span class="dv">5</span>,   <span class="st">"16QAM"</span>,   <span class="dv">4</span>,  <span class="dv">490</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>   <span class="dv">6</span>,   <span class="st">"16QAM"</span>,   <span class="dv">4</span>,  <span class="dv">616</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>   <span class="dv">7</span>,   <span class="st">"64QAM"</span>,   <span class="dv">6</span>,  <span class="dv">466</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>   <span class="dv">8</span>,   <span class="st">"64QAM"</span>,   <span class="dv">6</span>,  <span class="dv">567</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>   <span class="dv">9</span>,   <span class="st">"64QAM"</span>,   <span class="dv">6</span>,  <span class="dv">666</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="dv">10</span>,   <span class="st">"64QAM"</span>,   <span class="dv">6</span>,  <span class="dv">772</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">11</span>,   <span class="st">"64QAM"</span>,   <span class="dv">6</span>,  <span class="dv">873</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="dv">12</span>,   <span class="st">"256QAM"</span>,  <span class="dv">8</span>,  <span class="dv">711</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="dv">13</span>,   <span class="st">"256QAM"</span>,  <span class="dv">8</span>,  <span class="dv">797</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="dv">14</span>,   <span class="st">"256QAM"</span>,  <span class="dv">8</span>,  <span class="dv">885</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="dv">15</span>,   <span class="st">"256QAM"</span>,  <span class="dv">8</span>,  <span class="dv">948</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">eff      =</span> qm <span class="sc">*</span> rate1024 <span class="sc">/</span> <span class="dv">1024</span>,            <span class="co"># bits/s/Hz</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">snr_min  =</span> <span class="dv">10</span> <span class="sc">*</span> <span class="fu">log10</span>(<span class="dv">2</span><span class="sc">^</span>eff <span class="sc">-</span> <span class="dv">1</span>),            <span class="co"># Shannon minimum, dB</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">snr_next =</span> <span class="fu">lead</span>(snr_min, <span class="at">default =</span> <span class="dv">32</span>),      <span class="co"># where the next step starts</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">mod      =</span> <span class="fu">factor</span>(mod, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"QPSK"</span>, <span class="st">"16QAM"</span>, <span class="st">"64QAM"</span>, <span class="st">"256QAM"</span>))</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>What each new column means
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>qm</code> is the number of bits per symbol: 2 for QPSK, 4 for 16QAM, 6 for 64QAM and 8 for 256QAM.</li>
+<li><code>eff</code> is the spectral efficiency, bits per symbol times the code rate. For CQI 15 that is 8 × 948 / 1024 = 7.41 bits/s/Hz.</li>
+<li><code>snr_min</code> solves Shannon’s formula for SNR: if η = log₂(1 + SNR), then SNR = 2^η − 1. <code>10 * log10()</code> turns it into dB.</li>
+<li><code>snr_next</code> is where the next CQI starts, so each step can be drawn as a bar from its own start to the next one.</li>
+<li>Making <code>mod</code> a factor with set levels keeps the modulations in order, lowest first, in every scale.</li>
+</ul>
+</div>
+</div>
+<div class="check-in">
+<p><span class="lbl">Check in</span></p>
+<p>Below 0 dB the noise is stronger than the signal. Which is the first CQI whose Shannon minimum SNR is above 0 dB?</p>
+<details>
+<summary>
+Show the answer
+</summary>
+<p>CQI 4, the first 16QAM entry. It needs 2.5 dB, while CQI 3 still works from −0.8 dB. You can check it in R:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cqi <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(snr_min <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(cqi, <span class="at">n =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cqi, mod, eff, snr_min)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="step-2-the-shannon-curve" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-the-shannon-curve">Step 2: the Shannon curve</h3>
+<p>The curve is just a fine grid of SNR values with the efficiency Shannon allows at each one. A second, shorter piece of it, from 24.5 dB to 31.5 dB, will carry the label later. That stretch lies past CQI 15, where no points or numbers sit, so the label can’t cover them.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>shannon <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">snr =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">12</span>, <span class="dv">32</span>, <span class="at">by =</span> <span class="fl">0.05</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">eff =</span> <span class="fu">log2</span>(<span class="dv">1</span> <span class="sc">+</span> <span class="dv">10</span><span class="sc">^</span>(snr <span class="sc">/</span> <span class="dv">10</span>)), <span class="at">label =</span> <span class="st">"Shannon limit"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The label rides on the stretch of curve past CQI 15 (22.3 dB), where no</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># points or numbers sit, so it can't cover them.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>shannon_lab <span class="ot">&lt;-</span> <span class="fu">filter</span>(shannon, snr <span class="sc">&gt;=</span> <span class="fl">24.5</span>, snr <span class="sc">&lt;=</span> <span class="fl">31.5</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>top <span class="ot">&lt;-</span> <span class="fu">filter</span>(cqi, cqi <span class="sc">==</span> <span class="dv">15</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">select</span>(cqi, cqi, mod, eff, snr_min), <span class="at">n =</span> <span class="cn">Inf</span>)   <span class="co"># check the numbers</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>top</code> keeps the CQI 15 row, so the title can quote its SNR. Printing the table is a quick check that the numbers look right before you draw anything.</p>
+</section>
+<section id="step-3-colours-and-font" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-colours-and-font">Step 3: colours and font</h3>
+<p>Set the colours once, by name, so every layer uses the same ones. The four blues go from light for QPSK to dark for 256QAM, so the eye reads them as an order. The font is Inter if you have it, and the system sans-serif otherwise.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ink   <span class="ot">&lt;-</span> <span class="st">"#1B1E21"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>gray  <span class="ot">&lt;-</span> <span class="st">"#8A8F93"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>bg    <span class="ot">&lt;-</span> <span class="st">"#FBFBFA"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>mod_cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">QPSK =</span> <span class="st">"#9DBFEA"</span>, <span class="st">`</span><span class="at">16QAM</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#5E97DD"</span>, <span class="st">`</span><span class="at">64QAM</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#216ECB"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>              <span class="st">`</span><span class="at">256QAM</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#0B3D7A"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>installed <span class="ot">&lt;-</span> systemfonts<span class="sc">::</span><span class="fu">system_fonts</span>()<span class="sc">$</span>family</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>font  <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="st">"Inter"</span> <span class="sc">%in%</span> installed) <span class="st">"Inter"</span> <span class="cf">else</span> <span class="st">"sans"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-4-the-curve-labelled-along-its-line" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-the-curve-labelled-along-its-line">Step 4: the curve, labelled along its line</h3>
+<p><code>geom_line()</code> draws the curve. <code>geom_textline()</code> from geomtextpath writes text that follows a path. With <code>text_only = TRUE</code> it draws only the text, so it sits on the curve that <code>geom_line()</code> already drew, and <code>vjust = -0.5</code> lifts it just above the line.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Shannon's limit, with its label written along the curve (geomtextpath)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> shannon, <span class="fu">aes</span>(snr, eff), <span class="at">colour =</span> ink, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_textline</span>(<span class="at">data =</span> shannon_lab, <span class="fu">aes</span>(snr, eff, <span class="at">label =</span> label),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">text_only =</span> <span class="cn">TRUE</span>, <span class="at">colour =</span> ink, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">family =</span> font,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A label on the line replaces a legend. The reader doesn’t have to look away from the data to find out what the line is.</p>
+</section>
+<section id="step-5-the-staircase" class="level3">
+<h3 class="anchored" data-anchor-id="step-5-the-staircase">Step 5: the staircase</h3>
+<p>Each CQI is a flat bar from its own minimum SNR to the next CQI’s. <code>lineend = "butt"</code> stops the bars exactly at their ends, so they don’t overlap.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the CQI staircase</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> cqi,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>               <span class="fu">aes</span>(<span class="at">x =</span> snr_min, <span class="at">xend =</span> snr_next, <span class="at">y =</span> eff, <span class="at">yend =</span> eff, <span class="at">colour =</span> mod),</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">linewidth =</span> <span class="fl">2.4</span>, <span class="at">lineend =</span> <span class="st">"butt"</span>) <span class="sc">+</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> mod_cols, <span class="at">guide =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The legend is turned off with <code>guide = "none"</code>. The subtitle will name the colours instead, in step 9.</p>
+<div class="check-in">
+<p><span class="lbl">Check in</span></p>
+<p>The last bar, CQI 15, runs all the way to the right edge of the chart. Which part of the code makes it do that?</p>
+<details>
+<summary>
+Show the answer
+</summary>
+<p><code>lead(snr_min, default = 32)</code> in step 1. CQI 15 has no next row, so <code>lead()</code> returns the default, 32 dB, which is also the right end of the x axis.</p>
+</details>
+</div>
+</section>
+<section id="step-6-points-and-cqi-numbers" class="level3">
+<h3 class="anchored" data-anchor-id="step-6-points-and-cqi-numbers">Step 6: points and CQI numbers</h3>
+<p>A point marks where each step starts, which is the spot that sits on the Shannon curve. A white outline (<code>shape = 21</code> with <code>colour = "white"</code>) keeps the points apart from the bars and the curve. Small grey numbers, nudged up and to the left of each point, name the CQI.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> cqi, <span class="fu">aes</span>(snr_min, eff, <span class="at">fill =</span> mod),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">stroke =</span> <span class="fl">1.4</span>) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> cqi, <span class="fu">aes</span>(snr_min <span class="sc">-</span> <span class="fl">0.5</span>, eff <span class="sc">+</span> <span class="fl">0.22</span>, <span class="at">label =</span> cqi),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">family =</span> font, <span class="at">size =</span> <span class="fl">3.8</span>, <span class="at">colour =</span> gray, <span class="at">hjust =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> mod_cols, <span class="at">guide =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Shape 21 takes its inside colour from <code>fill</code>, not <code>colour</code>, which is why the points need their own <code>scale_fill_manual()</code>.</p>
+</section>
+<section id="step-7-call-outs-on-the-first-and-last-steps" class="level3">
+<h3 class="anchored" data-anchor-id="step-7-call-outs-on-the-first-and-last-steps">Step 7: call-outs on the first and last steps</h3>
+<p>The two ends of the table tell the story, so they get call-outs. First build a small data frame with a heading and a description for each. The numbers come from the data, through <code>sprintf()</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>calls <span class="ot">&lt;-</span> cqi <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(cqi <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">15</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">head =</span> <span class="fu">paste0</span>(<span class="st">"CQI "</span>, cqi, <span class="st">" · "</span>, mod),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">desc =</span> <span class="fu">if_else</span>(cqi <span class="sc">==</span> <span class="dv">15</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">sprintf</span>(<span class="st">"%.2f bits/s/Hz needs at least %.1f dB"</span>, eff, snr_min),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">sprintf</span>(<span class="st">"%.2f bits/s/Hz works from %.1f dB"</span>, eff, snr_min))</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then <code>geom_mark_circle()</code> from ggforce draws a circle round each point and places its label nearby, with a connecting line. <code>label</code> is the heading and <code>description</code> the line under it. Giving <code>label.fontsize</code> and <code>label.colour</code> two values styles the heading and the description differently.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># call-outs on the first and last steps (ggforce)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_mark_circle</span>(<span class="at">data =</span> calls,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">aes</span>(snr_min, eff, <span class="at">group =</span> cqi, <span class="at">label =</span> head, <span class="at">description =</span> desc),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">expand =</span> <span class="fu">unit</span>(<span class="fl">3.5</span>, <span class="st">"mm"</span>), <span class="at">colour =</span> gray, <span class="at">linewidth =</span> <span class="fl">0.4</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">label.family =</span> font, <span class="at">label.fontsize =</span> <span class="fu">c</span>(<span class="dv">13</span>, <span class="fl">11.5</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>                   <span class="at">label.colour =</span> <span class="fu">c</span>(ink, <span class="st">"#4A4F54"</span>), <span class="at">label.fill =</span> bg,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">label.buffer =</span> <span class="fu">unit</span>(<span class="dv">14</span>, <span class="st">"mm"</span>), <span class="at">label.minwidth =</span> <span class="fu">unit</span>(<span class="dv">48</span>, <span class="st">"mm"</span>),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">con.colour =</span> gray, <span class="at">con.size =</span> <span class="fl">0.4</span>, <span class="at">con.cap =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>ggforce places the labels itself, away from the data. If they land somewhere you don’t like, <code>label.buffer</code> sets how far they keep from the circle, and <code>label.minwidth</code> how narrow they can get before they wrap.</p>
+</div>
+</div>
+</section>
+<section id="step-8-axes" class="level3">
+<h3 class="anchored" data-anchor-id="step-8-axes">Step 8: axes</h3>
+<p>Fix both axes so the chart keeps the same frame whatever the data. The x labels carry their unit, so the axis title doesn’t need it. <code>coord_cartesian(clip = "off")</code> lets the call-outs and the curve label run past the panel edge without being cut.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">12</span>, <span class="dv">32</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">5</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">labels =</span> \(x) <span class="fu">paste0</span>(x, <span class="st">" dB"</span>), <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">11</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>), <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">clip =</span> <span class="st">"off"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-9-a-title-that-states-the-finding-and-a-subtitle-that-is-the-legend" class="level3">
+<h3 class="anchored" data-anchor-id="step-9-a-title-that-states-the-finding-and-a-subtitle-that-is-the-legend">Step 9: a title that states the finding, and a subtitle that is the legend</h3>
+<p>An explanatory chart’s title says what the reader should take away. Here it is built from the data, so it stays true if the table changes.</p>
+<p>The subtitle names the four modulations in their own colours, so it does the work of a legend. A small helper wraps a word in HTML that ggtext can draw.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>col_txt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, col) <span class="fu">sprintf</span>(<span class="st">"&lt;b style='color:%s'&gt;%s&lt;/b&gt;"</span>, col, x)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>title <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">"Even a perfect receiver needs %.0f dB for 5G's top CQI"</span>, top<span class="sc">$</span>snr_min)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>subtitle <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"The 15 steps of NR's 4-bit CQI table 2, placed at the lowest SNR Shannon allows for each.&lt;br&gt;"</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Steps are coloured by modulation: "</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">col_txt</span>(<span class="st">"QPSK"</span>, mod_cols[<span class="st">"QPSK"</span>]), <span class="st">", "</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">col_txt</span>(<span class="st">"16QAM"</span>, mod_cols[<span class="st">"16QAM"</span>]), <span class="st">", "</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">col_txt</span>(<span class="st">"64QAM"</span>, mod_cols[<span class="st">"64QAM"</span>]), <span class="st">" and "</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">col_txt</span>(<span class="st">"256QAM"</span>, mod_cols[<span class="st">"256QAM"</span>]),</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">". Real receivers need more, so every step sits further right in practice."</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>caption <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;b&gt;Source:&lt;/b&gt; 3GPP TS 38.214, Table 5.2.2.1-3 (4-bit CQI table 2); "</span>,</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"efficiency = Q&lt;sub&gt;m&lt;/sub&gt; × code rate. Shannon limit C/B = log&lt;sub&gt;2&lt;/sub&gt;(1 + SNR)"</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;br&gt;&lt;b&gt;Plotted by @RProDigest&lt;/b&gt; &amp;nbsp;·&amp;nbsp; 26.12.2026"</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> title, <span class="at">subtitle =</span> subtitle, <span class="at">caption =</span> caption,</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Signal-to-noise ratio"</span>, <span class="at">y =</span> <span class="st">"Spectral efficiency (bits/s/Hz)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Nothing is coloured yet: ggplot2 prints the HTML tags as plain text until the theme tells it to use ggtext’s elements, in the next step.</p>
+</section>
+<section id="step-10-the-theme" class="level3">
+<h3 class="anchored" data-anchor-id="step-10-the-theme">Step 10: the theme</h3>
+<p>Start from <code>theme_minimal()</code> and change only what matters. Three lines bring in ggtext: <code>element_markdown()</code> for the title and caption, and <code>element_textbox_simple()</code> for the subtitle, which also wraps long text to the width of the plot.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> p <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_family =</span> font, <span class="at">base_size =</span> <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.background  =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> bg, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> bg, <span class="at">colour =</span> <span class="cn">NA</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"#ECEEF0"</span>, <span class="at">linewidth =</span> <span class="fl">0.4</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text        =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> gray, <span class="at">size =</span> <span class="fl">12.5</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title       =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"#4A4F54"</span>, <span class="at">size =</span> <span class="dv">13</span>),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.x     =</span> <span class="fu">element_text</span>(<span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">8</span>)),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.title.y     =</span> <span class="fu">element_text</span>(<span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">r =</span> <span class="dv">8</span>)),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title.position   =</span> <span class="st">"plot"</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.caption.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.title    =</span> <span class="fu">element_markdown</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">27</span>, <span class="at">colour =</span> ink,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">8</span>)),</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.subtitle =</span> <span class="fu">element_textbox_simple</span>(<span class="at">size =</span> <span class="fl">14.5</span>, <span class="at">colour =</span> <span class="st">"#4A4F54"</span>,</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">lineheight =</span> <span class="fl">1.3</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">b =</span> <span class="dv">14</span>)),</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.caption  =</span> <span class="fu">element_markdown</span>(<span class="at">size =</span> <span class="dv">11</span>, <span class="at">colour =</span> gray, <span class="at">hjust =</span> <span class="dv">0</span>,</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">lineheight =</span> <span class="fl">1.35</span>, <span class="at">margin =</span> <span class="fu">margin</span>(<span class="at">t =</span> <span class="dv">16</span>)),</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">plot.margin   =</span> <span class="fu">margin</span>(<span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">22</span>, <span class="dv">30</span>)</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Why these choices
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>plot.title.position = "plot"</code> lines the title up with the left edge of the whole image, not the panel, so it reads as a headline.</li>
+<li>The grid is a very light grey and the minor lines are gone. They help the eye find values without competing with the data.</li>
+<li>The axis text is grey and the title is near black, so the title is read first and the axes last.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-11-save-it" class="level3">
+<h3 class="anchored" data-anchor-id="step-11-save-it">Step 11: save it</h3>
+<p><code>ggsave()</code> with the ragg device gives sharp text and can use the fonts installed on your system. 12 × 6.75 inches at 800/3 dpi comes to 3200 × 1800 pixels, a 16:9 image.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Saves into Plots/ whether you run it from the project folder or from Code/</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>plots_dir <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">dir.exists</span>(<span class="st">"Plots"</span>)) <span class="st">"Plots"</span> <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">dir.exists</span>(<span class="st">"../Plots"</span>)) <span class="st">"../Plots"</span> <span class="cf">else</span> <span class="st">"."</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">file.path</span>(plots_dir, <span class="st">"shannon_cqi.png"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 12 x 6.75 in at 800/3 dpi = 3200 x 1800 px (16:9 for X/Twitter)</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(out, p, <span class="at">width =</span> <span class="dv">12</span>, <span class="at">height =</span> <span class="fl">6.75</span>, <span class="at">dpi =</span> <span class="dv">800</span> <span class="sc">/</span> <span class="dv">3</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">device =</span> ragg<span class="sc">::</span>agg_png, <span class="at">bg =</span> bg)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">message</span>(<span class="st">"Saved: "</span>, <span class="fu">normalizePath</span>(out))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look at the saved file, not the RStudio plot pane. Text sizes in the pane depend on the window, while the file uses the size you set.</p>
+</section>
+</section>
+<section id="practice-exercise" class="level2">
+<h2 class="anchored" data-anchor-id="practice-exercise">Practice exercise</h2>
+<div class="practice">
+<p><span class="lbl">Practice exercise</span></p>
+<p>A link quality report often gives an SNR and you want to know the best CQI it could support, even with a perfect receiver.</p>
+<ol type="1">
+<li>Write a function <code>cqi_at(snr_db)</code> that returns the highest CQI whose <code>snr_min</code> is at or below <code>snr_db</code>.</li>
+<li>Use it to find the CQI for 10 dB and for 15 dB.</li>
+<li>Add a dashed vertical line at 10 dB to <code>p</code>, and save a copy of the chart.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Hint
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Filter <code>cqi</code> to the rows with <code>snr_min &lt;= snr_db</code>, then take the largest <code>cqi</code>. For the line, <code>geom_vline()</code> takes <code>xintercept</code> and <code>linetype</code>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked solution
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Highest CQI that Shannon allows at a given SNR</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>cqi_at <span class="ot">&lt;-</span> <span class="cf">function</span>(snr_db) {</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  ok <span class="ot">&lt;-</span> <span class="fu">filter</span>(cqi, snr_min <span class="sc">&lt;=</span> snr_db)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(ok) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(<span class="cn">NA_integer_</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">max</span>(ok<span class="sc">$</span>cqi)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Two examples</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cqi_at</span>(<span class="dv">10</span>)   <span class="co"># 8: CQI 8 starts at 9.5 dB, CQI 9 needs 11.5 dB</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cqi_at</span>(<span class="dv">15</span>)   <span class="co"># 10: CQI 10 starts at 13.4 dB, CQI 11 needs 15.3 dB</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Mark 10 dB on the chart</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>p_10 <span class="ot">&lt;-</span> p <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> gray)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"shannon_cqi_10dB.png"</span>, p_10, <span class="at">width =</span> <span class="dv">12</span>, <span class="at">height =</span> <span class="fl">6.75</span>, <span class="at">dpi =</span> <span class="dv">800</span> <span class="sc">/</span> <span class="dv">3</span>,</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">device =</span> ragg<span class="sc">::</span>agg_png, <span class="at">bg =</span> bg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Below the lowest step, at −10 dB for example, no CQI fits and the function returns <code>NA</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="learn-more" class="level2">
+<h2 class="anchored" data-anchor-id="learn-more">Learn more</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Learn more: the extensions, the sources and the full script
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>geomtextpath.</strong> Besides <code>geom_textline()</code>, it has <code>geom_textpath()</code>, <code>geom_labelline()</code> and text along density curves and smooths. See the <a href="https://allancameron.github.io/geomtextpath/">package site</a>.</li>
+<li><strong>ggforce.</strong> <code>geom_mark_circle()</code> has siblings <code>geom_mark_ellipse()</code>, <code>geom_mark_rect()</code> and <code>geom_mark_hull()</code> for marking groups of points. See the <a href="https://ggforce.data-imaginist.com/">package site</a>.</li>
+<li><strong>ggtext.</strong> <code>element_markdown()</code> and <code>element_textbox_simple()</code> take a small set of Markdown and HTML, which is enough for bold, colour, line breaks and sub- and superscripts. See the <a href="https://wilkelab.org/ggtext/">package site</a>.</li>
+<li><strong>More extensions.</strong> The <a href="https://exts.ggplot2.tidyverse.org/gallery/">ggplot2 extensions gallery</a> lists them all.</li>
+<li><strong>The data.</strong> 3GPP TS 38.214, <em>NR; Physical layer procedures for data</em>, Table 5.2.2.1-3 (4-bit CQI table 2).</li>
+<li><strong>The limit.</strong> Shannon, C. E. (1948), <em>A Mathematical Theory of Communication</em>.</li>
+<li><strong>The full script.</strong> <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Shannon%20and%20CQI">Shannon and CQI in ggplot-musings</a> has the script in one file, ready to run.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="lesson-end">
+<p><a href="../../../lessons/index.html" class="more-link">Back to all lessons</a> <a href="../../../lessons/ggplot2-kpis/site-atlas/index.html" class="more-link">Previous: Lesson 2.1, colour sites, sectors and carrier layers by a KPI</a></p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script>
+// Small enhancements: copy buttons for install commands, gallery filters, share links on posts.
+document.addEventListener('DOMContentLoaded', () => {
+  // Copy an install command
+  for (const btn of document.querySelectorAll('.copy-install')) {
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(code); btn.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i>'; btn.setAttribute('aria-label', 'Copied'); }
+      catch (e) { btn.innerHTML = '<i class="bi bi-x" aria-hidden="true"></i>'; }
+      setTimeout(() => { btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i>'; }, 1600);
+    });
+  }
+
+  // Gallery filter chips, with counts
+  const chips = document.querySelectorAll('.chips button[data-filter]');
+  if (chips.length) {
+    const items = document.querySelectorAll('.gallery-item');
+    for (const b of chips) {
+      const f = b.dataset.filter;
+      const n = f === 'all' ? items.length : [...items].filter(i => i.dataset.group === f).length;
+      const s = document.createElement('span'); s.className = 'n'; s.textContent = n; b.appendChild(s);
+      b.addEventListener('click', () => {
+        for (const x of chips) x.setAttribute('aria-pressed', String(x === b));
+        for (const it of items) it.hidden = !(f === 'all' || it.dataset.group === f);
+      });
+    }
+  }
+
+  // Share links and a way back at the end of each post
+  if (document.body.classList.contains('page-post')) {
+    const main = document.querySelector('main.content');
+    if (main) {
+      const url = encodeURIComponent(location.href);
+      const title = encodeURIComponent(document.title);
+      const end = document.createElement('div');
+      end.className = 'post-end';
+      end.innerHTML =
+        '<a class="more-link" href="../index.html">More posts</a>' +
+        '<span class="share">Share' +
+        '<a href="https://www.linkedin.com/sharing/share-offsite/?url=' + url + '" aria-label="Share on LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>' +
+        '<a href="https://x.com/intent/post?url=' + url + '&text=' + title + '" aria-label="Share on X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a>' +
+        '</span>';
+      main.appendChild(end);
+    }
+  }
+  // Lesson pages: links to edit the page or report a problem on GitHub, beside the contents
+  if (document.body.classList.contains('page-lesson')) {
+    const path = location.pathname;
+    const at = path.indexOf('/lessons/');
+    if (at !== -1) {
+      let src = path.slice(at + 1);
+      src = src.endsWith('/') ? src + 'index.qmd' : src.replace(/\.html$/, '.qmd');
+      const repo = 'https://github.com/RProDigest/RProDigest.github.io';
+      const title = encodeURIComponent('Lesson: ' + document.title.split(' – ')[0]);
+      const box = document.createElement('div');
+      box.className = 'lesson-actions';
+      box.innerHTML =
+        '<a href="' + repo + '/edit/main/' + src + '"><i class="bi bi-github" aria-hidden="true"></i> Edit this page</a>' +
+        '<a href="' + repo + '/issues/new?title=' + title + '"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Report an issue</a>';
+      const toc = document.querySelector('#TOC, nav[role="doc-toc"]');
+      if (toc) toc.appendChild(box);
+      const end = document.querySelector('.lesson-end');
+      if (end) end.appendChild(box.cloneNode(true));
+    }
+  }
+});
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/mubangansofu\.com");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Mubanga Nsofu · Views are my own · <a href="../../../publications.html">Publications</a> · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/RProDigest">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/mubanga-nsofu/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://x.com/RProDigest">
+      <i class="bi bi-twitter-x" role="img" aria-label="X">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="../../../blog/index.xml">
+      <i class="bi bi-rss" role="img" aria-label="RSS feed for the blog">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
