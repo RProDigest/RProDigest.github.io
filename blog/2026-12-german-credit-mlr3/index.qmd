@@ -1,0 +1,217 @@
+---
+title: "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation"
+description: "A worked mlr3 example on the German Credit data: a one-hot encoding pipeline, XGBoost tuned with mlr3mbo inside cross-validation, a held-out test set, and a threshold chosen for recall."
+date: 2026-12-26
+categories: [machine learning, R, mlr3]
+image: roc_curve.png
+image-alt: "ROC curve for the tuned XGBoost model on the German Credit test set, AUC 0.774, above the dashed diagonal of a random classifier."
+engine: markdown
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.
+:::
+
+Credit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.
+
+This post walks through my [german-credit-risk-mlr3](https://github.com/RProDigest/german-credit-risk-mlr3) script, which does both with the [mlr3](https://mlr-org.com/) ecosystem. mlr3 splits machine learning into objects you combine: a *task* holds the data and target, a *learner* is a model, a *resampling* says how to split the data, a *measure* scores predictions, and a *tuner* searches for settings.
+
+## Packages
+
+```r
+install.packages(c(
+  "mlr3", "mlr3learners", "mlr3tuning", "mlr3mbo",
+  "mlr3pipelines", "mlr3viz", "xgboost", "ggplot2", "pROC", "rgenoud"
+))
+
+library(mlr3)
+library(mlr3learners)   # classif.xgboost and other learners
+library(mlr3tuning)     # AutoTuner, terminators
+library(mlr3mbo)        # Bayesian optimisation
+library(mlr3pipelines)  # one-hot encoding as a pipeline step
+library(mlr3viz)
+library(ggplot2)
+library(pROC)
+```
+
+mlr3mbo needs a few more packages to fit its surrogate model and optimise its acquisition function. If it asks for one when you run the tuner, install it and run again.
+
+## The data
+
+The German Credit data has 1,000 loan applicants from a German bank, 20 attributes each (account status, credit history, loan purpose and amount, savings, employment, age and so on) and a target, `credit_risk`, that is either `good` or `bad`. Three in ten applicants are `bad`. mlr3 ships it as a ready-made task.
+
+```r
+task <- tsk("german_credit")
+task
+```
+
+Hold back 30% of the rows as a test set. Nothing about these rows is used until the very end.
+
+```r
+set.seed(123)
+train_ids <- sample(task$nrow, 0.7 * task$nrow)
+test_ids  <- setdiff(seq_len(task$nrow), train_ids)
+```
+
+That gives 700 rows to train and tune on, and 300 to test on.
+
+## A pipeline: encode, then boost
+
+XGBoost only takes numbers, and most of the German Credit attributes are categories. mlr3pipelines turns the encoding into a step of the model, so it is learned on the training data only, inside every resampling fold.
+
+```r
+pipe <- po("encode", method = "one-hot") %>>%
+  lrn("classif.xgboost", predict_type = "prob")
+
+learner <- GraphLearner$new(pipe)
+```
+
+`%>>%` chains pipeline operators. `predict_type = "prob"` asks for probabilities rather than class labels, which you need for AUC and for choosing a threshold later. Wrapping the graph in a `GraphLearner` makes the whole pipeline behave like a single learner.
+
+## What to tune
+
+XGBoost has many settings that interact. The search space covers the number of trees, the learning rate, tree depth, the two row and column sampling rates, and four regularisation terms.
+
+```r
+space <- paradox::ps(
+  "classif.xgboost.nrounds"          = paradox::p_int(100, 600),
+  "classif.xgboost.eta"              = paradox::p_dbl(0.01, 0.30),
+  "classif.xgboost.max_depth"        = paradox::p_int(3, 10),
+  "classif.xgboost.subsample"        = paradox::p_dbl(0.50, 1.00),
+  "classif.xgboost.colsample_bytree" = paradox::p_dbl(0.50, 1.00),
+  "classif.xgboost.gamma"            = paradox::p_dbl(0.00, 5.00),
+  "classif.xgboost.lambda"           = paradox::p_dbl(0.00, 5.00),
+  "classif.xgboost.alpha"            = paradox::p_dbl(0.00, 5.00),
+  "classif.xgboost.min_child_weight" = paradox::p_dbl(1.00, 10.00)
+)
+```
+
+Each name starts with `classif.xgboost.` because the parameters belong to the XGBoost step inside the pipeline. The pipeline's own parameter set uses those full names.
+
+## Bayesian optimisation inside cross-validation
+
+A grid over nine parameters would need thousands of fits. Bayesian optimisation fits a cheap surrogate model to the scores seen so far and uses it to choose the next setting worth trying, so 40 evaluations go a long way.
+
+```r
+at <- AutoTuner$new(
+  learner      = learner,
+  resampling   = rsmp("cv", folds = 5),
+  measure      = msr("classif.auc"),
+  search_space = space,
+  terminator   = trm("evals", n_evals = 40),
+  tuner        = tnr("mbo")
+)
+```
+
+An `AutoTuner` is a learner that tunes itself when you train it: for each of the 40 candidate settings it runs 5-fold cross-validation on the training rows, then refits the best setting on all of them. AUC is the tuning measure because it scores the ranking and does not depend on any threshold.
+
+```r
+at$train(task, row_ids = train_ids)
+pred <- at$predict(task, row_ids = test_ids)
+
+pred$score(msr("classif.auc"))
+```
+
+On my run the test AUC was **0.774**. Because tuning only ever saw the 700 training rows, that is an honest estimate for new applicants.
+
+![ROC curve for the tuned model on the 300 test applicants. The dashed line is a random classifier.](roc_curve.png){fig-alt="ROC curve rising steeply from the origin and staying above the dashed diagonal, with AUC 0.774 in the title."}
+
+## The default threshold
+
+A probability becomes a decision when you pick a cut-off. The script reads the probability of `bad` directly, so it never depends on which class mlr3 treats as positive, and builds the confusion matrix by hand.
+
+```r
+lvl   <- c("good", "bad")
+truth <- factor(pred$truth, levels = lvl)
+p_bad <- pred$prob[, "bad"]
+
+yhat_05 <- factor(ifelse(p_bad >= 0.50, "bad", "good"), levels = lvl)
+
+TP <- sum(truth == "bad"  & yhat_05 == "bad")
+FP <- sum(truth == "good" & yhat_05 == "bad")
+FN <- sum(truth == "bad"  & yhat_05 == "good")
+TN <- sum(truth == "good" & yhat_05 == "good")
+
+c(recall    = TP / (TP + FN),
+  precision = TP / (TP + FP))
+```
+
+**Recall** is the share of real defaulters the model flags. **Precision** is the share of flagged applicants who really default. With only three in ten applicants `bad`, a 0.5 cut-off can flag too few of them.
+
+## A threshold chosen for recall
+
+If missing a defaulter is the expensive mistake, decide how many defaulters you must catch and then keep precision as high as you can. The script sweeps thresholds from 0.05 to 0.95, keeps those with a recall of at least 0.90, and picks the one with the best F1 score among them.
+
+```r
+metrics_at <- function(th) {
+  yhat <- factor(ifelse(p_bad >= th, "bad", "good"), levels = lvl)
+  TP <- sum(truth == "bad"  & yhat == "bad")
+  FP <- sum(truth == "good" & yhat == "bad")
+  FN <- sum(truth == "bad"  & yhat == "good")
+  rec  <- if ((TP + FN) > 0) TP / (TP + FN) else NA_real_
+  prec <- if ((TP + FP) > 0) TP / (TP + FP) else NA_real_
+  f1   <- if (!is.na(rec) && !is.na(prec) && (rec + prec) > 0) 2 * prec * rec / (prec + rec) else NA_real_
+  data.frame(threshold = th, recall = rec, precision = prec, f1 = f1)
+}
+
+sweep <- do.call(rbind, lapply(seq(0.05, 0.95, by = 0.01), metrics_at))
+
+ok <- subset(sweep, recall >= 0.90)
+ok[which.max(ok$f1), ]
+```
+
+If the model catches fewer than nine in ten defaulters at 0.5, the chosen threshold will be lower than 0.5, because catching more of them means flagging more applicants. Compare its row with the row for 0.50 to see what the extra recall costs in precision. In practice you would set the target from the real costs of each kind of mistake rather than from a round number.
+
+Do not pick the threshold on the test set if you then report the test set's scores, because the numbers will look better than they will on new data. Choose it on cross-validated predictions from the training rows, then apply it once to the test set. The script picks it on the test set to keep the example short.
+
+## Precision and recall across every threshold
+
+The precision–recall curve shows the whole trade-off at once. Its baseline is the share of defaulters, because flagging applicants at random gives that precision.
+
+```r
+ths <- sort(unique(c(0, p_bad, 1)), decreasing = TRUE)
+
+pr_df <- do.call(rbind, lapply(ths, function(th) {
+  flagged <- p_bad >= th
+  TP <- sum(truth == "bad"  & flagged)
+  FP <- sum(truth == "good" & flagged)
+  FN <- sum(truth == "bad"  & !flagged)
+  data.frame(
+    precision = if ((TP + FP) > 0) TP / (TP + FP) else NA_real_,
+    recall    = if ((TP + FN) > 0) TP / (TP + FN) else NA_real_
+  )
+}))
+pr_df <- pr_df[complete.cases(pr_df), ]
+pr_df <- pr_df[order(pr_df$recall), ]
+
+trapz <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+ap <- trapz(pr_df$recall, pr_df$precision)
+prevalence <- mean(truth == "bad")
+
+okabe_ito <- c(blue = "#0072B2", vermillion = "#D55E00", gray = "#999999")
+
+ggplot(pr_df, aes(recall, precision)) +
+  geom_line(linewidth = 1.2, colour = okabe_ito["blue"]) +
+  geom_hline(yintercept = prevalence, linetype = "dashed",
+             colour = okabe_ito["vermillion"], linewidth = 0.8) +
+  coord_equal(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +
+  labs(title = sprintf("Precision–recall curve (AP = %.3f)", ap),
+       subtitle = sprintf("Baseline (share of 'bad') = %.3f", prevalence),
+       x = "Recall for 'bad'", y = "Precision for 'bad'") +
+  theme_minimal(base_size = 14)
+```
+
+The full script adds a caption and a few theme settings to the same plot.
+
+![Precision–recall curve for the defaulter class on the test set. The dashed line is the share of defaulters.](pr_curve.png){fig-alt="Precision–recall curve starting at precision 1 for low recall and falling towards the dashed baseline at 0.32 as recall reaches 1. Average precision 0.632 is in the title."}
+
+The average precision of **0.632** is about twice the baseline of 0.32. The baseline is 0.32 rather than 0.30 because 96 of the 300 test applicants happen to be defaulters. Both colours come from the Okabe–Ito palette, which stays distinct for readers with colour-vision deficiency.
+
+## Go further
+
+- **Report the uncertainty.** A test set of 300 gives a noisy AUC. `pROC::ci.auc(pROC::roc(truth, p_bad, levels = c("good", "bad"), direction = "<"))` gives a confidence interval for it.
+- **Say which average precision you used.** The script joins the precision–recall points with straight lines (the trapezoidal rule). The step-wise average precision that yardstick and scikit-learn report joins them with steps, which usually gives a slightly lower number, so the two are not directly comparable.
+- **The newer mlr3 style.** Current mlr3tuning lets you write the same tuner more briefly with `auto_tuner(tuner = tnr("mbo"), learner = learner, resampling = rsmp("cv", folds = 5), measure = msr("classif.auc"), search_space = space, term_evals = 40)`, or mark tunable values in place with `to_tune()`. My [mlr3 churn post](../2026-12-churn-mlr3/index.qmd) uses that style.
+- **Read more.** *Applied Machine Learning Using mlr3 in R* by Bischl, Sonabend, Kotthoff and Lang is free at [mlr3book.mlr-org.com](https://mlr3book.mlr-org.com).
+- **The full script** is on GitHub: [german-credit-risk-mlr3](https://github.com/RProDigest/german-credit-risk-mlr3).

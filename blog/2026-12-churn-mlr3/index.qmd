@@ -1,0 +1,244 @@
+---
+title: "The same churn question in mlr3: pipelines, benchmarks and nested resampling"
+description: "A tour of mlr3 on a telecom churn dataset: tasks, preprocessing pipelines, a benchmark of four learners on shared folds, tuning inside nested resampling, feature importance and a decision threshold."
+date: 2026-12-26
+categories: [machine learning, R, mlr3]
+engine: markdown
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.
+:::
+
+My [tidymodels churn post](../2026-12-churn-tidymodels/index.qmd) built a churn model one step at a time. This post answers the same question on the same data with [mlr3](https://mlr-org.com/), so you can compare the two frameworks side by side. It covers different ground from my [German credit post](../2026-12-german-credit-mlr3/index.qmd), which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.
+
+mlr3 is built on R6 classes, so objects have fields and methods you reach with `$`, and they change in place. Short helper functions create the objects:
+
+| Helper | Creates | Example |
+|---|---|---|
+| `tsk()` / `as_task_classif()` | a task: data plus target | `tsk("german_credit")` |
+| `lrn()` | a learner | `lrn("classif.ranger")` |
+| `rsmp()` | a resampling | `rsmp("cv", folds = 5)` |
+| `msr()` | a measure | `msr("classif.auc")` |
+| `po()` | a pipeline step | `po("encode")` |
+| `tnr()` | a tuner | `tnr("random_search")` |
+| `flt()` | a feature filter | `flt("importance")` |
+
+Each one also lists what it can create: try `mlr_learners`, `mlr_measures` or `mlr_pipeops` in the console.
+
+## Packages
+
+```r
+install.packages(c(
+  "mlr3", "mlr3learners", "mlr3pipelines", "mlr3tuning", "mlr3filters",
+  "mlr3viz", "precrec", "ranger", "xgboost", "modeldata"
+))
+
+library(mlr3)
+library(mlr3learners)
+library(mlr3pipelines)
+library(mlr3tuning)
+library(mlr3filters)
+library(mlr3viz)
+```
+
+## A task from a data frame
+
+The data is `mlc_churn` from the modeldata package: 5,000 artificial mobile subscribers, 19 predictors and a yes/no `churn` outcome, with about 14% churners. The tidymodels post describes it in more detail.
+
+```r
+data(mlc_churn, package = "modeldata")
+
+task <- as_task_classif(mlc_churn, target = "churn", positive = "yes",
+                        id = "churn")
+task
+task$class_names
+autoplot(task)   # bar chart of the two classes
+```
+
+`positive = "yes"` tells every measure that churners are the class of interest, so recall, precision and PR AUC are all about catching churners.
+
+As in the tidymodels post, drop `state` (more than 50 sparse levels) and the four charge columns (each is its minutes column times a tariff). A task keeps a list of active features, and `$select()` changes it in place:
+
+```r
+keep <- setdiff(task$feature_names,
+                c("state", grep("charge$", task$feature_names, value = TRUE)))
+task$select(keep)
+task$feature_types
+```
+
+## Learners and a preprocessing pipeline
+
+Four learners make a fair comparison: a featureless baseline that always predicts the class shares, logistic regression, a random forest and boosted trees.
+
+Logistic regression and XGBoost need numbers, and three features are still categories. Rather than changing the data, put the encoding in front of each learner with mlr3pipelines. The pipeline then learns its encoding on the training part of each fold only.
+
+```r
+with_encoding <- function(learner) {
+  graph <- po("encode", method = "treatment") %>>% learner
+  as_learner(graph)
+}
+
+learners <- list(
+  lrn("classif.featureless", predict_type = "prob"),
+  with_encoding(lrn("classif.log_reg", predict_type = "prob")),
+  lrn("classif.ranger", predict_type = "prob", num.trees = 500),
+  with_encoding(lrn("classif.xgboost", predict_type = "prob",
+                    nrounds = 300, eta = 0.05, max_depth = 4))
+)
+```
+
+`method = "treatment"` makes one 0/1 column for every level except the first. ranger handles categories itself, so it needs no encoding. `%>>%` joins pipeline steps into a graph, and `as_learner()` wraps the graph so that it trains, predicts and resamples like any single learner. Wrapping happens inside a function so that each learner gets its own fresh copy of the encoding step.
+
+Pipelines can do far more than encode. A few steps worth knowing: `po("imputemedian")` and `po("imputemode")` fill missing values, `po("scale")` standardises, `po("classbalancing")` up- or down-samples, `po("filter")` keeps the top features by a filter score, and `gunion()` runs branches side by side. `graph$plot()` draws any pipeline.
+
+## Benchmark on shared folds
+
+`benchmark_grid()` lays out every task, learner and resampling combination. It splits the data once per task, so every learner is scored on exactly the same folds and the comparison is paired.
+
+```r
+set.seed(2026)
+design <- benchmark_grid(
+  tasks       = task,
+  learners    = learners,
+  resamplings = rsmp("cv", folds = 5)
+)
+
+bmr <- benchmark(design)
+```
+
+Score every learner on several measures at once:
+
+```r
+churn_measures <- msrs(c("classif.auc", "classif.prauc", "classif.bbrier"))
+
+bmr$aggregate(churn_measures)
+```
+
+- **`classif.auc`**: ROC AUC, the chance that a random churner is ranked above a random stayer.
+- **`classif.prauc`**: area under the precision–recall curve for churners. Its baseline is the share of churners, about 0.14, rather than 0.5.
+- **`classif.bbrier`**: the Brier score, the mean squared gap between predicted probability and outcome. Lower is better.
+
+The featureless learner is the floor: its ROC AUC is 0.5 by construction, and any learner that does not clearly beat it on every measure is not learning anything useful. Look at the spread across folds as well as the mean:
+
+```r
+autoplot(bmr, measure = msr("classif.auc"))   # one box per learner
+autoplot(bmr, type = "roc")                   # ROC curves, needs precrec
+bmr$score(churn_measures)                     # one row per learner and fold
+```
+
+## Tune without fooling yourself
+
+Suppose you tune the random forest with 5-fold cross-validation and report the best cross-validated score. That score is too optimistic: you picked the best of many candidates on the same folds you then report. **Nested resampling** fixes this by tuning inside each outer training fold and scoring on the outer test fold, which the tuning never saw.
+
+In mlr3 an `AutoTuner` is a learner that tunes itself whenever it is trained. Put one inside `benchmark()` and the benchmark's folds become the outer loop, so you get nested resampling without writing it out.
+
+First mark what to tune. `to_tune()` sets a search range on any parameter.
+
+```r
+rf <- lrn("classif.ranger", predict_type = "prob", num.trees = 500,
+          mtry.ratio    = to_tune(0.1, 1),
+          min.node.size = to_tune(1, 50))
+```
+
+`mtry.ratio` is the share of features tried at each split, which saves you from knowing the feature count in advance. Then wrap it:
+
+```r
+rf_tuned <- auto_tuner(
+  tuner      = tnr("random_search"),
+  learner    = rf,
+  resampling = rsmp("cv", folds = 3),    # inner loop: choose settings
+  measure    = msr("classif.auc"),
+  term_evals = 20
+)
+```
+
+Add the tuned forest to the benchmark next to the untuned one, on the same outer folds:
+
+```r
+set.seed(2026)
+design_tuned <- benchmark_grid(
+  tasks       = task,
+  learners    = list(lrn("classif.ranger", predict_type = "prob", num.trees = 500),
+                     rf_tuned),
+  resamplings = rsmp("cv", folds = 5)     # outer loop: score honestly
+)
+
+bmr_tuned <- benchmark(design_tuned, store_models = TRUE)
+
+bmr_tuned$aggregate(churn_measures)
+extract_inner_tuning_results(bmr_tuned)
+```
+
+That is 5 outer folds × 20 candidates × 3 inner folds, or 300 forest fits plus 5 refits. `extract_inner_tuning_results()` shows the settings chosen in each outer fold. If they jump around a lot, the score is flat across the search space and tuning matters little for this model. If the tuned forest's outer score is no better than the untuned one, the defaults were already good, which ranger's often are.
+
+Random search is the simplest tuner. `tnr("grid_search")` tries a grid, `tnr("mbo")` from mlr3mbo uses Bayesian optimisation (as in the German credit post) and `tnr("hyperband")` from mlr3hyperband stops poor candidates early.
+
+## Which features matter?
+
+mlr3filters scores features. The importance filter fits a learner and reads its importance measure.
+
+```r
+imp <- flt("importance",
+           learner = lrn("classif.ranger", importance = "impurity"))
+imp$calculate(task)
+as.data.table(imp)
+```
+
+This ranks features by how much the forest's splits on them reduce impurity. It is a quick first look: impurity importance favours features with many distinct values, so check the top features with permutation importance (`importance = "permutation"`) before you read much into the order. Other filters include `flt("auc")`, which scores each numeric feature by its own ROC AUC, and `flt("information_gain")`, which needs the FSelectorRcpp package.
+
+## From probabilities to decisions
+
+A classifier predicts the positive class when its probability passes a threshold, 0.5 by default. With 14% churners that can flag too few. Choose the threshold on cross-validated predictions, here from the tuned forest's outer folds.
+
+```r
+rr <- bmr_tuned$resample_result(2)    # the tuned forest
+cv_pred <- rr$prediction()
+
+for (th in c(0.5, 0.4, 0.3, 0.2)) {
+  cv_pred$set_threshold(th)
+  print(c(threshold = th,
+          cv_pred$score(msrs(c("classif.recall", "classif.precision")))))
+}
+```
+
+`$set_threshold()` changes the predicted classes in place without refitting anything. Lower thresholds catch more churners (recall) at the cost of more wasted offers (lower precision). Pick the one whose trade-off fits what a retention offer costs and what a lost subscriber is worth.
+
+## Train the final model and predict
+
+Training the `AutoTuner` on the whole task runs the inner tuning once more on all the data and fits the forest with the settings it finds.
+
+```r
+final <- rf_tuned$clone(deep = TRUE)
+final$train(task)
+final$tuning_result
+
+new_subscribers <- head(mlc_churn, 5)
+pred <- final$predict_newdata(new_subscribers)
+pred$set_threshold(0.3)
+as.data.table(pred)
+```
+
+The first five rows stand in for new subscribers here. `predict_newdata()` picks the columns the task uses, so the extra columns in the raw data do no harm. The 0.3 threshold is only an example; use the one you chose above.
+
+## mlr3 and tidymodels side by side
+
+| Step | tidymodels | mlr3 |
+|---|---|---|
+| Data and target | formula in `recipe()` | `as_task_classif()` |
+| Preprocessing | `recipe()` with `step_*()` | `po()` steps joined with `%>>%` |
+| Model | `logistic_reg()`, `rand_forest()` + `set_engine()` | `lrn("classif.log_reg")`, `lrn("classif.ranger")` |
+| Resampling | `vfold_cv()` | `rsmp("cv")` |
+| Compare models | `workflow_set()` + `workflow_map()` | `benchmark_grid()` + `benchmark()` |
+| Tune | `tune()` + `tune_grid()` | `to_tune()` + `auto_tuner()` |
+| Metrics | `metric_set()` | `msrs()` |
+| Threshold | probably's `threshold_perf()` | `$set_threshold()` on a prediction |
+
+Both do the same job well. tidymodels reads like the tidyverse and returns tibbles; mlr3 gives you objects you can combine freely, which makes large benchmarks across many tasks and learners short to write.
+
+## Go further
+
+- **Survival, clustering and more.** mlr3proba adds survival models, mlr3cluster clustering, mlr3spatiotempcv spatial cross-validation for data where nearby points are alike, such as measurements from neighbouring cells.
+- **Run it in parallel.** mlr3 uses the future package: `future::plan("multisession")` before `benchmark()` spreads the folds across cores.
+- **Read more.** *Applied Machine Learning Using mlr3 in R* by Bischl, Sonabend, Kotthoff and Lang is free at [mlr3book.mlr-org.com](https://mlr3book.mlr-org.com). The [mlr3 gallery](https://mlr-org.com/gallery) has many worked examples.

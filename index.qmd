@@ -93,11 +93,13 @@ Explanatory graphics with the tidyverse and ggplot2, each with its code.
 ::: {.path-card}
 ### Data science and machine learning
 
-Bandits, gradient boosting and spatial graphs, in small, reproducible examples.
+Bandits, gradient boosting, tidymodels and mlr3, in small, reproducible examples.
 
 - [Stop splitting traffic evenly](blog/2026-12-first-bandit-experiment/index.qmd) [A first bandit experiment in R]{.small-note}
-- [banditlab](https://github.com/RProDigest/banditlab) [R package for bandit experiments]{.small-note}
-- [German credit risk with mlr3](https://github.com/RProDigest/german-credit-risk-mlr3) [XGBoost tuned by Bayesian optimisation]{.small-note}
+- [A tour of banditlab](blog/2026-12-banditlab-tour/index.qmd) [Environments, policies and fair comparisons]{.small-note}
+- [German credit risk with mlr3](blog/2026-12-german-credit-mlr3/index.qmd) [XGBoost tuned by Bayesian optimisation]{.small-note}
+- [Predicting churn with tidymodels](blog/2026-12-churn-tidymodels/index.qmd) [Recipes, workflow sets and a threshold]{.small-note}
+- [Churn with mlr3](blog/2026-12-churn-mlr3/index.qmd) [Pipelines, benchmarks and nested resampling]{.small-note}
 
 [See the projects](projects.qmd){.more-link}
 :::

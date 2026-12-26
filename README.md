@@ -13,7 +13,7 @@ quarto render       # builds the whole site into _site/
 
 In RStudio or Positron, open the folder as a project and press **Render** on any `.qmd` file.
 
-R packages the posts use: `ggplot2`, `dplyr`, `tidyr`, `scales`, `ragg`, `knitr`, `rmarkdown` and `banditlab` (`remotes::install_github("RProDigest/banditlab")`). The Inter font makes the charts match the site, but any font works.
+R packages the posts use: `ggplot2`, `dplyr`, `tidyr`, `scales`, `ragg`, `knitr`, `rmarkdown` and `banditlab` (`remotes::install_github("RProDigest/banditlab")`). The machine-learning posts show code without running it, so the site builds without their packages: `tidymodels`, `probably`, `glmnet`, `ranger`, `xgboost`, `mlr3`, `mlr3learners`, `mlr3pipelines`, `mlr3tuning`, `mlr3mbo`, `mlr3filters`, `mlr3viz`, `precrec` and `pROC`. The Inter font makes the charts match the site, but any font works.
 
 ## How it is organised
 

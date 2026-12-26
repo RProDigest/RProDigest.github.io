@@ -1,0 +1,293 @@
+---
+title: "A tour of banditlab: environments, policies and fair comparisons in R"
+description: "The banditlab R package from end to end: three kinds of reward environment, six built-in policies, tidy results, paired comparisons and a policy you write yourself."
+date: 2026-12-26
+categories: [reinforcement learning, R, telecoms]
+engine: markdown
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.
+:::
+
+My first post, [Stop splitting traffic evenly](../2026-12-first-bandit-experiment/index.qmd), ran one experiment with [banditlab](https://github.com/RProDigest/banditlab). This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.
+
+The code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go.
+
+## Install and load
+
+```r
+# install.packages("remotes")
+remotes::install_github("RProDigest/banditlab")
+
+library(banditlab)
+library(ggplot2)
+```
+
+## The idea in one paragraph
+
+A bandit problem has a few options, called *arms*. At each step a *policy* picks one arm and sees the reward for that arm only. The *environment* holds the true reward process, which the policy never sees. Because a simulation knows the true expected reward of every arm, banditlab can measure **pseudo-regret**: at each step, the expected reward of the best arm minus the expected reward of the arm the policy chose. See `?regret_definitions` for the exact definitions the package uses.
+
+## Three kinds of environment
+
+### Success or failure: `bandit_bernoulli()`
+
+Each arm returns 1 with a fixed probability and 0 otherwise. This fits anything you count as a success rate: call setup, handover, a page that loads within a target time.
+
+```r
+env_success <- bandit_bernoulli(c(preset_a = 0.20, preset_b = 0.25, preset_c = 0.32))
+env_success
+sample_reward(env_success, "preset_c")   # one draw: 0 or 1
+```
+
+### A continuous reward: `bandit_gaussian()`
+
+Each arm returns a draw from its own normal distribution. Use it when the reward is a measurement, such as user throughput. Here are three carrier configurations with mean throughput in Mbps.
+
+```r
+env_tput <- bandit_gaussian(
+  means = c(config_1 = 45, config_2 = 52, config_3 = 50),
+  sds   = 15
+)
+env_tput
+```
+
+`sds` is recycled across arms, so one value gives every arm the same spread. Regret in this environment is measured in Mbps.
+
+### Anything else: `bandit_custom()`
+
+When neither fits, write the reward process yourself. `bandit_custom()` takes a function of the arm name that returns one number. Suppose call setup time on each of three parameter sets follows an exponential distribution, and the reward is 1 when setup takes under 2 seconds.
+
+```r
+mean_setup <- c(set_a = 1.6, set_b = 1.2, set_c = 1.4)   # seconds
+
+env_setup <- bandit_custom(
+  sampler = function(arm) as.numeric(rexp(1, rate = 1 / mean_setup[[arm]]) < 2),
+  arms = names(mean_setup),
+  expected_rewards = pexp(2, rate = 1 / mean_setup)
+)
+env_setup
+```
+
+Two details matter here. First, the sampler uses R's current random number generator and never calls `set.seed()`, so the engine can keep runs reproducible. Second, `expected_rewards` gives the true chance of a sub-2-second setup for each arm, worked out exactly with `pexp()`. Supply it whenever you know it, because without it banditlab cannot compute regret and those columns come back as `NA`.
+
+## Six built-in policies
+
+| Constructor | How it chooses |
+|---|---|
+| `policy_random()` | Uniformly at random. This is an even split, the baseline to beat. |
+| `policy_greedy()` | Tries each arm once, then always picks the best average so far. |
+| `policy_epsilon_greedy(epsilon)` | Greedy, except that with probability `epsilon` it picks at random. |
+| `policy_etc(explore_steps)` | Plays every arm `explore_steps` times in turn, then commits for good. |
+| `policy_ucb1()` | Adds an uncertainty bonus to each average, so rarely tried arms get another look. |
+| `policy_thompson()` | Keeps a Beta posterior per arm, draws from each and picks the largest draw. |
+
+Some of them have options worth knowing.
+
+```r
+# Optimistic start: an untried arm looks as good as the best possible reward.
+policy_greedy(initial_value = 1)
+
+# Explore a lot at first and less over time.
+policy_epsilon_greedy(schedule = function(t) min(1, 5 / t))
+
+# A Beta(2, 8) prior: you expect success rates near 20% before seeing data.
+policy_thompson(alpha = 2, beta = 8)
+```
+
+Two limits are easy to miss.
+
+- `policy_thompson()` is Beta-Bernoulli Thompson sampling. It stops with an error if a reward is anything other than 0 or 1, so use it with `bandit_bernoulli()` or a custom environment that returns 0 or 1, not with `env_tput`.
+- `policy_ucb1()` accepts any numeric reward, but its bonus, the square root of 2 log *t* divided by the arm's pull count, is built for rewards between 0 and 1. With rewards in tens of Mbps the bonus is tiny next to the averages, so UCB1 behaves almost greedily. Rescale the rewards first, for example by dividing throughput by the highest value you expect.
+
+## Run an experiment
+
+`run_experiment()` is the only entry point. Give it an environment, a named list of policies, a horizon and the number of replicates.
+
+```r
+policies <- list(
+  even_split = policy_random(),
+  greedy     = policy_greedy(),
+  epsilon    = policy_epsilon_greedy(epsilon = 0.1),
+  etc        = policy_etc(explore_steps = 50),
+  ucb        = policy_ucb1(),
+  thompson   = policy_thompson()
+)
+
+result <- run_experiment(
+  env_success, policies,
+  horizon = 2000,
+  replications = 100,
+  seed = 2026,
+  checkpoints = seq(100, 2000, by = 100),
+  keep_trajectories = TRUE
+)
+result
+```
+
+What each argument does:
+
+- **`seed`** controls everything. The engine gives each replicate its own random stream, so replicate *r* always runs on stream *r* whatever else you change, and every policy starts replicate *r* from the same point. That makes the comparison *paired*.
+- **`checkpoints`** records the running totals at those steps. You need them for the trajectory plots.
+- **`keep_trajectories = TRUE`** keeps one row per decision. That is 6 policies × 100 replicates × 2,000 steps, or 1.2 million rows here, so switch it on only when you want the full log.
+
+## What comes back
+
+A run returns three tables, and `as_tibble()` hands you any of them.
+
+```r
+as_tibble(result)                          # one row per policy and replicate
+as_tibble(result, what = "checkpoints")    # running totals at each checkpoint
+as_tibble(result, what = "trajectories")   # one row per decision
+```
+
+The summary table has `total_reward`, `cumulative_regret` and `optimal_action_share` for each replicate. The trajectories table adds `arm`, `reward`, `propensity` and `reason` for every step. `propensity` is the probability with which the policy chose that arm, which you need later if you want to evaluate a new policy on logged data. `reason` says why the arm was chosen, for example whether epsilon-greedy explored or exploited, and whether explore-then-commit had committed yet.
+
+`summary()` condenses the replicates into one row per policy.
+
+```r
+summary(result)
+```
+
+It gives the mean and median regret, the 2.5% and 97.5% quantiles across replicates, the mean total reward and the mean share of decisions that went to the best arm. When the mean is well above the median, a few replicates went badly, usually because a policy locked onto the wrong arm early. Greedy is the policy most likely to do that.
+
+## Four plots
+
+`autoplot()` returns an ordinary ggplot, so you can add titles or themes with `+`.
+
+```r
+autoplot(result, metric = "cumulative_regret")      # median with a 10th to 90th percentile band
+autoplot(result, metric = "cumulative_reward")
+autoplot(result, metric = "optimal_action_share")   # share of picks that went to the best arm
+autoplot(result, metric = "arm_share")              # needs keep_trajectories = TRUE
+```
+
+The colours come from an accessibility-checked palette, and the lines also differ by linetype, so the plots still read in greyscale. The palette holds seven policies; asking for an eighth in one plot is an error rather than a silent switch to colours that clash.
+
+A straight regret line means a policy keeps paying the same price for exploring. A line that bends and flattens means it has found the best arm.
+
+## Compare policies fairly
+
+Because replicates are paired, compare each policy with a baseline replicate by replicate rather than comparing two averages.
+
+```r
+cmp <- compare_policies(result, baseline = "even_split")
+
+aggregate(difference ~ policy, data = cmp, FUN = function(x) {
+  c(mean = mean(x),
+    q025 = unname(quantile(x, 0.025)),
+    q975 = unname(quantile(x, 0.975)),
+    share_better = mean(x < 0))
+})
+```
+
+For regret, a negative difference means the policy beat the baseline in that replicate, and `share_better` is the share of replicates where it did. For an environment without known expected rewards, compare on `metric = "total_reward"`, where positive differences favour the policy.
+
+## Change the conditions before you crown a winner
+
+Rankings depend on the gaps between arms, the horizon and the noise. Explore-then-commit with 50 pulls per arm spends 150 steps exploring. Over 2,000 steps that is a small share; over 200 steps it is most of the run.
+
+```r
+short <- run_experiment(
+  env_success,
+  policies = list(etc = policy_etc(50), thompson = policy_thompson()),
+  horizon = 200, replications = 100, seed = 2026
+)
+summary(short)
+```
+
+Then make the problem harder by narrowing the gap between the two best arms, and watch how long each policy needs to tell them apart.
+
+```r
+env_close <- bandit_bernoulli(c(a = 0.30, b = 0.32, c = 0.20))
+close <- run_experiment(env_close, policies, horizon = 2000,
+                        replications = 100, seed = 2026,
+                        checkpoints = seq(100, 2000, by = 100))
+autoplot(close, metric = "optimal_action_share")
+```
+
+Report the conditions along with the conclusion. "Thompson sampling did best" is only true for a given gap, horizon and noise level.
+
+## Write your own policy
+
+banditlab runs every policy through three generic functions. Write methods for them and your policy runs, replicates and compares exactly like the built-in ones, without changing the package.
+
+1. `policy_state(policy, arms)` sets up a fresh state at the start of each replicate.
+2. `select_arm(policy, t)` picks an arm at step `t`.
+3. `update_state(policy, arm, reward, t)` takes in the reward.
+
+Here is softmax (Boltzmann) exploration, which picks each arm with probability proportional to exp(average reward / temperature).
+
+```r
+policy_softmax <- function(temperature = 0.1) {
+  stopifnot(is.numeric(temperature), length(temperature) == 1, temperature > 0)
+  structure(list(temperature = temperature),
+            class = c("softmax_policy", "bandit_policy"))
+}
+
+policy_state.softmax_policy <- function(policy, arms, ...) {
+  policy$arms <- arms
+  policy$pulls <- setNames(rep(0L, length(arms)), arms)
+  policy$reward_sum <- setNames(rep(0, length(arms)), arms)
+  policy
+}
+
+select_arm.softmax_policy <- function(policy, t, ...) {
+  estimates <- ifelse(policy$pulls > 0,
+                      policy$reward_sum / pmax(policy$pulls, 1), 0)
+  centred <- (estimates - max(estimates)) / policy$temperature
+  probabilities <- exp(centred) / sum(exp(centred))
+  index <- sample.int(length(policy$arms), 1, prob = probabilities)
+  list(arm = policy$arms[[index]],
+       propensity = probabilities[[index]],
+       reason = "softmax")
+}
+
+update_state.softmax_policy <- function(policy, arm, reward, t, ...) {
+  policy$pulls[[arm]] <- policy$pulls[[arm]] + 1L
+  policy$reward_sum[[arm]] <- policy$reward_sum[[arm]] + reward
+  policy
+}
+```
+
+Points worth copying into any policy you write:
+
+- The class vector puts your class first and `"bandit_policy"` last.
+- The constructor holds settings only. Everything that changes during a run lives in the state, which `policy_state()` builds from scratch each time.
+- Subtracting the largest estimate before taking `exp()` keeps the numbers from overflowing.
+- Return a `propensity` when you can. Softmax knows its probabilities exactly, so its logs can be reused to evaluate other policies offline.
+- Never call `set.seed()` inside a method, or the engine can no longer reproduce the run.
+
+In a script, R finds these methods automatically. Inside a Quarto or R Markdown document, or a testthat test, register them first:
+
+```r
+registerS3method("policy_state", "softmax_policy", policy_state.softmax_policy)
+registerS3method("select_arm",   "softmax_policy", select_arm.softmax_policy)
+registerS3method("update_state", "softmax_policy", update_state.softmax_policy)
+```
+
+Then use it like any other policy:
+
+```r
+mine <- run_experiment(
+  env_success,
+  policies = list(
+    softmax  = policy_softmax(temperature = 0.05),
+    epsilon  = policy_epsilon_greedy(0.1),
+    thompson = policy_thompson()
+  ),
+  horizon = 1000, replications = 50, seed = 7,
+  checkpoints = seq(50, 1000, by = 50)
+)
+summary(mine)
+autoplot(mine)
+```
+
+Before you trust a new policy, run three checks. On `bandit_bernoulli(c(a = 0, b = 1))` it should settle on arm `b` quickly and its regret should flatten. Calling `policy_state()` twice should give the same fresh state. Two runs with the same seed should be identical.
+
+## Go further
+
+- [Bandits for RAN optimisation: 5G NR link adaptation](https://rprodigest.github.io/banditlab/articles/nr-link-adaptation.html) compares bandit policies with a static CQI rule and outer-loop link adaptation, in stationary and drifting channels.
+- [Adaptive Bandit Methods with R](../../bandits-book/index.html), my book on bandits with R, covers the theory behind these policies and many more examples. You can read it online.
+- The package reference and vignettes are on the [banditlab site](https://rprodigest.github.io/banditlab/).

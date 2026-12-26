@@ -1,0 +1,276 @@
+---
+title: "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold"
+description: "A full tidymodels workflow on a telecom churn dataset: a stratified split, recipes, three tuned models compared in one workflow set, a final test on held-out data and a threshold chosen from cross-validated predictions."
+date: 2026-12-26
+categories: [machine learning, R, tidymodels]
+engine: markdown
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.
+:::
+
+Churn models are one of the most common uses of machine learning at a mobile operator: score every subscriber for their risk of leaving, then decide who gets a retention offer. The modelling is only half the job. The other half is doing it in a way you can trust, with the test data kept apart, preprocessing learned inside resampling, several models compared on the same folds and a cut-off chosen for the business, not left at 0.5.
+
+[tidymodels](https://www.tidymodels.org/) is a set of R packages that covers each of those steps:
+
+| Package | Job in this lesson |
+|---|---|
+| rsample | Train and test split, cross-validation folds |
+| recipes | Preprocessing steps that are learned on training data only |
+| parsnip | One interface to many model engines (glmnet, ranger, xgboost) |
+| workflows | A recipe and a model bundled into one object |
+| tune and dials | Hyperparameter grids and tuning |
+| workflowsets | Many workflows tuned and ranked together |
+| yardstick | Metrics such as ROC AUC, PR AUC and the Brier score |
+| probably | Choosing and checking a probability threshold |
+
+## Packages
+
+```r
+install.packages(c("tidymodels", "probably", "glmnet", "ranger", "xgboost"))
+
+library(tidymodels)
+library(probably)
+tidymodels_prefer()   # settle clashes between function names in favour of tidymodels
+```
+
+`library(tidymodels)` loads the core packages in the table and modeldata, which holds the dataset. probably is loaded separately.
+
+## The data
+
+`mlc_churn` has 5,000 subscribers of a mobile operator, each with 19 predictors and a yes/no `churn` outcome. Its documentation says the records are artificial, "based on claims similar to real world", so treat it as a teaching dataset, not a benchmark for real churn rates.
+
+```r
+data(mlc_churn, package = "modeldata")
+
+glimpse(mlc_churn)
+count(mlc_churn, churn) |> mutate(share = n / sum(n))
+levels(mlc_churn$churn)
+```
+
+The predictors are the subscriber's state and area code, account length, whether they have an international plan or a voicemail plan, voicemail messages, minutes, calls and charges for day, evening, night and international use, and the number of calls to customer service. About 14% of subscribers churn, so the classes are unbalanced.
+
+Check `levels()`: `yes` comes first. yardstick treats the first level as the event by default, so every metric below measures how well the model finds churners. If your own data lists `no` first, either reorder the factor or pass `event_level = "second"` to the metrics.
+
+## Spend the data budget
+
+Set aside 20% for the final test, stratified so both parts keep the same share of churners. Then cut the training data into 10 cross-validation folds for tuning and comparing models.
+
+```r
+set.seed(2026)
+churn_split <- initial_split(mlc_churn, prop = 0.8, strata = churn)
+churn_train <- training(churn_split)
+churn_test  <- testing(churn_split)
+
+churn_folds <- vfold_cv(churn_train, v = 10, strata = churn)
+```
+
+From here on, `churn_test` stays untouched until the very end.
+
+## Preprocess with recipes
+
+Look at two features before writing the recipe.
+
+```r
+cor(churn_train$total_day_minutes, churn_train$total_day_charge)
+n_distinct(churn_train$state)
+```
+
+If the correlation prints as 1, or within rounding of it, each charge column is just its minutes column multiplied by a tariff, so it adds nothing a model can use and doubles the weight of that information in a linear model. `state` has more than 50 levels with only about 80 subscribers each in the training data, so one-hot encoding it adds many sparse columns. Both are dropped here. That is a modelling choice; try keeping `state` and compare.
+
+```r
+base_rec <- recipe(churn ~ ., data = churn_train) |>
+  step_rm(state, ends_with("charge")) |>
+  step_dummy(all_nominal_predictors()) |>
+  step_zv(all_predictors())
+
+norm_rec <- base_rec |>
+  step_normalize(all_numeric_predictors())
+```
+
+`step_dummy()` turns the remaining categories (area code and the two plans) into 0/1 columns. `step_zv()` drops any column that has only one value. `step_normalize()` centres and scales the numbers, which the penalised regression needs and tree models do not. None of these steps runs yet: a recipe is a plan, and tune will estimate it again inside each fold, so no information leaks from the assessment rows.
+
+To see what the recipe produces on the training data:
+
+```r
+norm_rec |> prep() |> bake(new_data = NULL) |> glimpse()
+```
+
+## Specify three models
+
+parsnip separates *what* model you want from *which engine* fits it. `tune()` marks the settings to search over.
+
+```r
+glmnet_spec <- logistic_reg(penalty = tune(), mixture = tune()) |>
+  set_engine("glmnet")
+
+rf_spec <- rand_forest(mtry = tune(), min_n = tune(), trees = 1000) |>
+  set_engine("ranger") |>
+  set_mode("classification")
+
+xgb_spec <- boost_tree(trees = tune(), tree_depth = tune(),
+                       learn_rate = tune(), min_n = tune()) |>
+  set_engine("xgboost") |>
+  set_mode("classification")
+```
+
+- **Penalised logistic regression** is fast, and its coefficients are easy to read. `penalty` sets how strongly coefficients shrink and `mixture` moves between ridge (0) and lasso (1).
+- **Random forest** averages many deep trees, each grown on a bootstrap sample with a random subset of `mtry` predictors at each split.
+- **Boosted trees** add shallow trees one at a time, each correcting the errors of the ones before.
+
+## Compare them in one workflow set
+
+A workflow pairs a recipe with a model. A workflow set holds several and tunes them all on the same folds, so the comparison is fair. The regression gets the normalised recipe and the two tree models get the plain one.
+
+```r
+churn_set <- bind_rows(
+  workflow_set(preproc = list(normalised = norm_rec),
+               models  = list(glmnet = glmnet_spec)),
+  workflow_set(preproc = list(plain = base_rec),
+               models  = list(rf = rf_spec, xgb = xgb_spec))
+)
+churn_set
+```
+
+Choose the metrics, then tune every workflow over a grid of 20 candidates.
+
+```r
+churn_metrics <- metric_set(roc_auc, pr_auc, brier_class)
+
+churn_res <- churn_set |>
+  workflow_map(
+    "tune_grid",
+    resamples = churn_folds,
+    grid      = 20,
+    metrics   = churn_metrics,
+    control   = control_grid(save_pred = TRUE, save_workflow = TRUE),
+    seed      = 2026,
+    verbose   = TRUE
+  )
+```
+
+What each metric tells you:
+
+- **ROC AUC** is the chance that a random churner scores higher than a random non-churner. It judges the ranking only.
+- **PR AUC** summarises precision against recall for churners. With only 14% churners it shows differences that ROC AUC can hide.
+- **Brier score** is the mean squared gap between the predicted probability and the 0/1 outcome. Lower is better, and it rewards probabilities you can take at face value.
+
+`grid = 20` lets tune build a space-filling grid for each model. The random forest's `mtry` depends on how many predictors the recipe leaves, so tune works out its range from the data and says so in a message.
+
+Training is the slow part: 3 workflows × 20 candidates × 10 folds is 600 fits. To use several cores, install the future package and run `future::plan("multisession")` before `workflow_map()`.
+
+## Rank the results
+
+```r
+rank_results(churn_res, rank_metric = "roc_auc", select_best = TRUE)
+
+autoplot(churn_res, rank_metric = "roc_auc", metric = "roc_auc",
+         select_best = TRUE)
+```
+
+`rank_results()` lists every workflow's best candidate with its mean and standard error across the folds. The plot shows the same with error bars, so you can see whether the leader is clearly ahead or within noise of the next one. Tree models can pick up combinations of features without being told about them, which a plain logistic regression cannot, but that does not mean they always win. Go by what your run shows.
+
+To look inside one workflow's tuning:
+
+```r
+churn_res |>
+  extract_workflow_set_result("plain_xgb") |>
+  autoplot()
+```
+
+## Finalise and test once
+
+Take the best workflow, plug in its best settings, fit it on the full training set and score it on the test set. `last_fit()` does all three.
+
+```r
+best_id <- rank_results(churn_res, rank_metric = "roc_auc",
+                        select_best = TRUE)$wflow_id[[1]]
+
+best_params <- churn_res |>
+  extract_workflow_set_result(best_id) |>
+  select_best(metric = "roc_auc")
+
+final_fit <- churn_res |>
+  extract_workflow(best_id) |>
+  finalize_workflow(best_params) |>
+  last_fit(churn_split, metrics = churn_metrics)
+
+collect_metrics(final_fit)
+```
+
+Compare the test metrics with the cross-validated ones from `rank_results()`. They should be close. A test score far below the resampling score means something leaked into tuning or the test set differs from the training data.
+
+```r
+test_preds <- collect_predictions(final_fit)
+
+test_preds |>
+  roc_curve(churn, .pred_yes) |>
+  autoplot()
+```
+
+## Choose a threshold from cross-validated predictions
+
+`.pred_class` uses a cut-off of 0.5, which is rarely right when only one subscriber in seven churns. Choose the threshold on the out-of-fold predictions saved during tuning, never on the test set.
+
+```r
+oof_preds <- churn_res |>
+  extract_workflow_set_result(best_id) |>
+  collect_predictions(parameters = select(best_params, -.config))
+
+thresholds <- oof_preds |>
+  threshold_perf(churn, .pred_yes, thresholds = seq(0.05, 0.95, by = 0.01))
+
+thresholds |>
+  ggplot(aes(.threshold, .estimate, colour = .metric)) +
+  geom_line() +
+  labs(x = "Threshold on the predicted chance of churn", y = NULL, colour = NULL)
+```
+
+`threshold_perf()` returns sensitivity (the share of churners caught), specificity (the share of stayers left alone) and the J-index (sensitivity + specificity − 1) at every threshold. Picking the highest J-index treats both mistakes as equally costly:
+
+```r
+best_threshold <- thresholds |>
+  filter(.metric == "j_index") |>
+  slice_max(.estimate, n = 1, with_ties = FALSE) |>
+  pull(.threshold)
+best_threshold
+```
+
+If a retention offer is cheap and a lost subscriber is expensive, pick a lower threshold that catches more churners instead. The plot shows what each choice costs in wrongly targeted stayers.
+
+Now apply the threshold once to the test predictions.
+
+```r
+test_preds <- test_preds |>
+  mutate(.pred_threshold = factor(if_else(.pred_yes >= best_threshold, "yes", "no"),
+                                  levels = levels(churn)))
+
+conf_mat(test_preds, truth = churn, estimate = .pred_threshold)
+sens(test_preds, truth = churn, estimate = .pred_threshold)
+spec(test_preds, truth = churn, estimate = .pred_threshold)
+```
+
+## Score new subscribers
+
+`extract_workflow()` returns the fitted workflow: the recipe and the model together, so new data goes in raw.
+
+```r
+churn_model <- extract_workflow(final_fit)
+
+new_subscribers <- churn_test |> slice_head(n = 5) |> select(-churn)
+
+predict(churn_model, new_subscribers, type = "prob") |>
+  mutate(flag = .pred_yes >= best_threshold)
+```
+
+Here the first five test rows stand in for new subscribers. Save the model with `saveRDS(churn_model, "churn_model.rds")`, or look at the vetiver package to serve it as an API.
+
+## Go further
+
+- **Check calibration.** `cal_plot_breaks(test_preds, churn, .pred_yes)` from probably shows whether a predicted 30% really churns about 30% of the time. If not, probably's `cal_estimate_*()` functions can fix it.
+- **Search smarter.** The finetune package adds racing (`tune_race_anova()`), which drops poor candidates after a few folds, and simulated annealing. Both slot into `workflow_map()`.
+- **See which features matter.** The vip package plots importance for most engines: `final_fit |> extract_fit_parsnip() |> vip::vip()`. For ranger, set `importance = "impurity"` in `set_engine()` first.
+- **Compare frameworks.** My [mlr3 churn post](../2026-12-churn-mlr3/index.qmd) answers the same question on the same data with mlr3.
+- **Read more.** [Tidy Modeling with R](https://www.tmwr.org/) by Max Kuhn and Julia Silge is free online and covers every package used here.
