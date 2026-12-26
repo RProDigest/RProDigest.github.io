@@ -79,6 +79,7 @@
       href: lessons/ggplot2-kpis/site-atlas/index.qmd
     - text: Code
       href: https://github.com/RProDigest/ggran
+  home: true
 - title: planlab
   install: 'remotes::install_github("RProDigest/planlab")'
   type: R package

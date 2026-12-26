@@ -143,7 +143,7 @@ Click any chart to see it full size. Each one lists the packages behind it and l
 ::: {.head-text}
 ## Tools I've built
 
-R packages for bandit experiments, satellite link geometry and urban graphs, and two tools that run in your browser: a PIM calculator and a PDF splitter.
+R packages for bandit experiments, satellite link geometry, urban graphs and RAN schematics, and two tools that run in your browser: a PIM calculator and a PDF splitter.
 :::
 
 [All projects](projects.qmd){.more-link}
