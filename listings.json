@@ -10,6 +10,10 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/2026-12-banditlab-tour/index.html",
+      "/blog/2026-12-churn-mlr3/index.html",
+      "/blog/2026-12-churn-tidymodels/index.html",
+      "/blog/2026-12-german-credit-mlr3/index.html",
       "/blog/2026-12-christmas-week-digest/index.html",
       "/blog/2026-12-r-data-science-digest/index.html",
       "/blog/2026-12-first-bandit-experiment/index.html",
@@ -20,6 +24,10 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/2026-12-banditlab-tour/index.html",
+      "/blog/2026-12-churn-mlr3/index.html",
+      "/blog/2026-12-churn-tidymodels/index.html",
+      "/blog/2026-12-german-credit-mlr3/index.html",
       "/blog/2026-12-christmas-week-digest/index.html",
       "/blog/2026-12-r-data-science-digest/index.html",
       "/blog/2026-12-first-bandit-experiment/index.html",

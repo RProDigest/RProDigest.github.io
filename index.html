@@ -138,9 +138,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-project','listing-execute','listing-website','listing-format','listing-engines','listing-language','listing-author','listing-body-classes','listing-toc','listing-toc-location','listing-toc-title','listing-code-fold','listing-knitr','listing-title','listing-description-meta','listing-description','listing-date','listing-categories','listing-image','listing-image-alt','listing-path','listing-outputHref','listing-date-modified','listing-filename','listing-file-modified','listing-reading-time','listing-word-count',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
+      valueNames: ['listing-project','listing-execute','listing-website','listing-format','listing-engines','listing-language','listing-author','listing-body-classes','listing-toc','listing-toc-location','listing-toc-title','listing-code-fold','listing-knitr','listing-title','listing-description','listing-date','listing-categories','listing-engine','listing-path','listing-outputHref','listing-date-modified','listing-filename','listing-file-modified','listing-reading-time','listing-word-count','listing-description-meta','listing-image','listing-image-alt',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-date-modified-sort'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-project","listing-execute","listing-website","listing-format","listing-engines","listing-language","listing-author","listing-body-classes","listing-toc","listing-toc-location","listing-toc-title","listing-code-fold","listing-knitr","listing-title","listing-description-meta","listing-description","listing-date","listing-categories","listing-image","listing-image-alt","listing-path","listing-outputHref","listing-date-modified","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
+      searchColumns: ["listing-project","listing-execute","listing-website","listing-format","listing-engines","listing-language","listing-author","listing-body-classes","listing-toc","listing-toc-location","listing-toc-title","listing-code-fold","listing-knitr","listing-title","listing-description","listing-date","listing-categories","listing-engine","listing-path","listing-outputHref","listing-date-modified","listing-filename","listing-file-modified","listing-reading-time","listing-word-count","listing-description-meta","listing-image","listing-image-alt"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -190,18 +190,16 @@ window.Quarto = {
 <link rel="stylesheet" href="assets/site.css">
 <meta property="og:title" content="R, data science and AI in telecoms">
 <meta property="og:description" content="Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest).">
-<meta property="og:image" content="https://mubangansofu.com/blog/2026-12-christmas-week-digest/thumbnail.png">
+<meta property="og:image" content="https://mubangansofu.com/images/og-card.png">
 <meta property="og:site_name" content="Mubanga Nsofu">
 <meta property="og:locale" content="en_GB">
-<meta property="og:image:alt" content="">
-<meta property="og:image:height" content="690">
+<meta property="og:image:height" content="630">
 <meta property="og:image:width" content="1200">
 <meta name="twitter:title" content="R, data science and AI in telecoms">
 <meta name="twitter:description" content="Practical R, data science and AI for mobile networks: tutorials, charts that explain, and open-source tools by Mubanga Nsofu (@RProDigest).">
-<meta name="twitter:image" content="https://mubangansofu.com/blog/2026-12-christmas-week-digest/thumbnail.png">
+<meta name="twitter:image" content="https://mubangansofu.com/images/og-card.png">
 <meta name="twitter:creator" content="@RProDigest">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image:alt" content="">
 <link rel="canonical" href="https://mubangansofu.com/">
 </head>
 
@@ -507,11 +505,13 @@ window.Quarto = {
 </section>
 <section id="data-science-and-machine-learning" class="level3 path-card">
 <h3 data-anchor-id="data-science-and-machine-learning">Data science and machine learning</h3>
-<p>Bandits, gradient boosting and spatial graphs, in small, reproducible examples.</p>
+<p>Bandits, gradient boosting, tidymodels and mlr3, in small, reproducible examples.</p>
 <ul>
 <li><a href="./blog/2026-12-first-bandit-experiment/index.html">Stop splitting traffic evenly</a> <span class="small-note">A first bandit experiment in R</span></li>
-<li><a href="https://github.com/RProDigest/banditlab">banditlab</a> <span class="small-note">R package for bandit experiments</span></li>
-<li><a href="https://github.com/RProDigest/german-credit-risk-mlr3">German credit risk with mlr3</a> <span class="small-note">XGBoost tuned by Bayesian optimisation</span></li>
+<li><a href="./blog/2026-12-banditlab-tour/index.html">A tour of banditlab</a> <span class="small-note">Environments, policies and fair comparisons</span></li>
+<li><a href="./blog/2026-12-german-credit-mlr3/index.html">German credit risk with mlr3</a> <span class="small-note">XGBoost tuned by Bayesian optimisation</span></li>
+<li><a href="./blog/2026-12-churn-tidymodels/index.html">Predicting churn with tidymodels</a> <span class="small-note">Recipes, workflow sets and a threshold</span></li>
+<li><a href="./blog/2026-12-churn-mlr3/index.html">Churn with mlr3</a> <span class="small-note">Pipelines, benchmarks and nested resampling</span></li>
 </ul>
 <p><a href="./projects.html" class="more-link">See the projects</a></p>
 </section>
@@ -718,31 +718,31 @@ window.Quarto = {
 <div id="listing-home-posts" class="quarto-listing quarto-listing-container-custom">
 <div class="post-rows list">
 
-<a class="post-row" href="./blog/2026-12-christmas-week-digest/index.html" data-index="0" data-categories="ZGlnZXN0JTJDUiUyQ0dlb0FJJTJDdGVsZWNvbXM=" data-listing-date-sort="1798156800000" data-listing-file-modified-sort="1798287359483" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1312">
+<a class="post-row" href="./blog/2026-12-banditlab-tour/index.html" data-index="0" data-categories="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5nJTJDUiUyQ3RlbGVjb21z" data-listing-date-sort="1798243200000" data-listing-file-modified-sort="1798292138376" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2100">
   <div>
-    <div class="kicker"><time class="listing-date">25 Dec 2026</time><span>7 min read</span><span class="cat">digest · R</span></div>
-    <h3 class="listing-title">Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026</h3>
-    <p class="listing-description">A quiet holiday week: tidymodels' rbe, lunarcast for moving holidays, ggplot3d, a breaking change in Overture Maps data, and 3GPP's line on AI in 6G.</p>
+    <div class="kicker"><time class="listing-date">26 Dec 2026</time><span>11 min read</span><span class="cat">reinforcement learning · R</span></div>
+    <h3 class="listing-title">A tour of banditlab: environments, policies and fair comparisons in R</h3>
+    <p class="listing-description">The banditlab R package from end to end: three kinds of reward environment, six built-in policies, tidy results, paired comparisons and a policy you write yourself.</p>
   </div>
-  <div class="pthumb"><img src="./blog/2026-12-christmas-week-digest/thumbnail.png" alt="" loading="lazy" decoding="async"></div>
+  
 </a>
 
-<a class="post-row" href="./blog/2026-12-r-data-science-digest/index.html" data-index="1" data-categories="ZGlnZXN0JTJDUiUyQ0dlb0FJJTJDdGVsZWNvbXM=" data-listing-date-sort="1797984000000" data-listing-file-modified-sort="1798287359484" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1849">
+<a class="post-row" href="./blog/2026-12-churn-mlr3/index.html" data-index="1" data-categories="bWFjaGluZSUyMGxlYXJuaW5nJTJDUiUyQ21scjM=" data-listing-date-sort="1798243200000" data-listing-file-modified-sort="1798292138376" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1747">
   <div>
-    <div class="kicker"><time class="listing-date">23 Dec 2026</time><span>10 min read</span><span class="cat">digest · R</span></div>
-    <h3 class="listing-title">R and data science digest, December 2026</h3>
-    <p class="listing-description">The month's news in R, ggplot2, GeoAI and telecom AI: sits 2.0.0, ggtypst, NVIDIA GeoNeMo, a Quarto security fix, GSMA Open Telco AI 2.5 and the 3GPP 6G plenaries.</p>
+    <div class="kicker"><time class="listing-date">26 Dec 2026</time><span>9 min read</span><span class="cat">machine learning · R</span></div>
+    <h3 class="listing-title">The same churn question in mlr3: pipelines, benchmarks and nested resampling</h3>
+    <p class="listing-description">A tour of mlr3 on a telecom churn dataset: tasks, preprocessing pipelines, a benchmark of four learners on shared folds, tuning inside nested resampling, feature importance and a decision threshold.</p>
   </div>
-  <div class="pthumb"><img src="./blog/2026-12-r-data-science-digest/thumbnail.png" alt="" loading="lazy" decoding="async"></div>
+  
 </a>
 
-<a class="post-row" href="./blog/2026-12-first-bandit-experiment/index.html" data-index="2" data-categories="cmVpbmZvcmNlbWVudCUyMGxlYXJuaW5nJTJDUiUyQ3RlbGVjb21z" data-listing-date-sort="1797897600000" data-listing-file-modified-sort="1798287359483" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="4" data-listing-word-count-sort="743">
+<a class="post-row" href="./blog/2026-12-churn-tidymodels/index.html" data-index="2" data-categories="bWFjaGluZSUyMGxlYXJuaW5nJTJDUiUyQ3RpZHltb2RlbHM=" data-listing-date-sort="1798243200000" data-listing-file-modified-sort="1798292138376" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="10" data-listing-word-count-sort="1820">
   <div>
-    <div class="kicker"><time class="listing-date">22 Dec 2026</time><span>4 min read</span><span class="cat">reinforcement learning · R</span></div>
-    <h3 class="listing-title">Stop splitting traffic evenly: a first bandit experiment in R</h3>
-    <p class="listing-description">A fixed A/B/C test spends two thirds of its traffic on settings that lose. Multi-armed bandits learn while they earn. A worked example with banditlab.</p>
+    <div class="kicker"><time class="listing-date">26 Dec 2026</time><span>10 min read</span><span class="cat">machine learning · R</span></div>
+    <h3 class="listing-title">Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold</h3>
+    <p class="listing-description">A full tidymodels workflow on a telecom churn dataset: a stratified split, recipes, three tuned models compared in one workflow set, a final test on held-out data and a threshold chosen from cross-validated predictions.</p>
   </div>
-  <div class="pthumb"><img src="./blog/2026-12-first-bandit-experiment/thumbnail.png" alt="" loading="lazy" decoding="async"></div>
+  
 </a>
 
 </div>

@@ -147,6 +147,419 @@
     "text": "Notes on sources\n\nDates are when each item was published, or when R Weekly or rOpenSci listed it where the package page itself could not be read.\nThe sits 2.0.0 release page and the sf CRAN page could not be read while I put this together, so the sits entry rests on the rOpenSci digest and sf is left out.\nField results in the Samsung and Intel item come from Samsung’s own analysis, as the Intel article states."
   },
   {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html",
+    "href": "blog/2026-12-german-credit-mlr3/index.html",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "",
+    "text": "The short version An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.\nCredit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.\nThis post walks through my german-credit-risk-mlr3 script, which does both with the mlr3 ecosystem. mlr3 splits machine learning into objects you combine: a task holds the data and target, a learner is a model, a resampling says how to split the data, a measure scores predictions, and a tuner searches for settings."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#packages",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#packages",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "Packages",
+    "text": "Packages\ninstall.packages(c(\n  \"mlr3\", \"mlr3learners\", \"mlr3tuning\", \"mlr3mbo\",\n  \"mlr3pipelines\", \"mlr3viz\", \"xgboost\", \"ggplot2\", \"pROC\", \"rgenoud\"\n))\n\nlibrary(mlr3)\nlibrary(mlr3learners)   # classif.xgboost and other learners\nlibrary(mlr3tuning)     # AutoTuner, terminators\nlibrary(mlr3mbo)        # Bayesian optimisation\nlibrary(mlr3pipelines)  # one-hot encoding as a pipeline step\nlibrary(mlr3viz)\nlibrary(ggplot2)\nlibrary(pROC)\nmlr3mbo needs a few more packages to fit its surrogate model and optimise its acquisition function. If it asks for one when you run the tuner, install it and run again."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#the-data",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#the-data",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "The data",
+    "text": "The data\nThe German Credit data has 1,000 loan applicants from a German bank, 20 attributes each (account status, credit history, loan purpose and amount, savings, employment, age and so on) and a target, credit_risk, that is either good or bad. Three in ten applicants are bad. mlr3 ships it as a ready-made task.\ntask &lt;- tsk(\"german_credit\")\ntask\nHold back 30% of the rows as a test set. Nothing about these rows is used until the very end.\nset.seed(123)\ntrain_ids &lt;- sample(task$nrow, 0.7 * task$nrow)\ntest_ids  &lt;- setdiff(seq_len(task$nrow), train_ids)\nThat gives 700 rows to train and tune on, and 300 to test on."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#a-pipeline-encode-then-boost",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#a-pipeline-encode-then-boost",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "A pipeline: encode, then boost",
+    "text": "A pipeline: encode, then boost\nXGBoost only takes numbers, and most of the German Credit attributes are categories. mlr3pipelines turns the encoding into a step of the model, so it is learned on the training data only, inside every resampling fold.\npipe &lt;- po(\"encode\", method = \"one-hot\") %&gt;&gt;%\n  lrn(\"classif.xgboost\", predict_type = \"prob\")\n\nlearner &lt;- GraphLearner$new(pipe)\n%&gt;&gt;% chains pipeline operators. predict_type = \"prob\" asks for probabilities rather than class labels, which you need for AUC and for choosing a threshold later. Wrapping the graph in a GraphLearner makes the whole pipeline behave like a single learner."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#what-to-tune",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#what-to-tune",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "What to tune",
+    "text": "What to tune\nXGBoost has many settings that interact. The search space covers the number of trees, the learning rate, tree depth, the two row and column sampling rates, and four regularisation terms.\nspace &lt;- paradox::ps(\n  \"classif.xgboost.nrounds\"          = paradox::p_int(100, 600),\n  \"classif.xgboost.eta\"              = paradox::p_dbl(0.01, 0.30),\n  \"classif.xgboost.max_depth\"        = paradox::p_int(3, 10),\n  \"classif.xgboost.subsample\"        = paradox::p_dbl(0.50, 1.00),\n  \"classif.xgboost.colsample_bytree\" = paradox::p_dbl(0.50, 1.00),\n  \"classif.xgboost.gamma\"            = paradox::p_dbl(0.00, 5.00),\n  \"classif.xgboost.lambda\"           = paradox::p_dbl(0.00, 5.00),\n  \"classif.xgboost.alpha\"            = paradox::p_dbl(0.00, 5.00),\n  \"classif.xgboost.min_child_weight\" = paradox::p_dbl(1.00, 10.00)\n)\nEach name starts with classif.xgboost. because the parameters belong to the XGBoost step inside the pipeline. The pipeline’s own parameter set uses those full names."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#bayesian-optimisation-inside-cross-validation",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#bayesian-optimisation-inside-cross-validation",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "Bayesian optimisation inside cross-validation",
+    "text": "Bayesian optimisation inside cross-validation\nA grid over nine parameters would need thousands of fits. Bayesian optimisation fits a cheap surrogate model to the scores seen so far and uses it to choose the next setting worth trying, so 40 evaluations go a long way.\nat &lt;- AutoTuner$new(\n  learner      = learner,\n  resampling   = rsmp(\"cv\", folds = 5),\n  measure      = msr(\"classif.auc\"),\n  search_space = space,\n  terminator   = trm(\"evals\", n_evals = 40),\n  tuner        = tnr(\"mbo\")\n)\nAn AutoTuner is a learner that tunes itself when you train it: for each of the 40 candidate settings it runs 5-fold cross-validation on the training rows, then refits the best setting on all of them. AUC is the tuning measure because it scores the ranking and does not depend on any threshold.\nat$train(task, row_ids = train_ids)\npred &lt;- at$predict(task, row_ids = test_ids)\n\npred$score(msr(\"classif.auc\"))\nOn my run the test AUC was 0.774. Because tuning only ever saw the 700 training rows, that is an honest estimate for new applicants.\n\n\n\nROC curve for the tuned model on the 300 test applicants. The dashed line is a random classifier."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#the-default-threshold",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#the-default-threshold",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "The default threshold",
+    "text": "The default threshold\nA probability becomes a decision when you pick a cut-off. The script reads the probability of bad directly, so it never depends on which class mlr3 treats as positive, and builds the confusion matrix by hand.\nlvl   &lt;- c(\"good\", \"bad\")\ntruth &lt;- factor(pred$truth, levels = lvl)\np_bad &lt;- pred$prob[, \"bad\"]\n\nyhat_05 &lt;- factor(ifelse(p_bad &gt;= 0.50, \"bad\", \"good\"), levels = lvl)\n\nTP &lt;- sum(truth == \"bad\"  & yhat_05 == \"bad\")\nFP &lt;- sum(truth == \"good\" & yhat_05 == \"bad\")\nFN &lt;- sum(truth == \"bad\"  & yhat_05 == \"good\")\nTN &lt;- sum(truth == \"good\" & yhat_05 == \"good\")\n\nc(recall    = TP / (TP + FN),\n  precision = TP / (TP + FP))\nRecall is the share of real defaulters the model flags. Precision is the share of flagged applicants who really default. With only three in ten applicants bad, a 0.5 cut-off can flag too few of them."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#a-threshold-chosen-for-recall",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#a-threshold-chosen-for-recall",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "A threshold chosen for recall",
+    "text": "A threshold chosen for recall\nIf missing a defaulter is the expensive mistake, decide how many defaulters you must catch and then keep precision as high as you can. The script sweeps thresholds from 0.05 to 0.95, keeps those with a recall of at least 0.90, and picks the one with the best F1 score among them.\nmetrics_at &lt;- function(th) {\n  yhat &lt;- factor(ifelse(p_bad &gt;= th, \"bad\", \"good\"), levels = lvl)\n  TP &lt;- sum(truth == \"bad\"  & yhat == \"bad\")\n  FP &lt;- sum(truth == \"good\" & yhat == \"bad\")\n  FN &lt;- sum(truth == \"bad\"  & yhat == \"good\")\n  rec  &lt;- if ((TP + FN) &gt; 0) TP / (TP + FN) else NA_real_\n  prec &lt;- if ((TP + FP) &gt; 0) TP / (TP + FP) else NA_real_\n  f1   &lt;- if (!is.na(rec) && !is.na(prec) && (rec + prec) &gt; 0) 2 * prec * rec / (prec + rec) else NA_real_\n  data.frame(threshold = th, recall = rec, precision = prec, f1 = f1)\n}\n\nsweep &lt;- do.call(rbind, lapply(seq(0.05, 0.95, by = 0.01), metrics_at))\n\nok &lt;- subset(sweep, recall &gt;= 0.90)\nok[which.max(ok$f1), ]\nIf the model catches fewer than nine in ten defaulters at 0.5, the chosen threshold will be lower than 0.5, because catching more of them means flagging more applicants. Compare its row with the row for 0.50 to see what the extra recall costs in precision. In practice you would set the target from the real costs of each kind of mistake rather than from a round number.\nDo not pick the threshold on the test set if you then report the test set’s scores, because the numbers will look better than they will on new data. Choose it on cross-validated predictions from the training rows, then apply it once to the test set. The script picks it on the test set to keep the example short."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#precision-and-recall-across-every-threshold",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#precision-and-recall-across-every-threshold",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "Precision and recall across every threshold",
+    "text": "Precision and recall across every threshold\nThe precision–recall curve shows the whole trade-off at once. Its baseline is the share of defaulters, because flagging applicants at random gives that precision.\nths &lt;- sort(unique(c(0, p_bad, 1)), decreasing = TRUE)\n\npr_df &lt;- do.call(rbind, lapply(ths, function(th) {\n  flagged &lt;- p_bad &gt;= th\n  TP &lt;- sum(truth == \"bad\"  & flagged)\n  FP &lt;- sum(truth == \"good\" & flagged)\n  FN &lt;- sum(truth == \"bad\"  & !flagged)\n  data.frame(\n    precision = if ((TP + FP) &gt; 0) TP / (TP + FP) else NA_real_,\n    recall    = if ((TP + FN) &gt; 0) TP / (TP + FN) else NA_real_\n  )\n}))\npr_df &lt;- pr_df[complete.cases(pr_df), ]\npr_df &lt;- pr_df[order(pr_df$recall), ]\n\ntrapz &lt;- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)\nap &lt;- trapz(pr_df$recall, pr_df$precision)\nprevalence &lt;- mean(truth == \"bad\")\n\nokabe_ito &lt;- c(blue = \"#0072B2\", vermillion = \"#D55E00\", gray = \"#999999\")\n\nggplot(pr_df, aes(recall, precision)) +\n  geom_line(linewidth = 1.2, colour = okabe_ito[\"blue\"]) +\n  geom_hline(yintercept = prevalence, linetype = \"dashed\",\n             colour = okabe_ito[\"vermillion\"], linewidth = 0.8) +\n  coord_equal(xlim = c(0, 1), ylim = c(0, 1), expand = FALSE) +\n  labs(title = sprintf(\"Precision–recall curve (AP = %.3f)\", ap),\n       subtitle = sprintf(\"Baseline (share of 'bad') = %.3f\", prevalence),\n       x = \"Recall for 'bad'\", y = \"Precision for 'bad'\") +\n  theme_minimal(base_size = 14)\nThe full script adds a caption and a few theme settings to the same plot.\n\n\n\nPrecision–recall curve for the defaulter class on the test set. The dashed line is the share of defaulters.\n\n\nThe average precision of 0.632 is about twice the baseline of 0.32. The baseline is 0.32 rather than 0.30 because 96 of the 300 test applicants happen to be defaulters. Both colours come from the Okabe–Ito palette, which stays distinct for readers with colour-vision deficiency."
+  },
+  {
+    "objectID": "blog/2026-12-german-credit-mlr3/index.html#go-further",
+    "href": "blog/2026-12-german-credit-mlr3/index.html#go-further",
+    "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
+    "section": "Go further",
+    "text": "Go further\n\nReport the uncertainty. A test set of 300 gives a noisy AUC. pROC::ci.auc(pROC::roc(truth, p_bad, levels = c(\"good\", \"bad\"), direction = \"&lt;\")) gives a confidence interval for it.\nSay which average precision you used. The script joins the precision–recall points with straight lines (the trapezoidal rule). The step-wise average precision that yardstick and scikit-learn report joins them with steps, which usually gives a slightly lower number, so the two are not directly comparable.\nThe newer mlr3 style. Current mlr3tuning lets you write the same tuner more briefly with auto_tuner(tuner = tnr(\"mbo\"), learner = learner, resampling = rsmp(\"cv\", folds = 5), measure = msr(\"classif.auc\"), search_space = space, term_evals = 40), or mark tunable values in place with to_tune(). My mlr3 churn post uses that style.\nRead more. Applied Machine Learning Using mlr3 in R by Bischl, Sonabend, Kotthoff and Lang is free at mlr3book.mlr-org.com.\nThe full script is on GitHub: german-credit-risk-mlr3."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html",
+    "href": "blog/2026-12-churn-tidymodels/index.html",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "",
+    "text": "The short version tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.\nChurn models are one of the most common uses of machine learning at a mobile operator: score every subscriber for their risk of leaving, then decide who gets a retention offer. The modelling is only half the job. The other half is doing it in a way you can trust, with the test data kept apart, preprocessing learned inside resampling, several models compared on the same folds and a cut-off chosen for the business, not left at 0.5.\ntidymodels is a set of R packages that covers each of those steps:"
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#packages",
+    "href": "blog/2026-12-churn-tidymodels/index.html#packages",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Packages",
+    "text": "Packages\ninstall.packages(c(\"tidymodels\", \"probably\", \"glmnet\", \"ranger\", \"xgboost\"))\n\nlibrary(tidymodels)\nlibrary(probably)\ntidymodels_prefer()   # settle clashes between function names in favour of tidymodels\nlibrary(tidymodels) loads the core packages in the table and modeldata, which holds the dataset. probably is loaded separately."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#the-data",
+    "href": "blog/2026-12-churn-tidymodels/index.html#the-data",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "The data",
+    "text": "The data\nmlc_churn has 5,000 subscribers of a mobile operator, each with 19 predictors and a yes/no churn outcome. Its documentation says the records are artificial, “based on claims similar to real world”, so treat it as a teaching dataset, not a benchmark for real churn rates.\ndata(mlc_churn, package = \"modeldata\")\n\nglimpse(mlc_churn)\ncount(mlc_churn, churn) |&gt; mutate(share = n / sum(n))\nlevels(mlc_churn$churn)\nThe predictors are the subscriber’s state and area code, account length, whether they have an international plan or a voicemail plan, voicemail messages, minutes, calls and charges for day, evening, night and international use, and the number of calls to customer service. About 14% of subscribers churn, so the classes are unbalanced.\nCheck levels(): yes comes first. yardstick treats the first level as the event by default, so every metric below measures how well the model finds churners. If your own data lists no first, either reorder the factor or pass event_level = \"second\" to the metrics."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#spend-the-data-budget",
+    "href": "blog/2026-12-churn-tidymodels/index.html#spend-the-data-budget",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Spend the data budget",
+    "text": "Spend the data budget\nSet aside 20% for the final test, stratified so both parts keep the same share of churners. Then cut the training data into 10 cross-validation folds for tuning and comparing models.\nset.seed(2026)\nchurn_split &lt;- initial_split(mlc_churn, prop = 0.8, strata = churn)\nchurn_train &lt;- training(churn_split)\nchurn_test  &lt;- testing(churn_split)\n\nchurn_folds &lt;- vfold_cv(churn_train, v = 10, strata = churn)\nFrom here on, churn_test stays untouched until the very end."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#preprocess-with-recipes",
+    "href": "blog/2026-12-churn-tidymodels/index.html#preprocess-with-recipes",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Preprocess with recipes",
+    "text": "Preprocess with recipes\nLook at two features before writing the recipe.\ncor(churn_train$total_day_minutes, churn_train$total_day_charge)\nn_distinct(churn_train$state)\nIf the correlation prints as 1, or within rounding of it, each charge column is just its minutes column multiplied by a tariff, so it adds nothing a model can use and doubles the weight of that information in a linear model. state has more than 50 levels with only about 80 subscribers each in the training data, so one-hot encoding it adds many sparse columns. Both are dropped here. That is a modelling choice; try keeping state and compare.\nbase_rec &lt;- recipe(churn ~ ., data = churn_train) |&gt;\n  step_rm(state, ends_with(\"charge\")) |&gt;\n  step_dummy(all_nominal_predictors()) |&gt;\n  step_zv(all_predictors())\n\nnorm_rec &lt;- base_rec |&gt;\n  step_normalize(all_numeric_predictors())\nstep_dummy() turns the remaining categories (area code and the two plans) into 0/1 columns. step_zv() drops any column that has only one value. step_normalize() centres and scales the numbers, which the penalised regression needs and tree models do not. None of these steps runs yet: a recipe is a plan, and tune will estimate it again inside each fold, so no information leaks from the assessment rows.\nTo see what the recipe produces on the training data:\nnorm_rec |&gt; prep() |&gt; bake(new_data = NULL) |&gt; glimpse()"
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#specify-three-models",
+    "href": "blog/2026-12-churn-tidymodels/index.html#specify-three-models",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Specify three models",
+    "text": "Specify three models\nparsnip separates what model you want from which engine fits it. tune() marks the settings to search over.\nglmnet_spec &lt;- logistic_reg(penalty = tune(), mixture = tune()) |&gt;\n  set_engine(\"glmnet\")\n\nrf_spec &lt;- rand_forest(mtry = tune(), min_n = tune(), trees = 1000) |&gt;\n  set_engine(\"ranger\") |&gt;\n  set_mode(\"classification\")\n\nxgb_spec &lt;- boost_tree(trees = tune(), tree_depth = tune(),\n                       learn_rate = tune(), min_n = tune()) |&gt;\n  set_engine(\"xgboost\") |&gt;\n  set_mode(\"classification\")\n\nPenalised logistic regression is fast, and its coefficients are easy to read. penalty sets how strongly coefficients shrink and mixture moves between ridge (0) and lasso (1).\nRandom forest averages many deep trees, each grown on a bootstrap sample with a random subset of mtry predictors at each split.\nBoosted trees add shallow trees one at a time, each correcting the errors of the ones before."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#compare-them-in-one-workflow-set",
+    "href": "blog/2026-12-churn-tidymodels/index.html#compare-them-in-one-workflow-set",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Compare them in one workflow set",
+    "text": "Compare them in one workflow set\nA workflow pairs a recipe with a model. A workflow set holds several and tunes them all on the same folds, so the comparison is fair. The regression gets the normalised recipe and the two tree models get the plain one.\nchurn_set &lt;- bind_rows(\n  workflow_set(preproc = list(normalised = norm_rec),\n               models  = list(glmnet = glmnet_spec)),\n  workflow_set(preproc = list(plain = base_rec),\n               models  = list(rf = rf_spec, xgb = xgb_spec))\n)\nchurn_set\nChoose the metrics, then tune every workflow over a grid of 20 candidates.\nchurn_metrics &lt;- metric_set(roc_auc, pr_auc, brier_class)\n\nchurn_res &lt;- churn_set |&gt;\n  workflow_map(\n    \"tune_grid\",\n    resamples = churn_folds,\n    grid      = 20,\n    metrics   = churn_metrics,\n    control   = control_grid(save_pred = TRUE, save_workflow = TRUE),\n    seed      = 2026,\n    verbose   = TRUE\n  )\nWhat each metric tells you:\n\nROC AUC is the chance that a random churner scores higher than a random non-churner. It judges the ranking only.\nPR AUC summarises precision against recall for churners. With only 14% churners it shows differences that ROC AUC can hide.\nBrier score is the mean squared gap between the predicted probability and the 0/1 outcome. Lower is better, and it rewards probabilities you can take at face value.\n\ngrid = 20 lets tune build a space-filling grid for each model. The random forest’s mtry depends on how many predictors the recipe leaves, so tune works out its range from the data and says so in a message.\nTraining is the slow part: 3 workflows × 20 candidates × 10 folds is 600 fits. To use several cores, install the future package and run future::plan(\"multisession\") before workflow_map()."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#rank-the-results",
+    "href": "blog/2026-12-churn-tidymodels/index.html#rank-the-results",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Rank the results",
+    "text": "Rank the results\nrank_results(churn_res, rank_metric = \"roc_auc\", select_best = TRUE)\n\nautoplot(churn_res, rank_metric = \"roc_auc\", metric = \"roc_auc\",\n         select_best = TRUE)\nrank_results() lists every workflow’s best candidate with its mean and standard error across the folds. The plot shows the same with error bars, so you can see whether the leader is clearly ahead or within noise of the next one. Tree models can pick up combinations of features without being told about them, which a plain logistic regression cannot, but that does not mean they always win. Go by what your run shows.\nTo look inside one workflow’s tuning:\nchurn_res |&gt;\n  extract_workflow_set_result(\"plain_xgb\") |&gt;\n  autoplot()"
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#finalise-and-test-once",
+    "href": "blog/2026-12-churn-tidymodels/index.html#finalise-and-test-once",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Finalise and test once",
+    "text": "Finalise and test once\nTake the best workflow, plug in its best settings, fit it on the full training set and score it on the test set. last_fit() does all three.\nbest_id &lt;- rank_results(churn_res, rank_metric = \"roc_auc\",\n                        select_best = TRUE)$wflow_id[[1]]\n\nbest_params &lt;- churn_res |&gt;\n  extract_workflow_set_result(best_id) |&gt;\n  select_best(metric = \"roc_auc\")\n\nfinal_fit &lt;- churn_res |&gt;\n  extract_workflow(best_id) |&gt;\n  finalize_workflow(best_params) |&gt;\n  last_fit(churn_split, metrics = churn_metrics)\n\ncollect_metrics(final_fit)\nCompare the test metrics with the cross-validated ones from rank_results(). They should be close. A test score far below the resampling score means something leaked into tuning or the test set differs from the training data.\ntest_preds &lt;- collect_predictions(final_fit)\n\ntest_preds |&gt;\n  roc_curve(churn, .pred_yes) |&gt;\n  autoplot()"
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#choose-a-threshold-from-cross-validated-predictions",
+    "href": "blog/2026-12-churn-tidymodels/index.html#choose-a-threshold-from-cross-validated-predictions",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Choose a threshold from cross-validated predictions",
+    "text": "Choose a threshold from cross-validated predictions\n.pred_class uses a cut-off of 0.5, which is rarely right when only one subscriber in seven churns. Choose the threshold on the out-of-fold predictions saved during tuning, never on the test set.\noof_preds &lt;- churn_res |&gt;\n  extract_workflow_set_result(best_id) |&gt;\n  collect_predictions(parameters = select(best_params, -.config))\n\nthresholds &lt;- oof_preds |&gt;\n  threshold_perf(churn, .pred_yes, thresholds = seq(0.05, 0.95, by = 0.01))\n\nthresholds |&gt;\n  ggplot(aes(.threshold, .estimate, colour = .metric)) +\n  geom_line() +\n  labs(x = \"Threshold on the predicted chance of churn\", y = NULL, colour = NULL)\nthreshold_perf() returns sensitivity (the share of churners caught), specificity (the share of stayers left alone) and the J-index (sensitivity + specificity − 1) at every threshold. Picking the highest J-index treats both mistakes as equally costly:\nbest_threshold &lt;- thresholds |&gt;\n  filter(.metric == \"j_index\") |&gt;\n  slice_max(.estimate, n = 1, with_ties = FALSE) |&gt;\n  pull(.threshold)\nbest_threshold\nIf a retention offer is cheap and a lost subscriber is expensive, pick a lower threshold that catches more churners instead. The plot shows what each choice costs in wrongly targeted stayers.\nNow apply the threshold once to the test predictions.\ntest_preds &lt;- test_preds |&gt;\n  mutate(.pred_threshold = factor(if_else(.pred_yes &gt;= best_threshold, \"yes\", \"no\"),\n                                  levels = levels(churn)))\n\nconf_mat(test_preds, truth = churn, estimate = .pred_threshold)\nsens(test_preds, truth = churn, estimate = .pred_threshold)\nspec(test_preds, truth = churn, estimate = .pred_threshold)"
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#score-new-subscribers",
+    "href": "blog/2026-12-churn-tidymodels/index.html#score-new-subscribers",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Score new subscribers",
+    "text": "Score new subscribers\nextract_workflow() returns the fitted workflow: the recipe and the model together, so new data goes in raw.\nchurn_model &lt;- extract_workflow(final_fit)\n\nnew_subscribers &lt;- churn_test |&gt; slice_head(n = 5) |&gt; select(-churn)\n\npredict(churn_model, new_subscribers, type = \"prob\") |&gt;\n  mutate(flag = .pred_yes &gt;= best_threshold)\nHere the first five test rows stand in for new subscribers. Save the model with saveRDS(churn_model, \"churn_model.rds\"), or look at the vetiver package to serve it as an API."
+  },
+  {
+    "objectID": "blog/2026-12-churn-tidymodels/index.html#go-further",
+    "href": "blog/2026-12-churn-tidymodels/index.html#go-further",
+    "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
+    "section": "Go further",
+    "text": "Go further\n\nCheck calibration. cal_plot_breaks(test_preds, churn, .pred_yes) from probably shows whether a predicted 30% really churns about 30% of the time. If not, probably’s cal_estimate_*() functions can fix it.\nSearch smarter. The finetune package adds racing (tune_race_anova()), which drops poor candidates after a few folds, and simulated annealing. Both slot into workflow_map().\nSee which features matter. The vip package plots importance for most engines: final_fit |&gt; extract_fit_parsnip() |&gt; vip::vip(). For ranger, set importance = \"impurity\" in set_engine() first.\nCompare frameworks. My mlr3 churn post answers the same question on the same data with mlr3.\nRead more. Tidy Modeling with R by Max Kuhn and Julia Silge is free online and covers every package used here."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html",
+    "href": "blog/2026-12-christmas-week-digest/index.html",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "",
+    "text": "The short version It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.\nThis digest picks up where the December digest left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#top-picks",
+    "href": "blog/2026-12-christmas-week-digest/index.html#top-picks",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Top picks",
+    "text": "Top picks\n\nrbe 0.1.0 (23 Dec): a new tidymodels package for RuleFit models. A boosted tree ensemble (xgboost, lightgbm or catboost) generates rules, and a regularised glmnet model is then fitted on the original predictors plus the rules. Why it matters: you get readable if-then rules with accuracy close to boosted trees, inside the usual parsnip workflow.\nlunarcast 0.3.0 (24 Dec): forecasts time series affected by holidays whose dates move each year, such as Eid al-Fitr, Eid al-Adha, Chinese New Year and Easter. It has date tables for seven calendars, ARIMA-error regression and rolling-origin evaluation. Why it matters: demand, traffic and sales series in many markets peak around moving holidays that a plain seasonal model handles badly.\nggplot3d 0.1.0 (23 Dec): 3D points, paths, surfaces and solids inside ggplot2, with camera controls, faceting, rasters and simple features. Why it matters: 3D views of terrain or response surfaces without leaving the ggplot2 grammar.\nOverture Maps 2026-12-16 release (catch-up, 16 Dec): the bbox fields in every theme now follow GeoParquet 1.1 order (xmin, ymin, xmax, ymax). Why it matters: code that reads bbox by position, such as SELECT bbox.* or UNNEST(bbox), will give wrong results across releases.\n3GPP on the Boston plenaries (catch-up, 21 Dec): 3GPP’s own write-up confirms that essential 6G connectivity procedures should not depend on new AI functions, while AI may support network operation and the handling of service intents. Why it matters: it is the official statement of how far AI goes into the 6G system, ahead of the architecture study’s completion in March 2027."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
+    "href": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "R packages and tooling",
+    "text": "R packages and tooling\nNew CRAN arrivals this week lean towards interpretable machine learning and time series.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nlunarcast 0.3.0\nCalendar variation models for moving holidays, with built-in Islamic, Chinese, Korean, Vietnamese, Hindu, Hebrew and Christian dates, from monthly to sub-daily data\nHoliday effects are spread over a window around each date and can be forecast from past effects\n\n\n23 Dec\nrbe 0.1.0\nRuleFit for regression and classification, after Friedman and Popescu (2008), built on parsnip and glmnet (package site)\nInterpretable rules for explaining what drives a target\n\n\n23 Dec\nmgcpd 0.1.0\nChange-point detection for multivariate and high-dimensional data using several similarity graphs, with permutation or approximate p-values\nFinds when a set of metrics shifted together, not one series at a time\n\n\n23 Dec\nshapr 1.1.1\nUpdate to dependence-aware Shapley values for explaining predictions\nExplanations that account for correlated features; no changelog was available to read\n\n\n23 Dec\npyport 0.1.0\nParses Python source without a Python install and converts Python packages into native R packages\nAn early and ambitious tool; test converted code carefully before relying on it\n\n\n\nOn 25 December no new packages appeared on CRAN, and five were removed (hal9001, vaccine, haldensify, txshift and survML), according to CRANberries. If a project depends on one of them, it is worth pinning a version now.\nThere was no new Quarto release this week. The latest news is still the Quarto 1.11.10 security update of 21 December, and the Posit open source blog has no posts after that date."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
+    "href": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "ggplot2 and data visualisation",
+    "text": "ggplot2 and data visualisation\nTwo new tools this week, one for 3D plots and one for teaching data wrangling.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nisotib 0.7.0\nKieran Healy’s package that draws tibbles as isometric cubes and shows how group_by(), mutate(), summarize(), pivots and joins change a table (announcement)\nClear figures for explaining a dplyr pipeline step by step; GitHub only, not on CRAN\n\n\n23 Dec\nggplot3d 0.1.0\n3D layers for ggplot2: points, paths, surfaces, solids, indexed meshes, rasters and simple features, with camera controls and faceting (package site)\nBuilt on S7, so it suits recent ggplot2 versions; check output with your device before using it in papers"
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
+    "href": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "GeoAI and geospatial data science",
+    "text": "GeoAI and geospatial data science\nLittle new geospatial data came out over the holidays; the main item is a breaking schema change from the week before.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\ncentralplaces 0.1.0\nRanks settlements into service tiers from service inventories and travel flows, with Huff market areas, gravity models, Intramax regions and two-step floating catchment (2SFCA) accessibility; accepts sf objects\nClassic central place and accessibility methods in one base-R package\n\n\n23 Dec\nParallelDSM 0.5.1\nBack on CRAN: block-wise parallel prediction for digital soil mapping with random forests, quantile regression forests, extra-trees and gradient boosting\nKeeps raster geometry and checks raster alignment, useful for any large raster prediction\n\n\n21 Dec\ngeoai-py 0.45.0\nCatch-up: new release of the Python package for AI on satellite imagery, aerial photos and vector data\nRelease notes were not on the page I read, so check the changes before upgrading\n\n\n16 Dec\nOverture Maps 2026-12-16 release\nCatch-up: schema v2.1.0; places grew 9.7% to 99.0 million; 2.55 billion buildings; bbox field order changed\nRead bbox fields by name, not position, before mixing releases\n\n\n\nThe Copernicus Data Space Ecosystem posted no news after 16 December."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
+    "href": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Telecom AI",
+    "text": "Telecom AI\nThe telecom news is about where AI fits in 6G and how much operators plan to spend on it.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\nSK Telecom and Singtel 6G white paper\nJoint 6G white paper naming AI-RAN and AI-based network autonomy as key directions; cooperation extended to 2029 with autonomous network demos on SK Telecom’s test network (TelecomLead summary)\nAnother sign that operators see autonomous operations, not only radio gains, as the main AI payoff\n\n\n23 Dec\nTelecoms.com industry survey\nSurvey of 161 respondents: AI and automation top 2027 investment plans at 50%, while agentic AI (39%) and generative AI (38%) are most often called overhyped\nBudgets are moving to AI even as doubt grows; lower operating cost is the value most cited (38%)\n\n\n22 Dec\nDell’Oro 6G RAN forecast\nCatch-up: 6G RAN revenue to approach $30 billion by 2035; cumulative forecast cut by about 5%; 6.4 to 8.4 GHz expected to play the role C-band played in 5G\nExpects AI in the RAN architecture from the start of 6G, but gives no AI-RAN share\n\n\n21 Dec\n3GPP: Progress at Boston plenaries\nCatch-up: Release 20 nears functional freeze in early 2027; a new “Option 1” migration path to 6G RAN alongside spectrum sharing; essential connectivity must not depend on new AI functions\nThe official counterpart to the summary linked in the last digest\n\n\n\nThe O-RAN Alliance announcements page has nothing newer than October 2026."
+  },
+  {
+    "objectID": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
+    "href": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
+    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
+    "section": "Notes on sources",
+    "text": "Notes on sources\n\nDates are when each item was published or, for CRAN packages, when CRAN published that version.\nCRAN’s own website would not open while I put this together, so the CRAN details come from the same pages on a CRAN mirror and from CRANberries. The links above go to CRAN itself.\nThe geoai-py date comes from its PyPI listing, which showed no release notes.\nThe survey figures come from Telecoms.com’s own report, and the SK Telecom and Singtel details from the Seoul Economic Daily article."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "I’m Mubanga Nsofu, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I’ve spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nI started this site to share what I’ve learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as @RProDigest.\n\n\n\nML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse\n\n\n\n\n\n  VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today\n\n\n\n\n\n  MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data Analytics, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia\n\n\n\n\nMy paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book.\n\n\n\nI’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page.\n\n\n\nR, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
+    "objectID": "about.html#what-i-work-on",
+    "href": "about.html#what-i-work-on",
+    "title": "About",
+    "section": "",
+    "text": "ML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse"
+  },
+  {
+    "objectID": "about.html#career-path",
+    "href": "about.html#career-path",
+    "title": "About",
+    "section": "",
+    "text": "VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today"
+  },
+  {
+    "objectID": "about.html#education",
+    "href": "about.html#education",
+    "title": "About",
+    "section": "",
+    "text": "MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data Analytics, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia"
+  },
+  {
+    "objectID": "about.html#publications",
+    "href": "about.html#publications",
+    "title": "About",
+    "section": "",
+    "text": "My paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book."
+  },
+  {
+    "objectID": "about.html#phd",
+    "href": "about.html#phd",
+    "title": "About",
+    "section": "",
+    "text": "I’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page."
+  },
+  {
+    "objectID": "about.html#tools-i-reach-for",
+    "href": "about.html#tools-i-reach-for",
+    "title": "About",
+    "section": "",
+    "text": "R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html",
+    "href": "blog/2026-12-banditlab-tour/index.html",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "",
+    "text": "The short version banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.\nMy first post, Stop splitting traffic evenly, ran one experiment with banditlab. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.\nThe code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#install-and-load",
+    "href": "blog/2026-12-banditlab-tour/index.html#install-and-load",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Install and load",
+    "text": "Install and load\n# install.packages(\"remotes\")\nremotes::install_github(\"RProDigest/banditlab\")\n\nlibrary(banditlab)\nlibrary(ggplot2)"
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#the-idea-in-one-paragraph",
+    "href": "blog/2026-12-banditlab-tour/index.html#the-idea-in-one-paragraph",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "The idea in one paragraph",
+    "text": "The idea in one paragraph\nA bandit problem has a few options, called arms. At each step a policy picks one arm and sees the reward for that arm only. The environment holds the true reward process, which the policy never sees. Because a simulation knows the true expected reward of every arm, banditlab can measure pseudo-regret: at each step, the expected reward of the best arm minus the expected reward of the arm the policy chose. See ?regret_definitions for the exact definitions the package uses."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#three-kinds-of-environment",
+    "href": "blog/2026-12-banditlab-tour/index.html#three-kinds-of-environment",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Three kinds of environment",
+    "text": "Three kinds of environment\n\nSuccess or failure: bandit_bernoulli()\nEach arm returns 1 with a fixed probability and 0 otherwise. This fits anything you count as a success rate: call setup, handover, a page that loads within a target time.\nenv_success &lt;- bandit_bernoulli(c(preset_a = 0.20, preset_b = 0.25, preset_c = 0.32))\nenv_success\nsample_reward(env_success, \"preset_c\")   # one draw: 0 or 1\n\n\nA continuous reward: bandit_gaussian()\nEach arm returns a draw from its own normal distribution. Use it when the reward is a measurement, such as user throughput. Here are three carrier configurations with mean throughput in Mbps.\nenv_tput &lt;- bandit_gaussian(\n  means = c(config_1 = 45, config_2 = 52, config_3 = 50),\n  sds   = 15\n)\nenv_tput\nsds is recycled across arms, so one value gives every arm the same spread. Regret in this environment is measured in Mbps.\n\n\nAnything else: bandit_custom()\nWhen neither fits, write the reward process yourself. bandit_custom() takes a function of the arm name that returns one number. Suppose call setup time on each of three parameter sets follows an exponential distribution, and the reward is 1 when setup takes under 2 seconds.\nmean_setup &lt;- c(set_a = 1.6, set_b = 1.2, set_c = 1.4)   # seconds\n\nenv_setup &lt;- bandit_custom(\n  sampler = function(arm) as.numeric(rexp(1, rate = 1 / mean_setup[[arm]]) &lt; 2),\n  arms = names(mean_setup),\n  expected_rewards = pexp(2, rate = 1 / mean_setup)\n)\nenv_setup\nTwo details matter here. First, the sampler uses R’s current random number generator and never calls set.seed(), so the engine can keep runs reproducible. Second, expected_rewards gives the true chance of a sub-2-second setup for each arm, worked out exactly with pexp(). Supply it whenever you know it, because without it banditlab cannot compute regret and those columns come back as NA."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#six-built-in-policies",
+    "href": "blog/2026-12-banditlab-tour/index.html#six-built-in-policies",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Six built-in policies",
+    "text": "Six built-in policies\n\n\n\n\n\n\n\nConstructor\nHow it chooses\n\n\n\n\npolicy_random()\nUniformly at random. This is an even split, the baseline to beat.\n\n\npolicy_greedy()\nTries each arm once, then always picks the best average so far.\n\n\npolicy_epsilon_greedy(epsilon)\nGreedy, except that with probability epsilon it picks at random.\n\n\npolicy_etc(explore_steps)\nPlays every arm explore_steps times in turn, then commits for good.\n\n\npolicy_ucb1()\nAdds an uncertainty bonus to each average, so rarely tried arms get another look.\n\n\npolicy_thompson()\nKeeps a Beta posterior per arm, draws from each and picks the largest draw.\n\n\n\nSome of them have options worth knowing.\n# Optimistic start: an untried arm looks as good as the best possible reward.\npolicy_greedy(initial_value = 1)\n\n# Explore a lot at first and less over time.\npolicy_epsilon_greedy(schedule = function(t) min(1, 5 / t))\n\n# A Beta(2, 8) prior: you expect success rates near 20% before seeing data.\npolicy_thompson(alpha = 2, beta = 8)\nTwo limits are easy to miss.\n\npolicy_thompson() is Beta-Bernoulli Thompson sampling. It stops with an error if a reward is anything other than 0 or 1, so use it with bandit_bernoulli() or a custom environment that returns 0 or 1, not with env_tput.\npolicy_ucb1() accepts any numeric reward, but its bonus, the square root of 2 log t divided by the arm’s pull count, is built for rewards between 0 and 1. With rewards in tens of Mbps the bonus is tiny next to the averages, so UCB1 behaves almost greedily. Rescale the rewards first, for example by dividing throughput by the highest value you expect."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#run-an-experiment",
+    "href": "blog/2026-12-banditlab-tour/index.html#run-an-experiment",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Run an experiment",
+    "text": "Run an experiment\nrun_experiment() is the only entry point. Give it an environment, a named list of policies, a horizon and the number of replicates.\npolicies &lt;- list(\n  even_split = policy_random(),\n  greedy     = policy_greedy(),\n  epsilon    = policy_epsilon_greedy(epsilon = 0.1),\n  etc        = policy_etc(explore_steps = 50),\n  ucb        = policy_ucb1(),\n  thompson   = policy_thompson()\n)\n\nresult &lt;- run_experiment(\n  env_success, policies,\n  horizon = 2000,\n  replications = 100,\n  seed = 2026,\n  checkpoints = seq(100, 2000, by = 100),\n  keep_trajectories = TRUE\n)\nresult\nWhat each argument does:\n\nseed controls everything. The engine gives each replicate its own random stream, so replicate r always runs on stream r whatever else you change, and every policy starts replicate r from the same point. That makes the comparison paired.\ncheckpoints records the running totals at those steps. You need them for the trajectory plots.\nkeep_trajectories = TRUE keeps one row per decision. That is 6 policies × 100 replicates × 2,000 steps, or 1.2 million rows here, so switch it on only when you want the full log."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#what-comes-back",
+    "href": "blog/2026-12-banditlab-tour/index.html#what-comes-back",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "What comes back",
+    "text": "What comes back\nA run returns three tables, and as_tibble() hands you any of them.\nas_tibble(result)                          # one row per policy and replicate\nas_tibble(result, what = \"checkpoints\")    # running totals at each checkpoint\nas_tibble(result, what = \"trajectories\")   # one row per decision\nThe summary table has total_reward, cumulative_regret and optimal_action_share for each replicate. The trajectories table adds arm, reward, propensity and reason for every step. propensity is the probability with which the policy chose that arm, which you need later if you want to evaluate a new policy on logged data. reason says why the arm was chosen, for example whether epsilon-greedy explored or exploited, and whether explore-then-commit had committed yet.\nsummary() condenses the replicates into one row per policy.\nsummary(result)\nIt gives the mean and median regret, the 2.5% and 97.5% quantiles across replicates, the mean total reward and the mean share of decisions that went to the best arm. When the mean is well above the median, a few replicates went badly, usually because a policy locked onto the wrong arm early. Greedy is the policy most likely to do that."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#four-plots",
+    "href": "blog/2026-12-banditlab-tour/index.html#four-plots",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Four plots",
+    "text": "Four plots\nautoplot() returns an ordinary ggplot, so you can add titles or themes with +.\nautoplot(result, metric = \"cumulative_regret\")      # median with a 10th to 90th percentile band\nautoplot(result, metric = \"cumulative_reward\")\nautoplot(result, metric = \"optimal_action_share\")   # share of picks that went to the best arm\nautoplot(result, metric = \"arm_share\")              # needs keep_trajectories = TRUE\nThe colours come from an accessibility-checked palette, and the lines also differ by linetype, so the plots still read in greyscale. The palette holds seven policies; asking for an eighth in one plot is an error rather than a silent switch to colours that clash.\nA straight regret line means a policy keeps paying the same price for exploring. A line that bends and flattens means it has found the best arm."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#compare-policies-fairly",
+    "href": "blog/2026-12-banditlab-tour/index.html#compare-policies-fairly",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Compare policies fairly",
+    "text": "Compare policies fairly\nBecause replicates are paired, compare each policy with a baseline replicate by replicate rather than comparing two averages.\ncmp &lt;- compare_policies(result, baseline = \"even_split\")\n\naggregate(difference ~ policy, data = cmp, FUN = function(x) {\n  c(mean = mean(x),\n    q025 = unname(quantile(x, 0.025)),\n    q975 = unname(quantile(x, 0.975)),\n    share_better = mean(x &lt; 0))\n})\nFor regret, a negative difference means the policy beat the baseline in that replicate, and share_better is the share of replicates where it did. For an environment without known expected rewards, compare on metric = \"total_reward\", where positive differences favour the policy."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#change-the-conditions-before-you-crown-a-winner",
+    "href": "blog/2026-12-banditlab-tour/index.html#change-the-conditions-before-you-crown-a-winner",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Change the conditions before you crown a winner",
+    "text": "Change the conditions before you crown a winner\nRankings depend on the gaps between arms, the horizon and the noise. Explore-then-commit with 50 pulls per arm spends 150 steps exploring. Over 2,000 steps that is a small share; over 200 steps it is most of the run.\nshort &lt;- run_experiment(\n  env_success,\n  policies = list(etc = policy_etc(50), thompson = policy_thompson()),\n  horizon = 200, replications = 100, seed = 2026\n)\nsummary(short)\nThen make the problem harder by narrowing the gap between the two best arms, and watch how long each policy needs to tell them apart.\nenv_close &lt;- bandit_bernoulli(c(a = 0.30, b = 0.32, c = 0.20))\nclose &lt;- run_experiment(env_close, policies, horizon = 2000,\n                        replications = 100, seed = 2026,\n                        checkpoints = seq(100, 2000, by = 100))\nautoplot(close, metric = \"optimal_action_share\")\nReport the conditions along with the conclusion. “Thompson sampling did best” is only true for a given gap, horizon and noise level."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#write-your-own-policy",
+    "href": "blog/2026-12-banditlab-tour/index.html#write-your-own-policy",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Write your own policy",
+    "text": "Write your own policy\nbanditlab runs every policy through three generic functions. Write methods for them and your policy runs, replicates and compares exactly like the built-in ones, without changing the package.\n\npolicy_state(policy, arms) sets up a fresh state at the start of each replicate.\nselect_arm(policy, t) picks an arm at step t.\nupdate_state(policy, arm, reward, t) takes in the reward.\n\nHere is softmax (Boltzmann) exploration, which picks each arm with probability proportional to exp(average reward / temperature).\npolicy_softmax &lt;- function(temperature = 0.1) {\n  stopifnot(is.numeric(temperature), length(temperature) == 1, temperature &gt; 0)\n  structure(list(temperature = temperature),\n            class = c(\"softmax_policy\", \"bandit_policy\"))\n}\n\npolicy_state.softmax_policy &lt;- function(policy, arms, ...) {\n  policy$arms &lt;- arms\n  policy$pulls &lt;- setNames(rep(0L, length(arms)), arms)\n  policy$reward_sum &lt;- setNames(rep(0, length(arms)), arms)\n  policy\n}\n\nselect_arm.softmax_policy &lt;- function(policy, t, ...) {\n  estimates &lt;- ifelse(policy$pulls &gt; 0,\n                      policy$reward_sum / pmax(policy$pulls, 1), 0)\n  centred &lt;- (estimates - max(estimates)) / policy$temperature\n  probabilities &lt;- exp(centred) / sum(exp(centred))\n  index &lt;- sample.int(length(policy$arms), 1, prob = probabilities)\n  list(arm = policy$arms[[index]],\n       propensity = probabilities[[index]],\n       reason = \"softmax\")\n}\n\nupdate_state.softmax_policy &lt;- function(policy, arm, reward, t, ...) {\n  policy$pulls[[arm]] &lt;- policy$pulls[[arm]] + 1L\n  policy$reward_sum[[arm]] &lt;- policy$reward_sum[[arm]] + reward\n  policy\n}\nPoints worth copying into any policy you write:\n\nThe class vector puts your class first and \"bandit_policy\" last.\nThe constructor holds settings only. Everything that changes during a run lives in the state, which policy_state() builds from scratch each time.\nSubtracting the largest estimate before taking exp() keeps the numbers from overflowing.\nReturn a propensity when you can. Softmax knows its probabilities exactly, so its logs can be reused to evaluate other policies offline.\nNever call set.seed() inside a method, or the engine can no longer reproduce the run.\n\nIn a script, R finds these methods automatically. Inside a Quarto or R Markdown document, or a testthat test, register them first:\nregisterS3method(\"policy_state\", \"softmax_policy\", policy_state.softmax_policy)\nregisterS3method(\"select_arm\",   \"softmax_policy\", select_arm.softmax_policy)\nregisterS3method(\"update_state\", \"softmax_policy\", update_state.softmax_policy)\nThen use it like any other policy:\nmine &lt;- run_experiment(\n  env_success,\n  policies = list(\n    softmax  = policy_softmax(temperature = 0.05),\n    epsilon  = policy_epsilon_greedy(0.1),\n    thompson = policy_thompson()\n  ),\n  horizon = 1000, replications = 50, seed = 7,\n  checkpoints = seq(50, 1000, by = 50)\n)\nsummary(mine)\nautoplot(mine)\nBefore you trust a new policy, run three checks. On bandit_bernoulli(c(a = 0, b = 1)) it should settle on arm b quickly and its regret should flatten. Calling policy_state() twice should give the same fresh state. Two runs with the same seed should be identical."
+  },
+  {
+    "objectID": "blog/2026-12-banditlab-tour/index.html#go-further",
+    "href": "blog/2026-12-banditlab-tour/index.html#go-further",
+    "title": "A tour of banditlab: environments, policies and fair comparisons in R",
+    "section": "Go further",
+    "text": "Go further\n\nBandits for RAN optimisation: 5G NR link adaptation compares bandit policies with a static CQI rule and outer-loop link adaptation, in stationary and drifting channels.\nAdaptive Bandit Methods with R, my book on bandits with R, covers the theory behind these policies and many more examples. You can read it online.\nThe package reference and vignettes are on the banditlab site."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html",
+    "href": "blog/2026-12-churn-mlr3/index.html",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "",
+    "text": "The short version mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.\nMy tidymodels churn post built a churn model one step at a time. This post answers the same question on the same data with mlr3, so you can compare the two frameworks side by side. It covers different ground from my German credit post, which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.\nmlr3 is built on R6 classes, so objects have fields and methods you reach with $, and they change in place. Short helper functions create the objects:\nEach one also lists what it can create: try mlr_learners, mlr_measures or mlr_pipeops in the console."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#packages",
+    "href": "blog/2026-12-churn-mlr3/index.html#packages",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Packages",
+    "text": "Packages\ninstall.packages(c(\n  \"mlr3\", \"mlr3learners\", \"mlr3pipelines\", \"mlr3tuning\", \"mlr3filters\",\n  \"mlr3viz\", \"precrec\", \"ranger\", \"xgboost\", \"modeldata\"\n))\n\nlibrary(mlr3)\nlibrary(mlr3learners)\nlibrary(mlr3pipelines)\nlibrary(mlr3tuning)\nlibrary(mlr3filters)\nlibrary(mlr3viz)"
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#a-task-from-a-data-frame",
+    "href": "blog/2026-12-churn-mlr3/index.html#a-task-from-a-data-frame",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "A task from a data frame",
+    "text": "A task from a data frame\nThe data is mlc_churn from the modeldata package: 5,000 artificial mobile subscribers, 19 predictors and a yes/no churn outcome, with about 14% churners. The tidymodels post describes it in more detail.\ndata(mlc_churn, package = \"modeldata\")\n\ntask &lt;- as_task_classif(mlc_churn, target = \"churn\", positive = \"yes\",\n                        id = \"churn\")\ntask\ntask$class_names\nautoplot(task)   # bar chart of the two classes\npositive = \"yes\" tells every measure that churners are the class of interest, so recall, precision and PR AUC are all about catching churners.\nAs in the tidymodels post, drop state (more than 50 sparse levels) and the four charge columns (each is its minutes column times a tariff). A task keeps a list of active features, and $select() changes it in place:\nkeep &lt;- setdiff(task$feature_names,\n                c(\"state\", grep(\"charge$\", task$feature_names, value = TRUE)))\ntask$select(keep)\ntask$feature_types"
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#learners-and-a-preprocessing-pipeline",
+    "href": "blog/2026-12-churn-mlr3/index.html#learners-and-a-preprocessing-pipeline",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Learners and a preprocessing pipeline",
+    "text": "Learners and a preprocessing pipeline\nFour learners make a fair comparison: a featureless baseline that always predicts the class shares, logistic regression, a random forest and boosted trees.\nLogistic regression and XGBoost need numbers, and three features are still categories. Rather than changing the data, put the encoding in front of each learner with mlr3pipelines. The pipeline then learns its encoding on the training part of each fold only.\nwith_encoding &lt;- function(learner) {\n  graph &lt;- po(\"encode\", method = \"treatment\") %&gt;&gt;% learner\n  as_learner(graph)\n}\n\nlearners &lt;- list(\n  lrn(\"classif.featureless\", predict_type = \"prob\"),\n  with_encoding(lrn(\"classif.log_reg\", predict_type = \"prob\")),\n  lrn(\"classif.ranger\", predict_type = \"prob\", num.trees = 500),\n  with_encoding(lrn(\"classif.xgboost\", predict_type = \"prob\",\n                    nrounds = 300, eta = 0.05, max_depth = 4))\n)\nmethod = \"treatment\" makes one 0/1 column for every level except the first. ranger handles categories itself, so it needs no encoding. %&gt;&gt;% joins pipeline steps into a graph, and as_learner() wraps the graph so that it trains, predicts and resamples like any single learner. Wrapping happens inside a function so that each learner gets its own fresh copy of the encoding step.\nPipelines can do far more than encode. A few steps worth knowing: po(\"imputemedian\") and po(\"imputemode\") fill missing values, po(\"scale\") standardises, po(\"classbalancing\") up- or down-samples, po(\"filter\") keeps the top features by a filter score, and gunion() runs branches side by side. graph$plot() draws any pipeline."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#benchmark-on-shared-folds",
+    "href": "blog/2026-12-churn-mlr3/index.html#benchmark-on-shared-folds",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Benchmark on shared folds",
+    "text": "Benchmark on shared folds\nbenchmark_grid() lays out every task, learner and resampling combination. It splits the data once per task, so every learner is scored on exactly the same folds and the comparison is paired.\nset.seed(2026)\ndesign &lt;- benchmark_grid(\n  tasks       = task,\n  learners    = learners,\n  resamplings = rsmp(\"cv\", folds = 5)\n)\n\nbmr &lt;- benchmark(design)\nScore every learner on several measures at once:\nchurn_measures &lt;- msrs(c(\"classif.auc\", \"classif.prauc\", \"classif.bbrier\"))\n\nbmr$aggregate(churn_measures)\n\nclassif.auc: ROC AUC, the chance that a random churner is ranked above a random stayer.\nclassif.prauc: area under the precision–recall curve for churners. Its baseline is the share of churners, about 0.14, rather than 0.5.\nclassif.bbrier: the Brier score, the mean squared gap between predicted probability and outcome. Lower is better.\n\nThe featureless learner is the floor: its ROC AUC is 0.5 by construction, and any learner that does not clearly beat it on every measure is not learning anything useful. Look at the spread across folds as well as the mean:\nautoplot(bmr, measure = msr(\"classif.auc\"))   # one box per learner\nautoplot(bmr, type = \"roc\")                   # ROC curves, needs precrec\nbmr$score(churn_measures)                     # one row per learner and fold"
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#tune-without-fooling-yourself",
+    "href": "blog/2026-12-churn-mlr3/index.html#tune-without-fooling-yourself",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Tune without fooling yourself",
+    "text": "Tune without fooling yourself\nSuppose you tune the random forest with 5-fold cross-validation and report the best cross-validated score. That score is too optimistic: you picked the best of many candidates on the same folds you then report. Nested resampling fixes this by tuning inside each outer training fold and scoring on the outer test fold, which the tuning never saw.\nIn mlr3 an AutoTuner is a learner that tunes itself whenever it is trained. Put one inside benchmark() and the benchmark’s folds become the outer loop, so you get nested resampling without writing it out.\nFirst mark what to tune. to_tune() sets a search range on any parameter.\nrf &lt;- lrn(\"classif.ranger\", predict_type = \"prob\", num.trees = 500,\n          mtry.ratio    = to_tune(0.1, 1),\n          min.node.size = to_tune(1, 50))\nmtry.ratio is the share of features tried at each split, which saves you from knowing the feature count in advance. Then wrap it:\nrf_tuned &lt;- auto_tuner(\n  tuner      = tnr(\"random_search\"),\n  learner    = rf,\n  resampling = rsmp(\"cv\", folds = 3),    # inner loop: choose settings\n  measure    = msr(\"classif.auc\"),\n  term_evals = 20\n)\nAdd the tuned forest to the benchmark next to the untuned one, on the same outer folds:\nset.seed(2026)\ndesign_tuned &lt;- benchmark_grid(\n  tasks       = task,\n  learners    = list(lrn(\"classif.ranger\", predict_type = \"prob\", num.trees = 500),\n                     rf_tuned),\n  resamplings = rsmp(\"cv\", folds = 5)     # outer loop: score honestly\n)\n\nbmr_tuned &lt;- benchmark(design_tuned, store_models = TRUE)\n\nbmr_tuned$aggregate(churn_measures)\nextract_inner_tuning_results(bmr_tuned)\nThat is 5 outer folds × 20 candidates × 3 inner folds, or 300 forest fits plus 5 refits. extract_inner_tuning_results() shows the settings chosen in each outer fold. If they jump around a lot, the score is flat across the search space and tuning matters little for this model. If the tuned forest’s outer score is no better than the untuned one, the defaults were already good, which ranger’s often are.\nRandom search is the simplest tuner. tnr(\"grid_search\") tries a grid, tnr(\"mbo\") from mlr3mbo uses Bayesian optimisation (as in the German credit post) and tnr(\"hyperband\") from mlr3hyperband stops poor candidates early."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#which-features-matter",
+    "href": "blog/2026-12-churn-mlr3/index.html#which-features-matter",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Which features matter?",
+    "text": "Which features matter?\nmlr3filters scores features. The importance filter fits a learner and reads its importance measure.\nimp &lt;- flt(\"importance\",\n           learner = lrn(\"classif.ranger\", importance = \"impurity\"))\nimp$calculate(task)\nas.data.table(imp)\nThis ranks features by how much the forest’s splits on them reduce impurity. It is a quick first look: impurity importance favours features with many distinct values, so check the top features with permutation importance (importance = \"permutation\") before you read much into the order. Other filters include flt(\"auc\"), which scores each numeric feature by its own ROC AUC, and flt(\"information_gain\"), which needs the FSelectorRcpp package."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#from-probabilities-to-decisions",
+    "href": "blog/2026-12-churn-mlr3/index.html#from-probabilities-to-decisions",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "From probabilities to decisions",
+    "text": "From probabilities to decisions\nA classifier predicts the positive class when its probability passes a threshold, 0.5 by default. With 14% churners that can flag too few. Choose the threshold on cross-validated predictions, here from the tuned forest’s outer folds.\nrr &lt;- bmr_tuned$resample_result(2)    # the tuned forest\ncv_pred &lt;- rr$prediction()\n\nfor (th in c(0.5, 0.4, 0.3, 0.2)) {\n  cv_pred$set_threshold(th)\n  print(c(threshold = th,\n          cv_pred$score(msrs(c(\"classif.recall\", \"classif.precision\")))))\n}\n$set_threshold() changes the predicted classes in place without refitting anything. Lower thresholds catch more churners (recall) at the cost of more wasted offers (lower precision). Pick the one whose trade-off fits what a retention offer costs and what a lost subscriber is worth."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#train-the-final-model-and-predict",
+    "href": "blog/2026-12-churn-mlr3/index.html#train-the-final-model-and-predict",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Train the final model and predict",
+    "text": "Train the final model and predict\nTraining the AutoTuner on the whole task runs the inner tuning once more on all the data and fits the forest with the settings it finds.\nfinal &lt;- rf_tuned$clone(deep = TRUE)\nfinal$train(task)\nfinal$tuning_result\n\nnew_subscribers &lt;- head(mlc_churn, 5)\npred &lt;- final$predict_newdata(new_subscribers)\npred$set_threshold(0.3)\nas.data.table(pred)\nThe first five rows stand in for new subscribers here. predict_newdata() picks the columns the task uses, so the extra columns in the raw data do no harm. The 0.3 threshold is only an example; use the one you chose above."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#mlr3-and-tidymodels-side-by-side",
+    "href": "blog/2026-12-churn-mlr3/index.html#mlr3-and-tidymodels-side-by-side",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "mlr3 and tidymodels side by side",
+    "text": "mlr3 and tidymodels side by side\n\n\n\n\n\n\n\n\nStep\ntidymodels\nmlr3\n\n\n\n\nData and target\nformula in recipe()\nas_task_classif()\n\n\nPreprocessing\nrecipe() with step_*()\npo() steps joined with %&gt;&gt;%\n\n\nModel\nlogistic_reg(), rand_forest() + set_engine()\nlrn(\"classif.log_reg\"), lrn(\"classif.ranger\")\n\n\nResampling\nvfold_cv()\nrsmp(\"cv\")\n\n\nCompare models\nworkflow_set() + workflow_map()\nbenchmark_grid() + benchmark()\n\n\nTune\ntune() + tune_grid()\nto_tune() + auto_tuner()\n\n\nMetrics\nmetric_set()\nmsrs()\n\n\nThreshold\nprobably’s threshold_perf()\n$set_threshold() on a prediction\n\n\n\nBoth do the same job well. tidymodels reads like the tidyverse and returns tibbles; mlr3 gives you objects you can combine freely, which makes large benchmarks across many tasks and learners short to write."
+  },
+  {
+    "objectID": "blog/2026-12-churn-mlr3/index.html#go-further",
+    "href": "blog/2026-12-churn-mlr3/index.html#go-further",
+    "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
+    "section": "Go further",
+    "text": "Go further\n\nSurvival, clustering and more. mlr3proba adds survival models, mlr3cluster clustering, mlr3spatiotempcv spatial cross-validation for data where nearby points are alike, such as measurements from neighbouring cells.\nRun it in parallel. mlr3 uses the future package: future::plan(\"multisession\") before benchmark() spreads the folds across cores.\nRead more. Applied Machine Learning Using mlr3 in R by Bischl, Sonabend, Kotthoff and Lang is free at mlr3book.mlr-org.com. The mlr3 gallery has many worked examples."
+  },
+  {
     "objectID": "blog/2026-12-first-bandit-experiment/index.html",
     "href": "blog/2026-12-first-bandit-experiment/index.html",
     "title": "Stop splitting traffic evenly: a first bandit experiment in R",
@@ -201,104 +614,6 @@
     "title": "Stop splitting traffic evenly: a first bandit experiment in R",
     "section": "Try it",
     "text": "Try it\n# install.packages(\"remotes\")\nremotes::install_github(\"RProDigest/banditlab\")\nThen change the rates, the horizon or the policies above and see how the picture moves. Closer rates make the problem harder: try 0.30 against 0.32 and watch how long each policy takes to tell them apart."
-  },
-  {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
-    "section": "",
-    "text": "I’m Mubanga Nsofu, a telecoms engineer and data scientist from Zambia, based in Johannesburg. I’ve spent more than 20 years in mobile networks, across vendor, chipset and operator roles, and these days I apply data science, reinforcement learning and GeoAI to network optimisation in Africa.\nI started this site to share what I’ve learnt along the way, in the form I find most useful myself: a short explanation, a chart that makes the idea obvious, and code you can run. I post as @RProDigest.\n\n\n\nML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse\n\n\n\n\n\n  VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today\n\n\n\n\n\n  MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data Analytics, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia\n\n\n\n\nMy paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book.\n\n\n\nI’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page.\n\n\n\nR, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
-  },
-  {
-    "objectID": "about.html#what-i-work-on",
-    "href": "about.html#what-i-work-on",
-    "title": "About",
-    "section": "",
-    "text": "ML and AI-driven network optimisation: LTE and 5G RAN performance, energy efficiency and data-driven tuning\n6G: radio resource management (RRM) and energy saving, two of the topics I’m following most closely\nO-RAN and AI-RAN: AI-native radio access on GPU platforms, the direction Nokia and NVIDIA are taking\nSimulation with NVIDIA Sionna: link- and system-level models of radio networks\nReinforcement learning and world models: bandits and RL for network control, and learned models of a network’s dynamics to plan and train agents\nGeoAI and decision intelligence for African markets\nR and data visualisation: explanatory graphics built with the tidyverse"
-  },
-  {
-    "objectID": "about.html#career-path",
-    "href": "about.html#career-path",
-    "title": "About",
-    "section": "",
-    "text": "VendorHuawei and ZTENetwork equipment vendor roles\n  ChipsetQualcommTwelve years on the chipset side of mobile technology\n  OperatorMobile network operatorNetwork optimisation with data science, today"
-  },
-  {
-    "objectID": "about.html#education",
-    "href": "about.html#education",
-    "title": "About",
-    "section": "",
-    "text": "MSc Data Science, with DistinctionUniversity of East LondonDissertation: Towards sustainable 5G networks, a dual-engine framework using offline reinforcement learning and surrogate-based optimisation (2026)\n  MSc Data Analytics, GPA 4.0/4.0Nexford University\n  PGDip Big Data Analytics, with MeritUniversity of Liverpool\n  BEng Electrical EngineeringUniversity of Zambia"
-  },
-  {
-    "objectID": "about.html#publications",
-    "href": "about.html#publications",
-    "title": "About",
-    "section": "",
-    "text": "My paper End-to-End Wireless Network Performance Evaluation Based on Application Quality Indicators appeared at IEEE GLOBECOM 2018. My MSc dissertation, Towards sustainable 5G networks: a dual-engine framework using offline reinforcement learning and surrogate-based optimisation, earned a Distinction at the University of East London in 2026. See publications for my other papers, talks and book."
-  },
-  {
-    "objectID": "about.html#phd",
-    "href": "about.html#phd",
-    "title": "About",
-    "section": "",
-    "text": "I’m a Research Coordinator at AWI Labs (Applied Wireless Intelligence), a research group working on AI-native wireless networks.\nI’m looking for a part-time PhD in safe offline reinforcement learning for energy saving in 5G and future 6G networks, building on my MSc dissertation. If you supervise or run a research group in this area, I’d be glad to hear from you through my contact page."
-  },
-  {
-    "objectID": "about.html#tools-i-reach-for",
-    "href": "about.html#tools-i-reach-for",
-    "title": "About",
-    "section": "",
-    "text": "R, the tidyverse, ggplot2, tidymodels and mlr3, Quarto and Shiny; Python, scikit-learn, PyTorch and d3rlpy when the job calls for them.\n\n\n\n\n\n\nThe views on this site are my own and do not represent any employer."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html",
-    "href": "blog/2026-12-christmas-week-digest/index.html",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "",
-    "text": "The short version It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.\nThis digest picks up where the December digest left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#top-picks",
-    "href": "blog/2026-12-christmas-week-digest/index.html#top-picks",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "Top picks",
-    "text": "Top picks\n\nrbe 0.1.0 (23 Dec): a new tidymodels package for RuleFit models. A boosted tree ensemble (xgboost, lightgbm or catboost) generates rules, and a regularised glmnet model is then fitted on the original predictors plus the rules. Why it matters: you get readable if-then rules with accuracy close to boosted trees, inside the usual parsnip workflow.\nlunarcast 0.3.0 (24 Dec): forecasts time series affected by holidays whose dates move each year, such as Eid al-Fitr, Eid al-Adha, Chinese New Year and Easter. It has date tables for seven calendars, ARIMA-error regression and rolling-origin evaluation. Why it matters: demand, traffic and sales series in many markets peak around moving holidays that a plain seasonal model handles badly.\nggplot3d 0.1.0 (23 Dec): 3D points, paths, surfaces and solids inside ggplot2, with camera controls, faceting, rasters and simple features. Why it matters: 3D views of terrain or response surfaces without leaving the ggplot2 grammar.\nOverture Maps 2026-12-16 release (catch-up, 16 Dec): the bbox fields in every theme now follow GeoParquet 1.1 order (xmin, ymin, xmax, ymax). Why it matters: code that reads bbox by position, such as SELECT bbox.* or UNNEST(bbox), will give wrong results across releases.\n3GPP on the Boston plenaries (catch-up, 21 Dec): 3GPP’s own write-up confirms that essential 6G connectivity procedures should not depend on new AI functions, while AI may support network operation and the handling of service intents. Why it matters: it is the official statement of how far AI goes into the 6G system, ahead of the architecture study’s completion in March 2027."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
-    "href": "blog/2026-12-christmas-week-digest/index.html#r-packages-and-tooling",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "R packages and tooling",
-    "text": "R packages and tooling\nNew CRAN arrivals this week lean towards interpretable machine learning and time series.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nlunarcast 0.3.0\nCalendar variation models for moving holidays, with built-in Islamic, Chinese, Korean, Vietnamese, Hindu, Hebrew and Christian dates, from monthly to sub-daily data\nHoliday effects are spread over a window around each date and can be forecast from past effects\n\n\n23 Dec\nrbe 0.1.0\nRuleFit for regression and classification, after Friedman and Popescu (2008), built on parsnip and glmnet (package site)\nInterpretable rules for explaining what drives a target\n\n\n23 Dec\nmgcpd 0.1.0\nChange-point detection for multivariate and high-dimensional data using several similarity graphs, with permutation or approximate p-values\nFinds when a set of metrics shifted together, not one series at a time\n\n\n23 Dec\nshapr 1.1.1\nUpdate to dependence-aware Shapley values for explaining predictions\nExplanations that account for correlated features; no changelog was available to read\n\n\n23 Dec\npyport 0.1.0\nParses Python source without a Python install and converts Python packages into native R packages\nAn early and ambitious tool; test converted code carefully before relying on it\n\n\n\nOn 25 December no new packages appeared on CRAN, and five were removed (hal9001, vaccine, haldensify, txshift and survML), according to CRANberries. If a project depends on one of them, it is worth pinning a version now.\nThere was no new Quarto release this week. The latest news is still the Quarto 1.11.10 security update of 21 December, and the Posit open source blog has no posts after that date."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
-    "href": "blog/2026-12-christmas-week-digest/index.html#ggplot2-and-data-visualisation",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "ggplot2 and data visualisation",
-    "text": "ggplot2 and data visualisation\nTwo new tools this week, one for 3D plots and one for teaching data wrangling.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n24 Dec\nisotib 0.7.0\nKieran Healy’s package that draws tibbles as isometric cubes and shows how group_by(), mutate(), summarize(), pivots and joins change a table (announcement)\nClear figures for explaining a dplyr pipeline step by step; GitHub only, not on CRAN\n\n\n23 Dec\nggplot3d 0.1.0\n3D layers for ggplot2: points, paths, surfaces, solids, indexed meshes, rasters and simple features, with camera controls and faceting (package site)\nBuilt on S7, so it suits recent ggplot2 versions; check output with your device before using it in papers"
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
-    "href": "blog/2026-12-christmas-week-digest/index.html#geoai-and-geospatial-data-science",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "GeoAI and geospatial data science",
-    "text": "GeoAI and geospatial data science\nLittle new geospatial data came out over the holidays; the main item is a breaking schema change from the week before.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\ncentralplaces 0.1.0\nRanks settlements into service tiers from service inventories and travel flows, with Huff market areas, gravity models, Intramax regions and two-step floating catchment (2SFCA) accessibility; accepts sf objects\nClassic central place and accessibility methods in one base-R package\n\n\n23 Dec\nParallelDSM 0.5.1\nBack on CRAN: block-wise parallel prediction for digital soil mapping with random forests, quantile regression forests, extra-trees and gradient boosting\nKeeps raster geometry and checks raster alignment, useful for any large raster prediction\n\n\n21 Dec\ngeoai-py 0.45.0\nCatch-up: new release of the Python package for AI on satellite imagery, aerial photos and vector data\nRelease notes were not on the page I read, so check the changes before upgrading\n\n\n16 Dec\nOverture Maps 2026-12-16 release\nCatch-up: schema v2.1.0; places grew 9.7% to 99.0 million; 2.55 billion buildings; bbox field order changed\nRead bbox fields by name, not position, before mixing releases\n\n\n\nThe Copernicus Data Space Ecosystem posted no news after 16 December."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
-    "href": "blog/2026-12-christmas-week-digest/index.html#telecom-ai",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "Telecom AI",
-    "text": "Telecom AI\nThe telecom news is about where AI fits in 6G and how much operators plan to spend on it.\n\n\n\nDate\nItem\nWhat it is\nWhy it matters\n\n\n\n\n23 Dec\nSK Telecom and Singtel 6G white paper\nJoint 6G white paper naming AI-RAN and AI-based network autonomy as key directions; cooperation extended to 2029 with autonomous network demos on SK Telecom’s test network (TelecomLead summary)\nAnother sign that operators see autonomous operations, not only radio gains, as the main AI payoff\n\n\n23 Dec\nTelecoms.com industry survey\nSurvey of 161 respondents: AI and automation top 2027 investment plans at 50%, while agentic AI (39%) and generative AI (38%) are most often called overhyped\nBudgets are moving to AI even as doubt grows; lower operating cost is the value most cited (38%)\n\n\n22 Dec\nDell’Oro 6G RAN forecast\nCatch-up: 6G RAN revenue to approach $30 billion by 2035; cumulative forecast cut by about 5%; 6.4 to 8.4 GHz expected to play the role C-band played in 5G\nExpects AI in the RAN architecture from the start of 6G, but gives no AI-RAN share\n\n\n21 Dec\n3GPP: Progress at Boston plenaries\nCatch-up: Release 20 nears functional freeze in early 2027; a new “Option 1” migration path to 6G RAN alongside spectrum sharing; essential connectivity must not depend on new AI functions\nThe official counterpart to the summary linked in the last digest\n\n\n\nThe O-RAN Alliance announcements page has nothing newer than October 2026."
-  },
-  {
-    "objectID": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
-    "href": "blog/2026-12-christmas-week-digest/index.html#notes-on-sources",
-    "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
-    "section": "Notes on sources",
-    "text": "Notes on sources\n\nDates are when each item was published or, for CRAN packages, when CRAN published that version.\nCRAN’s own website would not open while I put this together, so the CRAN details come from the same pages on a CRAN mirror and from CRANberries. The links above go to CRAN itself.\nThe geoai-py date comes from its PyPI listing, which showed no release notes.\nThe survey figures come from Telecoms.com’s own report, and the SK Telecom and Singtel details from the Seoul Economic Daily article."
   },
   {
     "objectID": "blog/2026-12-leo-slant-range/index.html",
