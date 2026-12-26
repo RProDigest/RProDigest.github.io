@@ -62,6 +62,8 @@
   logo: true
   tags: [GeoAI, sf, graphs]
   links:
+    - text: Docs
+      href: https://rprodigest.github.io/cityloom/
     - text: Code
       href: https://github.com/RProDigest/cityloom
   home: true
