@@ -93,6 +93,19 @@
       href: https://rprodigest.github.io/planlab/
     - text: Code
       href: https://github.com/RProDigest/planlab
+- title: sklearnR
+  install: 'remotes::install_github("RProDigest/sklearnR")'
+  type: R package
+  kind: package
+  description: "The scikit-learn estimator workflow in native R, with no Python needed: scalers, PCA, imputation, one-hot encoding, linear and logistic regression and random forests, joined in pipelines with cross-validation and grid search. Seeded splits pick the same rows as scikit-learn, and results are tested against it."
+  image: images/projects/sklearnr-logo.png
+  logo: true
+  tags: [machine learning, scikit-learn, pipelines]
+  links:
+    - text: Docs
+      href: https://rprodigest.github.io/sklearnR/
+    - text: Code
+      href: https://github.com/RProDigest/sklearnR
 - title: ggplot-musings
   type: Visual notes
   kind: analysis
