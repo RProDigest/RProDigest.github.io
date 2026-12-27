@@ -1,0 +1,126 @@
+---
+title: "Which cell first? Ranking trouble with dplyr"
+description: "Averaging daily rates can put the wrong cell at the top of your list. Pool the counts, rank by customers affected, and do it in one short dplyr pipeline."
+date: 2026-12-27
+categories: [dplyr, telecoms, R]
+image: thumbnail.png
+image-alt: "Bar chart of failed connection attempts for eight simulated cells, with the two worst cells highlighted."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+Don't average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.
+:::
+
+You have a fortnight of counters, eight cells and one field team. Which cell gets the visit?
+
+The obvious answer is the one with the worst failure rate. This post shows two ways that goes wrong, using simulated counters, and the `dplyr` pipeline I would use instead.
+
+## Some simulated counters
+
+Each row is one cell on one day, with connection attempts and failures. Cell C is nearly idle, and cell F is very busy.
+
+```{r}
+#| label: data
+#| message: false
+library(dplyr)
+library(ggplot2)
+
+set.seed(414)
+cells <- tibble(
+  cell = LETTERS[1:8],
+  daily_attempts = c(5200, 3900, 45, 6100, 2800, 19500, 4400, 3300),
+  true_rate = c(.006, .008, .020, .005, .024, .011, .007, .009)
+)
+
+counters <- cells |>
+  cross_join(tibble(day = 1:14)) |>
+  mutate(
+    attempts = rpois(n(), daily_attempts),
+    failures = rbinom(n(), attempts, true_rate)
+  ) |>
+  select(cell, day, attempts, failures)
+
+counters
+```
+
+## Trap one: the average of averages
+
+It is tempting to work out a rate per day and then take the mean. That gives a quiet Sunday the same say as a busy Friday. Pooling the counts does not:
+
+```{r}
+#| label: pooled
+ranked <- counters |>
+  summarise(
+    mean_of_daily = mean(failures / attempts),
+    pooled = sum(failures) / sum(attempts),
+    attempts = sum(attempts),
+    failures = sum(failures),
+    .by = cell
+  )
+
+ranked |>
+  mutate(across(c(mean_of_daily, pooled), \(x) scales::percent(x, 0.01))) |>
+  arrange(desc(failures))
+```
+
+Here traffic is steady from day to day, so the two rates are close. They drift apart when volume swings, which is exactly when something is going on. Pooling costs nothing, so make it the habit.
+
+`.by` groups for that one step only. There is no `ungroup()` to forget afterwards.
+
+## Trap two: the worst rate is not the biggest problem
+
+Now rank the cells both ways:
+
+```{r}
+#| label: ranks
+ranked <- ranked |>
+  mutate(
+    by_rate = min_rank(desc(pooled)),
+    by_failures = min_rank(desc(failures)),
+    share = failures / sum(failures)
+  ) |>
+  arrange(by_failures)
+
+ranked |> select(cell, attempts, failures, by_rate, by_failures, share)
+```
+
+```{r}
+#| label: facts
+#| include: false
+top <- ranked$cell[1]
+top_share <- scales::percent(ranked$share[1], 1)
+quiet <- ranked |> filter(cell == "C")
+stopifnot(top == "F", ranked$by_rate[1] > 1, quiet$by_rate <= 3)
+```
+
+Cell `r top` is number `r ranked$by_rate[1]` by rate but first by failures, with `r top_share` of the total. Cell C is number `r quiet$by_rate` by rate, on only `r quiet$failures` failures in two weeks. Send the team to C and almost nobody would notice.
+
+## Show it in one picture
+
+```{r}
+#| label: fig-failures
+#| fig-cap: "Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."
+#| fig-alt: "Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest."
+ggplot(ranked, aes(failures, reorder(cell, failures), fill = by_failures <= 2)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = scales::percent(pooled, 0.1)), hjust = -0.2, size = 4) +
+  scale_fill_manual(values = c(`TRUE` = "#1d4ed8", `FALSE` = "grey75"), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12)), labels = scales::comma) +
+  labs(x = "Failed attempts", y = NULL,
+       title = "Two cells cause most of the failures",
+       subtitle = "Simulated counters. Percentages are failure rates.") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.y = element_blank(), plot.title.position = "plot")
+```
+
+```{r}
+#| label: thumb
+#| include: false
+stopifnot(sum(ranked$share[1:2]) > 0.5)
+ggsave("thumbnail.png", width = 8, height = 4.6, dpi = 120, bg = "white")
+```
+
+## When the rate still matters
+
+A high rate on a quiet cell can be an early sign of a fault, and a rural cell may be the only one people have. So keep the rate in the table, and put an honest interval on it before you act. [Wald or Wilson?](../2026-12-wilson-intervals/index.qmd) covers that part.

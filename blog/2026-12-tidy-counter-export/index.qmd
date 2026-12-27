@@ -1,0 +1,133 @@
+---
+title: "The date is hiding in your column names"
+description: "Counter exports often put dates and measures in the headers. One pivot_longer() call with .value sorts them out, and shows you the days that never arrived."
+date: 2026-12-27
+categories: [tidyr, telecoms, R]
+image: thumbnail.png
+image-alt: "Small line charts of busy-hour resource use for six simulated cells, with one cell rising past 80%."
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+If a header reads `prb_util.2026-12-07`, it holds two things: a measure and a date. Use `pivot_longer()` with `names_to = c(".value", "date")` to split them in one step, then check for gaps before you plot.
+:::
+
+Most network tools export for people, not for code: one row per cell, and another block of columns for every day. It reads well in a spreadsheet and fights you everywhere else, because the date is not in the data. It is in the headers.
+
+## An awkward export
+
+Here is a simulated one, with two measures over ten days for six cells. The names use a full stop between measure and date.
+
+```{r}
+#| label: export
+#| message: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+set.seed(77)
+dates <- seq(as.Date("2026-12-07"), by = "day", length.out = 10)
+long <- expand_grid(cell = paste0("KB-", 1:6), date = dates) |>
+  mutate(
+    prb_util = round(pmin(98, rep(c(41, 55, 38, 62, 47, 50), each = 10) + rnorm(60, sd = 4)), 1),
+    users = round(prb_util * 2.4 + rnorm(60, sd = 9))
+  )
+# KB-4 fills up over the ten days, and KB-2 sent nothing on one of them
+long$prb_util[long$cell == "KB-4"] <- round(seq(60, 88, length.out = 10) + rnorm(10, sd = 1.5), 1)
+long[long$cell == "KB-2" & long$date == dates[6], c("prb_util", "users")] <- NA
+
+export <- long |>
+  pivot_wider(names_from = date, values_from = c(prb_util, users), names_sep = ".")
+
+names(export)[1:5]
+dim(export)
+```
+
+Six rows and `r ncol(export)` columns. Ask for "average use last week" and you would be picking columns by hand.
+
+## One call to fix it
+
+```{r}
+#| label: longer
+kpis <- export |>
+  pivot_longer(
+    -cell,
+    names_to = c(".value", "date"),
+    names_sep = "\\.",
+    names_transform = list(date = as.Date)
+  )
+
+kpis
+```
+
+Three things happen here:
+
+- `names_sep = "\\."` cuts each header at the full stop. It is a regular expression, so the stop needs escaping. The underscore in `prb_util` is left alone.
+- `.value` is the special word. It says this part of the header is the name of a column to create, so `prb_util` and `users` stay side by side.
+- `names_transform` turns the other part into real dates, which sort and plot properly.
+
+If your headers have no clean separator, swap `names_sep` for `names_pattern` and describe the pieces with brackets.
+
+## Look for what is missing
+
+Long data makes gaps easy to find. Do it before you average anything:
+
+```{r}
+#| label: gaps
+kpis |> filter(if_any(c(prb_util, users), is.na))
+```
+
+That only finds gaps that arrived as empty cells. If the tool drops the row altogether, there is nothing to filter. `complete()` puts it back, so you can count it:
+
+```{r}
+#| label: complete
+kpis |>
+  filter(!is.na(prb_util)) |>
+  complete(cell, date) |>
+  summarise(days_missing = sum(is.na(prb_util)), .by = cell) |>
+  filter(days_missing > 0)
+```
+
+## Now the chart is easy
+
+```{r}
+#| label: fig-util
+#| fig-cap: "Busy-hour resource block use per cell, simulated data. The dashed line marks 80%."
+#| fig-alt: "Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap."
+#| warning: false
+ggplot(kpis, aes(date, prb_util, colour = cell == "KB-4")) +
+  geom_hline(yintercept = 80, linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 1) +
+  facet_wrap(~cell) +
+  scale_colour_manual(values = c(`TRUE` = "#1d4ed8", `FALSE` = "grey55"), guide = "none") +
+  scale_x_date(date_labels = "%d %b", breaks = dates[c(1, 8)]) +
+  scale_y_continuous(limits = c(0, 100), labels = \(x) paste0(x, "%")) +
+  labs(x = NULL, y = NULL, title = "KB-4 is running out of room",
+       subtitle = "Busy-hour resource block use, simulated data") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), plot.title.position = "plot")
+```
+
+```{r}
+#| label: thumb
+#| include: false
+#| warning: false
+stopifnot(max(kpis$prb_util[kpis$cell == "KB-4"]) > 80, max(kpis$prb_util[kpis$cell != "KB-4"], na.rm = TRUE) < 80)
+ggsave("thumbnail.png", width = 8, height = 4.6, dpi = 120, bg = "white")
+```
+
+The gap in KB-2 shows as a break in the line. That is what you want: `geom_line()` will not invent the missing day.
+
+## And back again
+
+Someone will still ask for the wide version. It is one more line, and this time you choose what goes across the top:
+
+```{r}
+#| label: wider
+kpis |>
+  filter(date >= max(date) - 2) |>
+  select(cell, date, prb_util) |>
+  pivot_wider(names_from = date, values_from = prb_util)
+```
+
+Keep the long table as your working copy and make wide ones only at the end. Next, you may want to [rank the cells](../2026-12-rank-cells-dplyr/index.qmd).
