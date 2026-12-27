@@ -10,6 +10,8 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/2026-12-rank-cells-dplyr/index.html",
+      "/blog/2026-12-tidy-counter-export/index.html",
       "/blog/2026-12-banditlab-tour/index.html",
       "/blog/2026-12-churn-mlr3/index.html",
       "/blog/2026-12-churn-tidymodels/index.html",
@@ -24,6 +26,8 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/2026-12-rank-cells-dplyr/index.html",
+      "/blog/2026-12-tidy-counter-export/index.html",
       "/blog/2026-12-banditlab-tour/index.html",
       "/blog/2026-12-churn-mlr3/index.html",
       "/blog/2026-12-churn-tidymodels/index.html",

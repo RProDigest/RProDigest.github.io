@@ -98,6 +98,48 @@
     "text": "Questions, ideas or a talk invitation?\nI enjoy hearing what others are doing with R and network data. If a post helped, or you’d like a tutorial on something, get in touch."
   },
   {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html",
+    "href": "blog/2026-12-tidy-counter-export/index.html",
+    "title": "The date is hiding in your column names",
+    "section": "",
+    "text": "The short version If a header reads prb_util.2026-12-07, it holds two things: a measure and a date. Use pivot_longer() with names_to = c(\".value\", \"date\") to split them in one step, then check for gaps before you plot.\nMost network tools export for people, not for code: one row per cell, and another block of columns for every day. It reads well in a spreadsheet and fights you everywhere else, because the date is not in the data. It is in the headers."
+  },
+  {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html#an-awkward-export",
+    "href": "blog/2026-12-tidy-counter-export/index.html#an-awkward-export",
+    "title": "The date is hiding in your column names",
+    "section": "An awkward export",
+    "text": "An awkward export\nHere is a simulated one, with two measures over ten days for six cells. The names use a full stop between measure and date.\n\nlibrary(dplyr)\nlibrary(tidyr)\nlibrary(ggplot2)\n\nset.seed(77)\ndates &lt;- seq(as.Date(\"2026-12-07\"), by = \"day\", length.out = 10)\nlong &lt;- expand_grid(cell = paste0(\"KB-\", 1:6), date = dates) |&gt;\n  mutate(\n    prb_util = round(pmin(98, rep(c(41, 55, 38, 62, 47, 50), each = 10) + rnorm(60, sd = 4)), 1),\n    users = round(prb_util * 2.4 + rnorm(60, sd = 9))\n  )\n# KB-4 fills up over the ten days, and KB-2 sent nothing on one of them\nlong$prb_util[long$cell == \"KB-4\"] &lt;- round(seq(60, 88, length.out = 10) + rnorm(10, sd = 1.5), 1)\nlong[long$cell == \"KB-2\" & long$date == dates[6], c(\"prb_util\", \"users\")] &lt;- NA\n\nexport &lt;- long |&gt;\n  pivot_wider(names_from = date, values_from = c(prb_util, users), names_sep = \".\")\n\nnames(export)[1:5]\n#&gt; [1] \"cell\"                \"prb_util.2026-12-07\" \"prb_util.2026-12-08\"\n#&gt; [4] \"prb_util.2026-12-09\" \"prb_util.2026-12-10\"\ndim(export)\n#&gt; [1]  6 21\n\nSix rows and 21 columns. Ask for “average use last week” and you would be picking columns by hand."
+  },
+  {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html#one-call-to-fix-it",
+    "href": "blog/2026-12-tidy-counter-export/index.html#one-call-to-fix-it",
+    "title": "The date is hiding in your column names",
+    "section": "One call to fix it",
+    "text": "One call to fix it\n\nkpis &lt;- export |&gt;\n  pivot_longer(\n    -cell,\n    names_to = c(\".value\", \"date\"),\n    names_sep = \"\\\\.\",\n    names_transform = list(date = as.Date)\n  )\n\nkpis\n#&gt; # A tibble: 60 x 4\n#&gt;    cell  date       prb_util users\n#&gt;    &lt;chr&gt; &lt;date&gt;        &lt;dbl&gt; &lt;dbl&gt;\n#&gt;  1 KB-1  2026-12-07     38.8    97\n#&gt;  2 KB-1  2026-12-08     45.4   109\n#&gt;  3 KB-1  2026-12-09     43.6    96\n#&gt;  4 KB-1  2026-12-10     45.2   109\n#&gt;  5 KB-1  2026-12-11     41.7    99\n#&gt;  6 KB-1  2026-12-12     45.6   113\n#&gt;  7 KB-1  2026-12-13     37.1    85\n#&gt;  8 KB-1  2026-12-14     40.5    93\n#&gt;  9 KB-1  2026-12-15     41.6   101\n#&gt; 10 KB-1  2026-12-16     46.8   129\n#&gt; # i 50 more rows\n\nThree things happen here:\n\nnames_sep = \"\\\\.\" cuts each header at the full stop. It is a regular expression, so the stop needs escaping. The underscore in prb_util is left alone.\n.value is the special word. It says this part of the header is the name of a column to create, so prb_util and users stay side by side.\nnames_transform turns the other part into real dates, which sort and plot properly.\n\nIf your headers have no clean separator, swap names_sep for names_pattern and describe the pieces with brackets."
+  },
+  {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html#look-for-what-is-missing",
+    "href": "blog/2026-12-tidy-counter-export/index.html#look-for-what-is-missing",
+    "title": "The date is hiding in your column names",
+    "section": "Look for what is missing",
+    "text": "Look for what is missing\nLong data makes gaps easy to find. Do it before you average anything:\n\nkpis |&gt; filter(if_any(c(prb_util, users), is.na))\n#&gt; # A tibble: 1 x 4\n#&gt;   cell  date       prb_util users\n#&gt;   &lt;chr&gt; &lt;date&gt;        &lt;dbl&gt; &lt;dbl&gt;\n#&gt; 1 KB-2  2026-12-12       NA    NA\n\nThat only finds gaps that arrived as empty cells. If the tool drops the row altogether, there is nothing to filter. complete() puts it back, so you can count it:\n\nkpis |&gt;\n  filter(!is.na(prb_util)) |&gt;\n  complete(cell, date) |&gt;\n  summarise(days_missing = sum(is.na(prb_util)), .by = cell) |&gt;\n  filter(days_missing &gt; 0)\n#&gt; # A tibble: 1 x 2\n#&gt;   cell  days_missing\n#&gt;   &lt;chr&gt;        &lt;int&gt;\n#&gt; 1 KB-2             1"
+  },
+  {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html#now-the-chart-is-easy",
+    "href": "blog/2026-12-tidy-counter-export/index.html#now-the-chart-is-easy",
+    "title": "The date is hiding in your column names",
+    "section": "Now the chart is easy",
+    "text": "Now the chart is easy\n\nggplot(kpis, aes(date, prb_util, colour = cell == \"KB-4\")) +\n  geom_hline(yintercept = 80, linetype = \"dashed\", colour = \"grey60\") +\n  geom_line(linewidth = 1) +\n  facet_wrap(~cell) +\n  scale_colour_manual(values = c(`TRUE` = \"#1d4ed8\", `FALSE` = \"grey55\"), guide = \"none\") +\n  scale_x_date(date_labels = \"%d %b\", breaks = dates[c(1, 8)]) +\n  scale_y_continuous(limits = c(0, 100), labels = \\(x) paste0(x, \"%\")) +\n  labs(x = NULL, y = NULL, title = \"KB-4 is running out of room\",\n       subtitle = \"Busy-hour resource block use, simulated data\") +\n  theme_minimal(base_size = 13) +\n  theme(panel.grid.minor = element_blank(), plot.title.position = \"plot\")\n\n\n\n\n\n\n\nFigure 1: Busy-hour resource block use per cell, simulated data. The dashed line marks 80%.\n\n\n\n\n\nThe gap in KB-2 shows as a break in the line. That is what you want: geom_line() will not invent the missing day."
+  },
+  {
+    "objectID": "blog/2026-12-tidy-counter-export/index.html#and-back-again",
+    "href": "blog/2026-12-tidy-counter-export/index.html#and-back-again",
+    "title": "The date is hiding in your column names",
+    "section": "And back again",
+    "text": "And back again\nSomeone will still ask for the wide version. It is one more line, and this time you choose what goes across the top:\n\nkpis |&gt;\n  filter(date &gt;= max(date) - 2) |&gt;\n  select(cell, date, prb_util) |&gt;\n  pivot_wider(names_from = date, values_from = prb_util)\n#&gt; # A tibble: 6 x 4\n#&gt;   cell  `2026-12-14` `2026-12-15` `2026-12-16`\n#&gt;   &lt;chr&gt;        &lt;dbl&gt;        &lt;dbl&gt;        &lt;dbl&gt;\n#&gt; 1 KB-1          40.5         41.6         46.8\n#&gt; 2 KB-2          63.4         55.6         58.7\n#&gt; 3 KB-3          32.4         45.3         43.2\n#&gt; 4 KB-4          82.5         85.2         89.4\n#&gt; 5 KB-5          49.7         48.6         49.2\n#&gt; 6 KB-6          46.2         56.3         45\n\nKeep the long table as your working copy and make wide ones only at the end. Next, you may want to rank the cells."
+  },
+  {
     "objectID": "blog/2026-12-r-data-science-digest/index.html",
     "href": "blog/2026-12-r-data-science-digest/index.html",
     "title": "R and data science digest, December 2026",
@@ -656,6 +698,48 @@
     "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
     "section": "Explore it interactively",
     "text": "Explore it interactively\nLeoScope is my R package and Shiny app for exactly this: it compares two satellites seen from one handset, works out range, delay and path loss on a spherical Earth beside the flat-Earth approximation, and adds a received-power estimate if you give it EIRP, gains and losses. The browser version runs on webR, so there is nothing to install."
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "",
+    "text": "The short version Don’t average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.\nYou have a fortnight of counters, eight cells and one field team. Which cell gets the visit?\nThe obvious answer is the one with the worst failure rate. This post shows two ways that goes wrong, using simulated counters, and the dplyr pipeline I would use instead."
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html#some-simulated-counters",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html#some-simulated-counters",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "Some simulated counters",
+    "text": "Some simulated counters\nEach row is one cell on one day, with connection attempts and failures. Cell C is nearly idle, and cell F is very busy.\n\nlibrary(dplyr)\nlibrary(ggplot2)\n\nset.seed(414)\ncells &lt;- tibble(\n  cell = LETTERS[1:8],\n  daily_attempts = c(5200, 3900, 45, 6100, 2800, 19500, 4400, 3300),\n  true_rate = c(.006, .008, .020, .005, .024, .011, .007, .009)\n)\n\ncounters &lt;- cells |&gt;\n  cross_join(tibble(day = 1:14)) |&gt;\n  mutate(\n    attempts = rpois(n(), daily_attempts),\n    failures = rbinom(n(), attempts, true_rate)\n  ) |&gt;\n  select(cell, day, attempts, failures)\n\ncounters\n#&gt; # A tibble: 112 x 4\n#&gt;    cell    day attempts failures\n#&gt;    &lt;chr&gt; &lt;int&gt;    &lt;int&gt;    &lt;int&gt;\n#&gt;  1 A         1     5242       30\n#&gt;  2 A         2     5321       26\n#&gt;  3 A         3     5212       41\n#&gt;  4 A         4     5118       29\n#&gt;  5 A         5     5255       26\n#&gt;  6 A         6     5233       23\n#&gt;  7 A         7     5235       25\n#&gt;  8 A         8     5234       37\n#&gt;  9 A         9     5175       34\n#&gt; 10 A        10     5107       34\n#&gt; # i 102 more rows"
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html#trap-one-the-average-of-averages",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html#trap-one-the-average-of-averages",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "Trap one: the average of averages",
+    "text": "Trap one: the average of averages\nIt is tempting to work out a rate per day and then take the mean. That gives a quiet Sunday the same say as a busy Friday. Pooling the counts does not:\n\nranked &lt;- counters |&gt;\n  summarise(\n    mean_of_daily = mean(failures / attempts),\n    pooled = sum(failures) / sum(attempts),\n    attempts = sum(attempts),\n    failures = sum(failures),\n    .by = cell\n  )\n\nranked |&gt;\n  mutate(across(c(mean_of_daily, pooled), \\(x) scales::percent(x, 0.01))) |&gt;\n  arrange(desc(failures))\n#&gt; # A tibble: 8 x 5\n#&gt;   cell  mean_of_daily pooled attempts failures\n#&gt;   &lt;chr&gt; &lt;chr&gt;         &lt;chr&gt;     &lt;int&gt;    &lt;int&gt;\n#&gt; 1 F     1.12%         1.12%    273888     3077\n#&gt; 2 E     2.42%         2.42%     39118      945\n#&gt; 3 H     1.00%         1.00%     46242      461\n#&gt; 4 D     0.52%         0.52%     85574      448\n#&gt; 5 A     0.60%         0.60%     72905      436\n#&gt; 6 G     0.71%         0.71%     61629      435\n#&gt; 7 B     0.78%         0.78%     54784      428\n#&gt; 8 C     2.05%         2.12%       613       13\n\nHere traffic is steady from day to day, so the two rates are close. They drift apart when volume swings, which is exactly when something is going on. Pooling costs nothing, so make it the habit.\n.by groups for that one step only. There is no ungroup() to forget afterwards."
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html#trap-two-the-worst-rate-is-not-the-biggest-problem",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html#trap-two-the-worst-rate-is-not-the-biggest-problem",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "Trap two: the worst rate is not the biggest problem",
+    "text": "Trap two: the worst rate is not the biggest problem\nNow rank the cells both ways:\n\nranked &lt;- ranked |&gt;\n  mutate(\n    by_rate = min_rank(desc(pooled)),\n    by_failures = min_rank(desc(failures)),\n    share = failures / sum(failures)\n  ) |&gt;\n  arrange(by_failures)\n\nranked |&gt; select(cell, attempts, failures, by_rate, by_failures, share)\n#&gt; # A tibble: 8 x 6\n#&gt;   cell  attempts failures by_rate by_failures   share\n#&gt;   &lt;chr&gt;    &lt;int&gt;    &lt;int&gt;   &lt;int&gt;       &lt;int&gt;   &lt;dbl&gt;\n#&gt; 1 F       273888     3077       3           1 0.493  \n#&gt; 2 E        39118      945       1           2 0.151  \n#&gt; 3 H        46242      461       4           3 0.0738 \n#&gt; 4 D        85574      448       8           4 0.0718 \n#&gt; 5 A        72905      436       7           5 0.0698 \n#&gt; 6 G        61629      435       6           6 0.0697 \n#&gt; 7 B        54784      428       5           7 0.0686 \n#&gt; 8 C          613       13       2           8 0.00208\n\nCell F is number 3 by rate but first by failures, with 49% of the total. Cell C is number 2 by rate, on only 13 failures in two weeks. Send the team to C and almost nobody would notice."
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html#show-it-in-one-picture",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html#show-it-in-one-picture",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "Show it in one picture",
+    "text": "Show it in one picture\n\nggplot(ranked, aes(failures, reorder(cell, failures), fill = by_failures &lt;= 2)) +\n  geom_col(width = 0.7) +\n  geom_text(aes(label = scales::percent(pooled, 0.1)), hjust = -0.2, size = 4) +\n  scale_fill_manual(values = c(`TRUE` = \"#1d4ed8\", `FALSE` = \"grey75\"), guide = \"none\") +\n  scale_x_continuous(expand = expansion(mult = c(0, 0.12)), labels = scales::comma) +\n  labs(x = \"Failed attempts\", y = NULL,\n       title = \"Two cells cause most of the failures\",\n       subtitle = \"Simulated counters. Percentages are failure rates.\") +\n  theme_minimal(base_size = 13) +\n  theme(panel.grid.major.y = element_blank(), plot.title.position = \"plot\")\n\n\n\n\n\n\n\nFigure 1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."
+  },
+  {
+    "objectID": "blog/2026-12-rank-cells-dplyr/index.html#when-the-rate-still-matters",
+    "href": "blog/2026-12-rank-cells-dplyr/index.html#when-the-rate-still-matters",
+    "title": "Which cell first? Ranking trouble with dplyr",
+    "section": "When the rate still matters",
+    "text": "When the rate still matters\nA high rate on a quiet cell can be an early sign of a fault, and a rural cell may be the only one people have. So keep the rate in the table, and put an honest interval on it before you act. Wald or Wilson? covers that part."
   },
   {
     "objectID": "blog/2026-12-wilson-intervals/index.html",
