@@ -98,7 +98,7 @@
   install: 'remotes::install_github("RProDigest/sklearnR")'
   type: R package
   kind: package
-  description: "The scikit-learn estimator workflow in native R, with no Python needed: the supervised and unsupervised models of its user guide, from linear models, trees, boosting and neural networks to clustering, decomposition and outlier detection, joined in pipelines with cross-validation and grid search. Seeded splits pick the same rows as scikit-learn, and results are tested against it."
+  description: "The scikit-learn estimator workflow in native R, with no Python needed: the supervised and unsupervised models of its user guide, column transformers for mixed data frames, pipelines, cross-validation and grid search, and R methods such as predict(), tidy() and autoplot(). Trees are grown in C++. Seeded splits pick the same rows as scikit-learn, and results are tested against it."
   image: images/projects/sklearnr-logo.png
   logo: true
   tags: [machine learning, scikit-learn, pipelines]
