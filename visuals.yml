@@ -48,6 +48,13 @@
   code: "https://github.com/RProDigest/ggplot-musings/tree/main/ggsql"
   group: stories
   home: true
+- title: "Ants never quit"
+  description: "One line of ants, three obstacles: they climb the wall, swim the pool and dig under the boulder."
+  image: images/visuals/ants-never-quit.jpg
+  packages: [tidyverse, ragg]
+  thumb: images/visuals/ants-never-quit-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Ants%20Never%20Quit"
+  group: stories
 - title: "From threshold logic to deep learning"
   description: "Ten milestones in the history of AI: two waves of enthusiasm, two retreats, then breakthroughs."
   image: images/visuals/ai-history.jpg
