@@ -79,7 +79,7 @@ Pick the thread that matches what you're working on.
 
 ::: {.paths}
 ::: {.path-card}
-### R and data visualisation
+### [R and data visualisation](visuals.qmd){.path-title}
 
 Explanatory graphics with the tidyverse and ggplot2, each with its code.
 
@@ -91,7 +91,7 @@ Explanatory graphics with the tidyverse and ggplot2, each with its code.
 :::
 
 ::: {.path-card}
-### Data science and machine learning
+### [Data science and machine learning](projects.qmd){.path-title}
 
 Bandits, gradient boosting, tidymodels and mlr3, in small, reproducible examples.
 
@@ -105,7 +105,7 @@ Bandits, gradient boosting, tidymodels and mlr3, in small, reproducible examples
 :::
 
 ::: {.path-card}
-### AI in telecoms
+### [AI in telecoms](blog/index.qmd#category=telecoms){.path-title}
 
 Where data science meets LTE, 5G and satellite networks.
 
