@@ -15,9 +15,9 @@ engine: markdown
 sklearnR is my R package that brings scikit-learn's way of working to R: estimators with `$fit()` and `$predict()`, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same `random_state` selects the same rows and a deterministic model gives the same answer.
 :::
 
-A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, there are usually two choices: call scikit-learn from R through [reticulate](https://rstudio.github.io/reticulate/), which keeps Python and its packages in the loop, or rewrite the pipeline in an R framework and hope the numbers agree.
+A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, there are usually three choices: move the whole project to Python, since many people say Python is king for machine learning; call scikit-learn from R through [reticulate](https://rstudio.github.io/reticulate/), which keeps Python and its packages in the loop; or rewrite the pipeline in an R framework and hope the numbers agree.
 
-[sklearnR](https://github.com/RProDigest/sklearnR) takes a third route, with no Python runtime at all. It reimplements scikit-learn's estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away. If you know R, you get a single, consistent interface to a very wide range of models.
+[sklearnR](https://github.com/RProDigest/sklearnR) takes a fourth route, with no Python runtime at all. It reimplements scikit-learn's estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away. If you know R, you get a single, consistent interface to a very wide range of models.
 
 This post shows the same pipeline in both languages, then a more realistic example on a data frame with mixed column types, and ends with the package's key features.
 
