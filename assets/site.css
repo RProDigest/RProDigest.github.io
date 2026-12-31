@@ -315,3 +315,15 @@ body.quarto-dark .btn-outline-on-brand { color: var(--ink) !important; }
 .lesson-actions a { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); text-decoration: none; min-height: 32px; }
 .lesson-actions a:hover { color: var(--brand); text-decoration: underline; }
 .lesson-end .lesson-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 0; padding: 0; border: 0; flex-basis: 100%; }
+
+/* ---------- books page ---------- */
+.book-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .5rem; }
+.book-jump a { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: .3rem .9rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 700; font-size: .9rem; color: var(--ink); background: var(--bg); }
+.book-jump a:hover { border-color: var(--brand); color: var(--brand); }
+.book-jump .n { font-weight: 400; color: var(--muted); }
+.book-group { margin-top: 2.25rem; scroll-margin-top: 5rem; }
+.book-group h2 { margin-bottom: 1rem; }
+.card-p.book .body { padding-top: 1.05rem; }
+.card-p.book h3 { font-size: 1.1rem; }
+.card-p.book .author { font-size: .88rem; color: var(--brand-strong); font-weight: 700; margin-bottom: .5rem; }
+.card-p.book p { font-size: .94rem; }

@@ -24,6 +24,10 @@
     ]
   },
   {
+    "listing": "/books.html",
+    "items": []
+  },
+  {
     "listing": "/blog/index.html",
     "items": [
       "/blog/2026-12-rank-cells-dplyr/index.html",
