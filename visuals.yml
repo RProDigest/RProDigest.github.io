@@ -83,6 +83,13 @@
   thumb: images/visuals/let-the-data-speak-thumb.webp
   code: "https://github.com/RProDigest/ggplot-musings/tree/main/Let%20The%20Data%20Speak"
   group: stories
+- title: "The innovation rankings, untwisted"
+  description: "The Economist's Global Innovation Index bump chart, retold as a before and after chart: South Korea rose from 10th to 4th from 2020 to 2026, while most of Europe slipped."
+  image: images/visuals/innovation-rankings.jpg
+  packages: [tidyverse, ggforce, ggtext]
+  thumb: images/visuals/innovation-rankings-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings"
+  group: stories
 - title: "Toyota diesel: V6 versus V8"
   description: "Toyota's 3.3L V6 diesel against the 4.5L V8 it replaces: 13.5% more power and 7.7% more torque."
   image: images/visuals/toyota-diesel.jpg

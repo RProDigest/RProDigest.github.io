@@ -1,0 +1,256 @@
+---
+title: "Untwisting The Economist's innovation rankings chart"
+description: "The Economist drew seven years of Global Innovation Index ranks as a bump chart. I redrew the same WIPO data as a before and after chart in ggplot2, so who moved up and who moved down reads at a glance. Here is why, what it costs, and the full code."
+date: 2026-12-31
+categories: [R, ggplot2, data visualisation]
+image: thumbnail.png
+image-alt: "Before and after chart of Global Innovation Index ranks in 2020 and 2026: South Korea, China, Japan and Singapore move up in blue, while most European economies move down in orange."
+engine: markdown
+---
+
+::: {.tldr}
+[The short version]{.lbl}
+A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.
+:::
+
+In October 2026 The Economist published [a chart of the world's most innovative countries](https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world), titled *"Don't get it twisted"*. It ranks the top 15 economies in WIPO's Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.
+
+It is a good-looking chart, and a bump chart is a fair choice for ranks. I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.
+
+![South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: [ggplot-musings](https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings).](innovation-rankings.png){fig-alt="Before and after chart of Global Innovation Index ranks in 2020 and 2026 for 17 economies. South Korea goes from 10th to 4th, Singapore from 8th to 5th, China from 14th to 10th and Japan from 16th to 12th, all in blue. The United Kingdom, Netherlands, Finland, Denmark, Germany, France and Ireland all fall, in orange. Switzerland, Sweden and the United States hold the top three."}
+
+## What the original asks of the reader
+
+In the original, six economies are highlighted: Switzerland, the United States and Britain in shades of blue, South Korea, Singapore and China in shades of red, with Germany in dark grey. The other lines are pale grey. Ranks are marked only at 1st, 5th, 10th and 15th, and names sit on the right only.
+
+That design shows a lot of churn, but three things make it slow to read:
+
+- **The colours are close to each other.** Two blues and three reds are hard to tell apart when the lines cross, and the colours don't say anything on their own, such as up or down.
+- **You have to trace lines.** To see where South Korea started, you follow its red line back across several crossings to the 2020 column, where there is no label.
+- **Economies that enter or leave the top 15 fade out.** Ireland, Israel, Canada and Hong Kong appear as loose grey labels near the bottom edge.
+
+## The question I kept
+
+Most readers bring one question to a ranking over time: who moved up, and who moved down? So the redraw keeps only the start and the end. Each economy gets one row, sorted by its 2026 rank. An open dot marks 2020, a solid dot marks 2026, and the line between them fades in from 2020 to 2026, so its direction shows without arrowheads.
+
+I leaned on Cara Thompson's advice from her talks [Level up your plots](https://cararthompson.github.io/nhsr2022_level-up-your-plots/level-up-your-plots_nhsr.html), [Using colour and annotations for effective story telling](https://cararthompson.github.io/wu-colour-and-annotations/colour-and-annotations_workshops-for-ukraine) and [Ten tips for better text](https://cararthompson.github.io/rladies-rome-dataviz-text/tips-for-better-text.html):
+
+- **Use colour purposefully.** Only two story colours: blue for the four Asian climbers and orange for the seven European economies that slipped. Everything else is grey.
+- **Use intuitive orientations.** Better ranks sit on the right, so a climb moves right and a fall moves left.
+- **Reduce unnecessary eye movement.** There is no legend. Each name sits beside its own line, and "up 6" or "down 2" beside the other end.
+- **Add colour to text.** The coloured words in the title are the key, and each name takes its line's colour.
+- **Declutter, and give everything space to breathe.** One pale band marks the top 15, the rank guides are light, and there is no y axis.
+
+My first redraw was a bump chart too, with the rank printed in every dot. It was more accurate to read than the original, but 119 numbers were too much to take in. Dropping them, and then dropping the middle years, is what made the story readable.
+
+## What this version gives up
+
+The years in between are gone. You can't see that South Korea fell back to 10th in 2023 before climbing to 4th, or that Hong Kong dropped to 18th in 2024 before recovering to 14th. If those swings are the story, the bump chart is the better form. The subtitle says the years are left out, and the year-by-year ranks are in the [chart's README](https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings).
+
+WIPO also warns that changes in its method and in the underlying data affect comparisons from one edition to the next. A move of one or two places, such as Canada's or Finland's, is a weak signal.
+
+## The data
+
+The ranks come from WIPO's own Global Innovation Index releases, not from The Economist's chart. I checked each year against that year's press release, and the 17 economies are every economy that made the top 15 in at least one edition from 2020 to 2026.
+
+| Economy | 2020 | 2026 | Change |
+|---|---|---|---|
+| South Korea | 10 | 4 | up 6 |
+| China | 14 | 10 | up 4 |
+| Japan | 16 | 12 | up 4 |
+| Singapore | 8 | 5 | up 3 |
+| Canada | 17 | 16 | up 1 |
+| Switzerland | 1 | 1 | held |
+| Sweden | 2 | 2 | held |
+| United States | 3 | 3 | held |
+| Finland | 7 | 8 | down 1 |
+| France | 12 | 13 | down 1 |
+| United Kingdom | 4 | 6 | down 2 |
+| Netherlands | 5 | 7 | down 2 |
+| Germany | 9 | 11 | down 2 |
+| Israel | 13 | 15 | down 2 |
+| Denmark | 6 | 9 | down 3 |
+| Hong Kong | 11 | 14 | down 3 |
+| Ireland | 15 | 19 | down 4 |
+
+Sources: WIPO, [GII 2020 press release](https://www.wipo.int/pressroom/en/articles/2020/article_0017.html) and [GII 2026 press release](https://www.wipo.int/pressroom/en/articles/2026/article_0014.html).
+
+## The code
+
+The chart uses the tidyverse plus two ggplot2 extensions: [ggforce](https://cran.r-project.org/package=ggforce) for `geom_link2()`, which fades each line from 2020 to 2026, and [ggtext](https://cran.r-project.org/package=ggtext) for the coloured title and the wrapped text boxes.
+
+```r
+install.packages(c("tidyverse", "ggforce", "ggtext", "ragg", "systemfonts"))
+```
+
+Run the script from a folder that has a `Plots/` subfolder, and it writes a 3200 by 2400 pixel PNG.
+
+```r
+# ------------------------------------------------------------------
+# Global Innovation Index ranks: where each economy started (2020)
+# and where it stands (2026). Twitter/X visual (4:3), light style.
+#
+# A different view of the same WIPO ranks as the bump chart. It drops
+# the year-by-year path and answers one question at a glance: who
+# moved up and who moved down? Built on Cara Thompson's advice to use
+# colour purposefully, use intuitive orientations (better ranks to the
+# right, so a climb moves right), label directly, declutter and give
+# everything space to breathe.
+#
+# Source: WIPO, Global Innovation Index 2020 to 2026, overall ranks as
+# published in each edition.
+#
+# ggplot2 extensions: ggforce (geom_link2(): lines that fade in from
+# 2020 to 2026), ggtext (coloured title and labels).
+#
+# By @RProDigest · 31.12.2026
+# ------------------------------------------------------------------
+
+if (!l10n_info()$`UTF-8`) {
+  for (loc in c("C.UTF-8", "en_US.UTF-8", "en_ZA.UTF-8", "English_United States.utf8")) {
+    if (suppressWarnings(Sys.setlocale("LC_CTYPE", loc)) != "") break
+  }
+}
+library(tidyverse)
+library(ggforce)
+library(ggtext)
+
+# ---- Data ------------------------------------------------------------------
+# GII rank in 2020 and 2026 for the 17 economies that made the top 15 in at
+# least one edition from 2020 to 2026.
+d <- tribble(
+  ~economy,         ~r2020, ~r2026,
+  "Switzerland",         1,      1,
+  "Sweden",              2,      2,
+  "United States",       3,      3,
+  "United Kingdom",      4,      6,
+  "Netherlands",         5,      7,
+  "Denmark",             6,      9,
+  "Finland",             7,      8,
+  "Singapore",           8,      5,
+  "Germany",             9,     11,
+  "South Korea",        10,      4,
+  "Hong Kong",          11,     14,
+  "France",             12,     13,
+  "Israel",             13,     15,
+  "China",              14,     10,
+  "Ireland",            15,     19,
+  "Japan",              16,     12,
+  "Canada",             17,     16
+)
+
+asia_climbers <- c("South Korea", "China", "Japan", "Singapore")
+europe_fell   <- c("United Kingdom", "Netherlands", "Denmark", "Finland",
+                   "Germany", "France", "Ireland")
+
+# ---- Look ------------------------------------------------------------------
+ink    <- "#1B1E21"
+blue   <- "#216ECB"
+orange <- "#D9661F"
+grey   <- "#9EA3A8"
+gray   <- "#8A8F93"
+light  <- "#ECEEF0"
+bg     <- "#FBFBFA"
+group_col <- c(asia = blue, europe = orange, other = grey)
+installed <- systemfonts::system_fonts()$family
+font  <- if ("Inter" %in% installed) "Inter" else "sans"
+
+d <- d |>
+  mutate(
+    change = r2020 - r2026,                       # positive = climbed
+    group  = case_when(economy %in% asia_climbers ~ "asia",
+                       economy %in% europe_fell   ~ "europe",
+                       .default = "other"),
+    col    = group_col[group],
+    text_col = if_else(group == "other", "#6B7075", col),
+    economy  = fct_reorder(economy, r2026, .desc = TRUE),   # 1st at the top
+    y        = as.integer(economy),
+    delta    = case_when(change > 0 ~ paste0("up ", change),
+                         change < 0 ~ paste0("down ", -change),
+                         .default   = "held")
+  )
+
+# geom_link2() draws a path per group and fades colour along it
+links <- d |>
+  filter(change != 0) |>
+  select(economy, y, col, group, r2020, r2026) |>
+  pivot_longer(c(r2020, r2026), names_to = "year", values_to = "rank") |>
+  mutate(alpha = if_else(year == "r2020", .15, 1))
+
+col_txt <- function(x, col) sprintf("<span style='color:%s'>%s</span>", col, x)
+
+title <- paste0(
+  col_txt("South Korea, China, Japan and Singapore", blue),
+  " climbed the innovation rankings while most of ",
+  col_txt("Europe slipped", orange)
+)
+subtitle <- paste0(
+  "Global Innovation Index rank in 2020 (open dot) and 2026 (solid dot), for the 17 economies that made the top 15 in at least one year. ",
+  "A solid dot to the right of its open dot is a climb. The years in between are left out."
+)
+caption <- paste0(
+  "<b>Source:</b> WIPO, Global Innovation Index 2020 and 2026, overall ranks as published in each edition. ",
+  "WIPO notes that changes in method and data affect year-on-year comparisons.",
+  "<br><b>Plotted by @RProDigest</b> &nbsp;·&nbsp; 31.12.2026"
+)
+
+# ---- Plot ------------------------------------------------------------------
+p <- ggplot(d, aes(y = y)) +
+  # rank guides, and the top-15 zone as a pale band
+  annotate("rect", xmin = .5, xmax = 15.5, ymin = .4, ymax = 17.6,
+           fill = "#F2F4F6", colour = NA) +
+  annotate("text", x = 15.35, y = 17.3, label = "top 15", hjust = 0,
+           family = font, size = 3.6, colour = gray) +
+  # arrows: transparent at 2020, full colour at 2026
+  geom_link2(data = links, aes(x = rank, y = y, group = economy, colour = col,
+                               alpha = alpha),
+             linewidth = 2.2, lineend = "round", n = 60) +
+  geom_point(aes(x = r2020), shape = 21, size = 3.4, stroke = 1.2,
+             colour = d$col, fill = bg) +
+  geom_point(aes(x = r2026), shape = 21, size = 4.6, stroke = 1.1,
+             fill = d$col, colour = "white") +
+  # name on the left, change on the right of each row
+  # name just left of each row's line, change just right of it
+  geom_text(aes(x = pmax(r2020, r2026) + .45, label = economy, colour = text_col,
+                fontface = if_else(group == "asia", "bold", "plain")),
+            hjust = 1, family = font, size = 4.6) +
+  geom_text(aes(x = pmin(r2020, r2026) - .45, label = delta, colour = text_col,
+                fontface = if_else(group == "asia", "bold", "plain")),
+            hjust = 0, family = font, size = 4) +
+  scale_colour_identity() +
+  scale_alpha_identity() +
+  scale_x_reverse(breaks = c(1, 5, 10, 15, 20),
+                  labels = c("1st", "5th", "10th", "15th", "20th"),
+                  limits = c(22.4, -1.4), expand = expansion(0),
+                  position = "top") +
+  scale_y_continuous(limits = c(.4, 17.8), expand = expansion(0)) +
+  labs(title = title, subtitle = subtitle, caption = caption, x = NULL, y = NULL) +
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_family = font, base_size = 15) +
+  theme(
+    plot.background  = element_rect(fill = bg, colour = NA),
+    panel.background = element_rect(fill = bg, colour = NA),
+    panel.grid       = element_blank(),
+    panel.grid.major.x = element_line(colour = light, linewidth = .5),
+    axis.text.y      = element_blank(),
+    axis.text.x.top  = element_text(colour = gray, size = 13, margin = margin(b = 6)),
+    plot.title.position   = "plot",
+    plot.caption.position = "plot",
+    plot.title    = element_textbox_simple(face = "bold", size = 26, colour = ink,
+                                           lineheight = 1.15, margin = margin(b = 10)),
+    plot.subtitle = element_textbox_simple(size = 14.5, colour = "#4A4F54",
+                                           lineheight = 1.3, margin = margin(b = 16)),
+    plot.caption  = element_textbox_simple(size = 10.5, colour = gray,
+                                           lineheight = 1.4, margin = margin(t = 16)),
+    plot.margin   = margin(32, 44, 22, 44)
+  )
+
+# Saves into Plots/ whether you run it from the project folder or from Code/
+plots_dir <- if (dir.exists("Plots")) "Plots" else if (dir.exists("../Plots")) "../Plots" else "."
+out <- file.path(plots_dir, "innovation_rankings.png")
+# 12 x 9 in at 800/3 dpi = 3200 x 2400 px (4:3)
+ggsave(out, p, width = 12, height = 9, dpi = 800 / 3,
+       device = ragg::agg_png, bg = bg)
+```
+
+The code, the PNG and the full year-by-year table are in [ggplot-musings](https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings).
