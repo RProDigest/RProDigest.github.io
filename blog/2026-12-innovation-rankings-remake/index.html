@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-7d8b1642200562ea5ba8c5447ac821df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-fade2107ff0938a8f5fb554bd0231bd1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-7d8b1642200562ea5ba8c5447ac821df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -451,10 +451,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><span class="lbl">The short version</span> A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.</p>
 </div>
 <p>In October 2026 The Economist published <a href="https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world">a chart of the world’s most innovative countries</a>, titled <em>“Don’t get it twisted”</em>. It ranks the top 15 economies in WIPO’s Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.</p>
-<p>It is a good-looking chart, and a bump chart is a fair choice for ranks. I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.</p>
+<p>It is a good-looking chart, and a bump chart is a fair choice for ranks.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="innovation-rankings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: ggplot-musings."><img src="innovation-rankings.png" class="img-fluid figure-img" alt="Before and after chart of Global Innovation Index ranks in 2020 and 2026 for 17 economies. South Korea goes from 10th to 4th, Singapore from 8th to 5th, China from 14th to 10th and Japan from 16th to 12th, all in blue. The United Kingdom, Netherlands, Finland, Denmark, Germany, France and Ireland all fall, in orange. Switzerland, Sweden and the United States hold the top three."></a></p>
+<p><a href="economist-original.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="The original: “Don’t get it twisted”, The Economist, October 2026. Source: Global Innovation Index, WIPO."><img src="economist-original.png" class="img-fluid figure-img" alt="The Economist's bump chart of Global Innovation Index rankings from 2020 to 2026 for the top 15 economies. Switzerland, the United States and Britain are drawn in shades of blue, South Korea, Singapore and China in shades of red, Germany in dark grey, and the other economies in pale grey. Names sit on the right, and ranks are marked at 1st, 5th, 10th and 15th."></a></p>
+<figcaption>The original: “Don’t get it twisted”, <a href="https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world">The Economist</a>, October 2026. Source: Global Innovation Index, WIPO.</figcaption>
+</figure>
+</div>
+<p>I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="innovation-rankings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: ggplot-musings."><img src="innovation-rankings.png" class="img-fluid figure-img" alt="Before and after chart of Global Innovation Index ranks in 2020 and 2026 for 17 economies. South Korea goes from 10th to 4th, Singapore from 8th to 5th, China from 14th to 10th and Japan from 16th to 12th, all in blue. The United Kingdom, Netherlands, Finland, Denmark, Germany, France and Ireland all fall, in orange. Switzerland, Sweden and the United States hold the top three."></a></p>
 <figcaption>South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings">ggplot-musings</a>.</figcaption>
 </figure>
 </div>
