@@ -83,7 +83,7 @@ Pick the thread that matches what you're working on.
 
 Explanatory graphics with the tidyverse and ggplot2, each with its code.
 
-- [Browse all 19 charts](visuals.qmd) [From deep-learning lectures to industry trends]{.small-note}
+- [Browse all 20 charts](visuals.qmd) [From deep-learning lectures to industry trends]{.small-note}
 - [ggplot-musings on GitHub](https://github.com/RProDigest/ggplot-musings) [One folder per chart: code and finished graphic]{.small-note}
 - [Wald or Wilson? Honest error bars](blog/2026-12-wilson-intervals/index.qmd) [A chart that shows when a textbook method fails]{.small-note}
 
@@ -129,7 +129,7 @@ Where data science meets LTE, 5G and satellite networks.
 Click any chart to see it full size. Each one lists the packages behind it and links to its code.
 :::
 
-[All 19 charts](visuals.qmd){.more-link}
+[All 20 charts](visuals.qmd){.more-link}
 :::
 
 ::: {#home-visuals}

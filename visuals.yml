@@ -111,6 +111,13 @@
   thumb: images/visuals/europe-marriage-thumb.webp
   code: "https://github.com/RProDigest/ggplot-musings/tree/main/Globe_Plot_Europe"
   group: maps
+- title: "Does a degree still pay?"
+  description: "A bivariate map of US counties, shaded by the share of adults with a bachelor's degree and by median income. Data from the 2023 American Community Survey."
+  image: images/visuals/degree-still-pay.png
+  packages: [tidyverse, sf, tidycensus, tigris, biscale, cowplot]
+  thumb: images/visuals/degree-still-pay-thumb.webp
+  code: "https://github.com/RProDigest/ggplot-musings/tree/main/USA_BivariatePlot"
+  group: maps
 - title: "Greenhouse gas emissions"
   description: "Emissions by country income group, in megatonnes of CO₂ equivalent per year."
   image: images/visuals/ghg-emissions.jpg
