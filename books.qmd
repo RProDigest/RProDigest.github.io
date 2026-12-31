@@ -13,5 +13,3 @@ Free books on statistics, probability, R, Python and machine learning. Each link
 
 ::: {#books}
 :::
-
-The list started from Gaurav Tiwari's [round-up of free statistics books](https://gauravtiwari.org/free-statistics-books/). The notes are mine.
