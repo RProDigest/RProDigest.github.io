@@ -10,7 +10,9 @@ listing:
   categories: true
   sort-ui: false
   filter-ui: true
-  feed: true
+  feed:
+    type: full
+    categories: [R]
   date-format: "D MMM YYYY"
 page-layout: full
 ---
