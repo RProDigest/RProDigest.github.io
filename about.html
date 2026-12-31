@@ -510,6 +510,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 </script>
+<!-- Cloudflare Web Analytics (no cookies). Paste the site token from the Cloudflare dashboard between the quotes below.
+     While the token is empty, nothing loads. -->
+<script>
+(function () {
+  var token = "";
+  if (!token) return;
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", JSON.stringify({ token: token }));
+  document.body.appendChild(s);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

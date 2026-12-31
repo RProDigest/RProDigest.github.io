@@ -327,3 +327,11 @@ body.quarto-dark .btn-outline-on-brand { color: var(--ink) !important; }
 .card-p.book h3 { font-size: 1.1rem; }
 .card-p.book .author { font-size: .88rem; color: var(--brand-strong); font-weight: 700; margin-bottom: .5rem; }
 .card-p.book p { font-size: .94rem; }
+
+/* ---------- home: linked path headings ---------- */
+.path-card h3 a.path-title { color: var(--ink); text-decoration: none; display: inline-flex; align-items: baseline; gap: .4rem; border-radius: 4px; }
+.path-card h3 a.path-title::after { content: "\F138"; font-family: "bootstrap-icons"; font-weight: 400; font-size: .75em; color: var(--brand); transition: transform .2s cubic-bezier(.22,1,.36,1); }
+.path-card h3 a.path-title:hover { color: var(--brand); text-decoration: underline; text-underline-offset: .18em; }
+.path-card h3 a.path-title:hover::after { transform: translateX(3px); }
+.path-card h3 a.path-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .path-card h3 a.path-title::after { transition: none; } }
