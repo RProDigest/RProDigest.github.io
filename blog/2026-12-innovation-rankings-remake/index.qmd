@@ -15,7 +15,11 @@ A bump chart shows every change of place, but the reader has to untangle the lin
 
 In October 2026 The Economist published [a chart of the world's most innovative countries](https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world), titled *"Don't get it twisted"*. It ranks the top 15 economies in WIPO's Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.
 
-It is a good-looking chart, and a bump chart is a fair choice for ranks. I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.
+It is a good-looking chart, and a bump chart is a fair choice for ranks.
+
+![The original: "Don't get it twisted", [The Economist](https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world), October 2026. Source: Global Innovation Index, WIPO.](economist-original.png){fig-alt="The Economist's bump chart of Global Innovation Index rankings from 2020 to 2026 for the top 15 economies. Switzerland, the United States and Britain are drawn in shades of blue, South Korea, Singapore and China in shades of red, Germany in dark grey, and the other economies in pale grey. Names sit on the right, and ranks are marked at 1st, 5th, 10th and 15th."}
+
+I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.
 
 ![South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: [ggplot-musings](https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings).](innovation-rankings.png){fig-alt="Before and after chart of Global Innovation Index ranks in 2020 and 2026 for 17 economies. South Korea goes from 10th to 4th, Singapore from 8th to 5th, China from 14th to 10th and Japan from 16th to 12th, all in blue. The United Kingdom, Netherlands, Finland, Denmark, Germany, France and Ireland all fall, in orange. Switzerland, Sweden and the United States hold the top three."}
 
