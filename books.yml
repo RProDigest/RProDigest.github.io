@@ -154,6 +154,13 @@
   link: Read free
   topic: Statistics with R and Python
   order: 1
+- title: Python Data Science Handbook
+  author: Jake VanderPlas
+  description: Python's core data tools, IPython, NumPy, pandas, Matplotlib and scikit-learn, worked through as notebooks.
+  href: https://jakevdp.github.io/PythonDataScienceHandbook/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
 - title: R Programming for Data Science
   author: Roger D. Peng
   description: The core of the R language for people doing data analysis.
