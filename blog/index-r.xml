@@ -17,7 +17,815 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Sun, 27 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>scikit-learn’s workflow in native R: meet sklearnR</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="sklearnr-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/sklearnr-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict." width="150"></a></p>
+<div class="tldr">
+<p><span class="lbl">The short version</span> sklearnR is my R package that brings scikit-learn’s way of working to R: estimators with <code>$fit()</code> and <code>$predict()</code>, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same <code>random_state</code> selects the same rows and a deterministic model gives the same answer.</p>
+</div>
+<p>A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, someone usually ends up maintaining a Conda environment and a reticulate bridge, or rewriting a pipeline in a different framework and hoping the numbers agree.</p>
+<p><a href="https://github.com/RProDigest/sklearnR">sklearnR</a> takes a third route. It reimplements scikit-learn’s estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away. If you know R, you get a single, consistent interface to a very wide range of models.</p>
+<p>This post shows the same pipeline in both languages, then a more realistic example on a data frame with mixed column types, and ends with the package’s key features.</p>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">Install</h2>
+<p>sklearnR is on GitHub. Support vector machines also need the e1071 package. The examples below use the tidyverse for data handling and plots, and broom for <code>tidy()</code> and <code>glance()</code>, which the tidyverse installs.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># install.packages("remotes")</span></span>
+<span id="cb1-2">remotes<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RProDigest/sklearnR"</span>)</span></code></pre></div></div>
+</section>
+<section id="the-same-pipeline-in-python-and-r" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-pipeline-in-python-and-r">The same pipeline in Python and R</h2>
+<p>Here is a small classification pipeline on the iris data: scale the four measurements, reduce them to two principal components, and fit a logistic regression. The two versions below follow the same steps in the same order, with the same variable names, so you can read them line for line.</p>
+<section id="python-with-scikit-learn" class="level3">
+<h3 class="anchored" data-anchor-id="python-with-scikit-learn">Python, with scikit-learn</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.datasets <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> load_iris</span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.model_selection <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> train_test_split, cross_val_score, GridSearchCV</span>
+<span id="cb2-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.pipeline <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Pipeline</span>
+<span id="cb2-4"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.preprocessing <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> StandardScaler</span>
+<span id="cb2-5"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.decomposition <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> PCA</span>
+<span id="cb2-6"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.linear_model <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> LogisticRegression</span>
+<span id="cb2-7"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> sklearn.metrics <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> confusion_matrix</span>
+<span id="cb2-8"></span>
+<span id="cb2-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Features and target</span></span>
+<span id="cb2-10">X, y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> load_iris(return_X_y<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>, as_frame<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span>)</span>
+<span id="cb2-11"></span>
+<span id="cb2-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Hold back 20% of the rows for testing</span></span>
+<span id="cb2-13">X_train, X_test, y_train, y_test <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> train_test_split(</span>
+<span id="cb2-14">    X, y, test_size<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, random_state<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span></span>
+<span id="cb2-15">)</span>
+<span id="cb2-16"></span>
+<span id="cb2-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Scale, reduce to two components, classify</span></span>
+<span id="cb2-18">model <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Pipeline([</span>
+<span id="cb2-19">    (<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"scale"</span>, StandardScaler()),</span>
+<span id="cb2-20">    (<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pca"</span>, PCA(n_components<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)),</span>
+<span id="cb2-21">    (<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"classify"</span>, LogisticRegression()),</span>
+<span id="cb2-22">])</span>
+<span id="cb2-23"></span>
+<span id="cb2-24"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Five-fold cross-validation on the training rows</span></span>
+<span id="cb2-25"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(cross_val_score(model, X_train, y_train, cv<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>))</span>
+<span id="cb2-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [0.95833333 0.95833333 0.875      0.95833333 0.83333333]</span></span>
+<span id="cb2-27"></span>
+<span id="cb2-28"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit on all the training rows and score on the test rows</span></span>
+<span id="cb2-29">model.fit(X_train, y_train)</span>
+<span id="cb2-30"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(model.score(X_test, y_test))</span>
+<span id="cb2-31"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 0.9</span></span>
+<span id="cb2-32"></span>
+<span id="cb2-33"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(confusion_matrix(y_test, model.predict(X_test)))</span>
+<span id="cb2-34"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [[10  0  0]</span></span>
+<span id="cb2-35"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;  [ 0  7  2]</span></span>
+<span id="cb2-36"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;  [ 0  1 10]]</span></span>
+<span id="cb2-37"></span>
+<span id="cb2-38"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Tune the number of components</span></span>
+<span id="cb2-39">search <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> GridSearchCV(model, {<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pca__n_components"</span>: [<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>]}, cv<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb2-40">search.fit(X_train, y_train)</span>
+<span id="cb2-41"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(search.best_params_)</span>
+<span id="cb2-42"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; {'pca__n_components': 3}</span></span>
+<span id="cb2-43"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(search.best_score_)</span>
+<span id="cb2-44"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 0.9583333333333334</span></span>
+<span id="cb2-45"><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">print</span>(search.score(X_test, y_test))</span>
+<span id="cb2-46"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1.0</span></span></code></pre></div></div>
+</section>
+<section id="r-with-sklearnr" class="level3">
+<h3 class="anchored" data-anchor-id="r-with-sklearnr">R, with sklearnR</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(sklearnR)</span>
+<span id="cb3-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb3-3"></span>
+<span id="cb3-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Features and target</span></span>
+<span id="cb3-5">flowers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(iris)</span>
+<span id="cb3-6">X <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> flowers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>Species)</span>
+<span id="cb3-7">y <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> flowers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(Species)</span>
+<span id="cb3-8"></span>
+<span id="cb3-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Hold back 20% of the rows for testing</span></span>
+<span id="cb3-10">split <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">train_test_split</span>(X, y, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test_size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb3-11">X_train <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_train</span>
+<span id="cb3-12">X_test  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_test</span>
+<span id="cb3-13">y_train <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_train</span>
+<span id="cb3-14">y_test  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_test</span>
+<span id="cb3-15"></span>
+<span id="cb3-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Scale, reduce to two components, classify</span></span>
+<span id="cb3-17">model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> Pipeline<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb3-18">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">scale    =</span> StandardScaler<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(),</span>
+<span id="cb3-19">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">pca      =</span> PCA<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n_components =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>),</span>
+<span id="cb3-20">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">classify =</span> LogisticRegression<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>()</span>
+<span id="cb3-21">))</span>
+<span id="cb3-22"></span>
+<span id="cb3-23"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Five-fold cross-validation on the training rows</span></span>
+<span id="cb3-24"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cross_val_score</span>(model, X_train, y_train, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb3-25"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.9583333 0.9583333 0.8750000 0.9583333 0.8333333</span></span>
+<span id="cb3-26"></span>
+<span id="cb3-27"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Fit on all the training rows and score on the test rows</span></span>
+<span id="cb3-28">model<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X_train, y_train)</span>
+<span id="cb3-29">model<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">score</span>(X_test, y_test)</span>
+<span id="cb3-30"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.9</span></span>
+<span id="cb3-31"></span>
+<span id="cb3-32"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">confusion_matrix</span>(y_test, model<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">predict</span>(X_test))</span>
+<span id="cb3-33"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;             predicted</span></span>
+<span id="cb3-34"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; actual       setosa versicolor virginica</span></span>
+<span id="cb3-35"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   setosa         10          0         0</span></span>
+<span id="cb3-36"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   versicolor      0          7         2</span></span>
+<span id="cb3-37"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   virginica       0          1        10</span></span>
+<span id="cb3-38"></span>
+<span id="cb3-39"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Tune the number of components</span></span>
+<span id="cb3-40">search <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> GridSearchCV<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(model, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">pca__n_components =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb3-41">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X_train, y_train)</span>
+<span id="cb3-42">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_params_</span>
+<span id="cb3-43"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $pca__n_components</span></span>
+<span id="cb3-44"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 3</span></span>
+<span id="cb3-45">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_score_</span>
+<span id="cb3-46"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.9583333</span></span>
+<span id="cb3-47">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">score</span>(X_test, y_test)</span>
+<span id="cb3-48"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 1</span></span></code></pre></div></div>
+</section>
+<section id="what-differs-and-what-doesnt" class="level3">
+<h3 class="anchored" data-anchor-id="what-differs-and-what-doesnt">What differs, and what doesn’t</h3>
+<p>The code differs mainly in punctuation. <code>$new()</code> builds an object where Python calls the class, <code>$</code> replaces the dot, and the pipeline steps are a named list rather than a list of tuples. R has no way to unpack four results in one line, so <code>train_test_split()</code> returns a named list and the next four lines take its parts out. The data preparation is ordinary tidyverse code: sklearnR takes a tibble or data frame of features and a vector for the target, so <code>select()</code> and <code>pull()</code> do the job of <code>return_X_y=True</code>.</p>
+<p>The numbers don’t differ at all. <code>train_test_split()</code> with <code>random_state = 42</code> picks the same 30 test rows in both languages (R numbers them from 1, Python from 0), so the five fold scores, the test accuracy of 0.9 and the confusion matrix match exactly. In both, two versicolor flowers are taken for virginica and one virginica for versicolor. To tune a step inside a pipeline, you name the step, two underscores, then the argument, exactly as in scikit-learn, and both grid searches choose three components with the same cross-validated accuracy of 0.958.</p>
+<p>The perfect test score after tuning says more about how easy iris is than about the model, so don’t read much into it. I ran both blocks myself, with scikit-learn 1.10.0 and sklearnR 0.6.0, and copied the printed output into the comments.</p>
+</section>
+</section>
+<section id="a-mixed-data-frame-column-transformers" class="level2">
+<h2 class="anchored" data-anchor-id="a-mixed-data-frame-column-transformers">A mixed data frame: column transformers</h2>
+<p>Real data frames mix numbers and categories. scikit-learn handles them with a <code>ColumnTransformer</code>, which applies a different transformer to each group of columns. sklearnR has the same class, and it works on ordinary R data frames, choosing columns by name, position, pattern or type.</p>
+<p>The <code>CO2</code> data that ships with R records carbon dioxide uptake by grass plants from two places (<code>Type</code>: Quebec or Mississippi), half of them chilled (<code>Treatment</code>), at seven CO2 concentrations (<code>conc</code>). Two columns are factors and one is numeric. The code carries on from the iris example, with sklearnR and the tidyverse loaded.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">plants <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(CO2) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(Type, Treatment, conc, uptake)</span>
+<span id="cb4-2">X <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> plants <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>uptake)</span>
+<span id="cb4-3">y <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> plants <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(uptake)</span>
+<span id="cb4-4"></span>
+<span id="cb4-5">split <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">train_test_split</span>(X, y, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test_size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.25</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb4-6">X_train <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_train</span>
+<span id="cb4-7">X_test  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_test</span>
+<span id="cb4-8">y_train <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_train</span>
+<span id="cb4-9">y_test  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_test</span>
+<span id="cb4-10"></span>
+<span id="cb4-11">model <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> Pipeline<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb4-12">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">prep =</span> ColumnTransformer<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb4-13">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"text"</span>, OneHotEncoder<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">drop =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"first"</span>),</span>
+<span id="cb4-14">         <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">make_column_selector</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dtype_include =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"categorical"</span>)),</span>
+<span id="cb4-15">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"num"</span>, StandardScaler<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"conc"</span>)</span>
+<span id="cb4-16">  )),</span>
+<span id="cb4-17">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fit =</span> Ridge<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>()</span>
+<span id="cb4-18">))</span></code></pre></div></div>
+<p>Each entry in the list is a name, a transformer and the columns it applies to. <code>make_column_selector(dtype_include = "categorical")</code> picks the two factor columns, which are one-hot encoded with the first level dropped. <code>conc</code> is standardised. Because the column transformer is a step in the pipeline, each cross-validation fold fits its own encoder and scaler, and the test rows stay unseen.</p>
+<p>Now tune the ridge penalty over a grid from 0.01 to 1,000:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">search <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> GridSearchCV<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(model, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fit__alpha =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>)),</span>
+<span id="cb5-2">                           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>)</span>
+<span id="cb5-3">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X_train, y_train)</span>
+<span id="cb5-4"></span>
+<span id="cb5-5">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_params_<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>fit__alpha</span>
+<span id="cb5-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 1</span></span>
+<span id="cb5-7">search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">score</span>(X_test, y_test)   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># R-squared on the 21 test rows</span></span>
+<span id="cb5-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.6999935</span></span></code></pre></div></div>
+<p>A fitted grid search answers <code>autoplot()</code>, which returns an ordinary ggplot, so you can restyle it with <code>+</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(search) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#0B5CAB"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ridge on the CO2 data: cross-validated R-squared by penalty"</span>,</span>
+<span id="cb6-4">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"alpha (log scale)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mean R-squared over 5 folds"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">base_size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">13</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="ridge_alpha.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Cross-validated R-squared for each ridge penalty. The bars show one standard deviation across the five folds."><img src="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/ridge_alpha.png" class="img-fluid figure-img" alt="Line chart of mean cross-validated R-squared against the ridge penalty alpha on a log scale. The score stays near 0.60 from alpha 0.01 to about 3, then falls steadily to about -0.09 at alpha 1000. Vertical bars show one standard deviation across folds."></a></p>
+<figcaption>Cross-validated R-squared for each ridge penalty. The bars show one standard deviation across the five folds.</figcaption>
+</figure>
+</div>
+<p>The curve is flat up to an alpha of about 3 and then falls, as the penalty shrinks the coefficients towards zero and the model stops fitting the data. The plot picks a log scale on its own because the grid spans five orders of magnitude.</p>
+<section id="read-the-fitted-model-with-rs-own-tools" class="level3">
+<h3 class="anchored" data-anchor-id="read-the-fitted-model-with-rs-own-tools">Read the fitted model with R’s own tools</h3>
+<p>The best pipeline keeps scikit-learn’s output feature names, and broom’s <code>tidy()</code> turns the fitted ridge model into a tibble:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">best <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> search<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_estimator_</span>
+<span id="cb7-2">best<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>steps_<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>prep<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">get_feature_names_out</span>()</span>
+<span id="cb7-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] "text__Type_Mississippi"  "text__Treatment_chilled" "num__conc"</span></span>
+<span id="cb7-4"></span>
+<span id="cb7-5">broom<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tidy</span>(best<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>steps_<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>fit)</span>
+<span id="cb7-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; # A tibble: 4 x 2</span></span>
+<span id="cb7-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   term                    estimate</span></span>
+<span id="cb7-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   &lt;chr&gt;                      &lt;dbl&gt;</span></span>
+<span id="cb7-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 (Intercept)                36.4</span></span>
+<span id="cb7-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2 text__Type_Mississippi    -11.4</span></span>
+<span id="cb7-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 3 text__Treatment_chilled    -6.19</span></span>
+<span id="cb7-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 4 num__conc                   4.82</span></span></code></pre></div></div>
+<p>Plants from Mississippi take up about 11 units less than plants from Quebec, and chilling costs about 6. <code>broom::tidy(search)</code> gives the whole grid as a tibble, <code>broom::glance(search)</code> gives a one-row summary, and <code>predict(search, X_test)</code> works as it does for any R model.</p>
+</section>
+<section id="swap-one-step" class="level3">
+<h3 class="anchored" data-anchor-id="swap-one-step">Swap one step</h3>
+<p>An R-squared of 0.70 leaves room, because uptake rises steeply at low concentrations and then levels off, which a straight line can’t follow. In a pipeline, trying a different model means replacing one step. <code>$clone()</code> gives an unfitted copy, and <code>$set_params()</code> replaces the step by name:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1">boost <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> model<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">clone</span>()</span>
+<span id="cb8-2">boost<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set_params</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fit =</span> GradientBoostingRegressor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>))</span>
+<span id="cb8-3"></span>
+<span id="cb8-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cross_val_score</span>(boost, X_train, y_train, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>()</span>
+<span id="cb8-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.8431998</span></span>
+<span id="cb8-6"></span>
+<span id="cb8-7">boost<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X_train, y_train)</span>
+<span id="cb8-8">boost<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">score</span>(X_test, y_test)</span>
+<span id="cb8-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.947718</span></span></code></pre></div></div>
+<p>Gradient boosting raises the cross-validated R-squared from 0.60 to 0.84 and the test R-squared from 0.70 to 0.95, because trees can follow the bend in the curve. The preprocessing didn’t change at all. For a tree model, <code>broom::tidy()</code> returns feature importances instead of coefficients; here <code>conc</code> carries about half of the importance.</p>
+</section>
+</section>
+<section id="key-features" class="level2">
+<h2 class="anchored" data-anchor-id="key-features">Key features</h2>
+<p>What sklearnR 0.6.0 covers, from its own description and NEWS:</p>
+<ul>
+<li><strong>Supervised models from sections 1.1 to 1.17 of scikit-learn’s user guide.</strong> Linear, penalised, robust, least angle and stochastic gradient models and their cross-validated versions, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, AdaBoost, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks.</li>
+<li><strong>Unsupervised models from sections 2.1 to 2.9.</strong> Gaussian mixtures, manifold learning (Isomap, t-SNE, MDS and more), clustering (k-means, DBSCAN, OPTICS, HDBSCAN, Birch, spectral and hierarchical), biclustering, matrix decomposition, covariance estimation, outlier detection, kernel density and restricted Boltzmann machines.</li>
+<li><strong>Preprocessing, pipelines and model selection.</strong> <code>StandardScaler</code>, <code>SimpleImputer</code>, <code>OneHotEncoder</code>, <code>PCA</code>, <code>ColumnTransformer</code> with <code>make_column_selector()</code>, <code>Pipeline</code>, <code>train_test_split()</code>, <code>KFold</code>, <code>StratifiedKFold</code>, <code>cross_val_score()</code> and <code>GridSearchCV</code>, plus the usual metrics and <code>classification_report()</code>.</li>
+<li><strong>Tested against scikit-learn.</strong> Seeded splits select the same rows, and deterministic estimators are compared with saved scikit-learn results in the test suite. Models that depend on random numbers, such as random forests and t-SNE, agree on average rather than exactly, because R’s random numbers differ; neural networks and SGD models with a whole-number <code>random_state</code> use NumPy’s random stream and give the same fit. The <a href="https://mubangansofu.com/sklearnR/articles/parity.html">parity article</a> lists the agreement component by component.</li>
+<li><strong>Works with R’s own tools.</strong> <code>predict()</code>, <code>as.data.frame()</code> for grid search results, <code>tidy()</code> and <code>glance()</code> (the generics that broom uses), and <code>autoplot()</code> from ggplot2 for grid searches, classification reports and fitted estimators.</li>
+<li><strong>Sparse input, sample weights and parallel tuning.</strong> Sparse matrices from the Matrix package are accepted wherever a numeric matrix is (they are made dense inside, so memory use is that of the dense data). <code>sample_weight</code> works in <code>$fit()</code> for linear regression, ridge and the tree models, and in <code>$score()</code> for every classifier and regressor. <code>n_jobs</code> in <code>GridSearchCV</code> and <code>cross_val_score()</code> runs folds in forked processes, which means one process on Windows.</li>
+<li><strong>Trees in compiled code.</strong> Since 0.5.1, decision trees, extra trees and the trees inside gradient boosting and AdaBoost are grown in C++ through Rcpp, with identical results to the earlier R code. The timings in the package’s NEWS file show fits between 10 and 98 times faster on one core, for example 108 seconds down to 1.4 seconds for an extra trees regressor on 10,000 rows.</li>
+<li><strong>No Python.</strong> It is a single R package that imports randomForest and Rcpp, with e1071 needed only for support vector machines. GPL-3 licence.</li>
+</ul>
+</section>
+<section id="a-few-things-that-differ-from-idiomatic-r" class="level2">
+<h2 class="anchored" data-anchor-id="a-few-things-that-differ-from-idiomatic-r">A few things that differ from idiomatic R</h2>
+<p>sklearnR follows scikit-learn closely, so some habits from tidymodels or base R don’t apply:</p>
+<ul>
+<li><code>model$fit()</code> changes <code>model</code> in place. Call <code>model$clone()</code> when you want a fresh, unfitted copy, as in the boosting example.</li>
+<li>Features go in as <code>X</code> (a matrix or data frame) and the target as <code>y</code>, not as a formula.</li>
+<li>Columns must be the same, and in the same order, at prediction time. A <code>ColumnTransformer</code> finds columns by name, so it is the safer choice for data frames.</li>
+<li>A whole-number <code>cv</code> does not shuffle. For sorted rows, pass <code>KFold$new(5, shuffle = TRUE, random_state = 42)</code>.</li>
+</ul>
+<p>It isn’t meant to replace tidymodels or mlr3. It suits people who move between Python and R, who want to port or check a scikit-learn pipeline in pure R, or who teach machine learning in both languages and want the code to look the same. The package README has a <a href="https://github.com/RProDigest/sklearnR#how-sklearnr-relates-to-tidymodels-and-mlr3">comparison with tidymodels and mlr3</a>.</p>
+</section>
+<section id="go-further" class="level2">
+<h2 class="anchored" data-anchor-id="go-further">Go further</h2>
+<ul>
+<li>The <a href="https://mubangansofu.com/sklearnR/">sklearnR site</a> has the full function reference.</li>
+<li><a href="https://mubangansofu.com/sklearnR/articles/getting-started.html">Getting started with sklearnR</a> and <a href="https://mubangansofu.com/sklearnR/articles/tuning.html">Missing values, categories and tuning</a> are the package’s two tutorials.</li>
+<li>The source and the NEWS file are on <a href="https://github.com/RProDigest/sklearnR">GitHub</a>. If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>R</category>
+  <category>machine learning</category>
+  <category>sklearnR</category>
+  <guid>https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/</guid>
+  <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/sklearnr-logo.png" medium="image" type="image/png" height="167" width="144"/>
+</item>
 <item>
   <title>Which cell first? Ranking trouble with dplyr</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
@@ -1133,7 +1941,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." data-fig-align="center">
+<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-util-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-util-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Busy-hour resource block use per cell, simulated data. The dashed line marks 80%."><img src="https://mubangansofu.com/blog/2026-12-tidy-counter-export/index_files/figure-html/fig-util-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." width="1280"></a>
@@ -4918,7 +5726,7 @@ background-color: null;
 font-style: inherit;">"plot"</span>)</span>
 <span id="cb4-4">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten.">
+<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
@@ -4939,7 +5747,7 @@ font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one.">
+<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
