@@ -1,0 +1,32 @@
+```{=html}
+<%
+const groups = [];
+for (const item of items) {
+  let g = groups.find(x => x.topic === item.topic);
+  if (!g) { g = { topic: item.topic, order: item.order, books: [] }; groups.push(g); }
+  g.books.push(item);
+}
+groups.sort((a, b) => a.order - b.order);
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+%>
+<nav class="book-jump" aria-label="Book topics">
+<% for (const g of groups) { %><a href="#<%= slug(g.topic) %>"><%= g.topic %> <span class="n"><%= g.books.length %></span></a><% } %>
+</nav>
+<% for (const g of groups) { %>
+<section class="book-group" id="<%= slug(g.topic) %>">
+<h2 class="anchored"><%= g.topic %></h2>
+<div class="cards books">
+<% for (const b of g.books) { %>
+<article class="card-p book">
+  <div class="body">
+    <h3><%= b.title %></h3>
+    <div class="author"><%= b.author %></div>
+    <p><%= b.description %></p>
+    <div class="links"><a href="<%- b.href %>" rel="noopener"><%= b.link || "Read free" %><span class="visually-hidden">: <%= b.title %></span></a></div>
+  </div>
+</article>
+<% } %>
+</div>
+</section>
+<% } %>
+```

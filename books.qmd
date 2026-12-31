@@ -1,0 +1,17 @@
+---
+title: "Books"
+description: "Free statistics, probability, R and machine learning books, each linked to its author's or publisher's own free edition."
+page-layout: full
+listing:
+  - id: books
+    contents: books.yml
+    template: assets/books.ejs
+    sort: false
+---
+
+Free books on statistics, probability, R, Python and machine learning. Each link goes to the author's or publisher's own free edition, online or as a PDF. My own books are on [Publications](publications.qmd#books).
+
+::: {#books}
+:::
+
+The list started from Gaurav Tiwari's [round-up of free statistics books](https://gauravtiwari.org/free-statistics-books/). The notes are mine.

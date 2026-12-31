@@ -47,6 +47,8 @@ website:
         href: projects.qmd
       - text: Publications
         href: publications.qmd
+      - text: Books
+        href: books.qmd
       - text: About
         href: about.qmd
       - text: Contact

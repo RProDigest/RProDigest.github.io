@@ -1,0 +1,583 @@
+# One entry per book. Fields: title, author, description (one line), href, link (button text), topic, order (topic order).
+# To add a book, copy an entry and change its fields.
+- title: OpenIntro Statistics
+  author: David Diez, Mine Çetinkaya-Rundel and Christopher Barr
+  description: 'A widely used first course: data, probability, inference and regression, with lots of exercises.'
+  href: https://www.openintro.org/book/os/
+  link: Free PDF
+  topic: Introductory statistics
+  order: 0
+- title: Introduction to Modern Statistics
+  author: Mine Çetinkaya-Rundel and Johanna Hardin
+  description: A first course built around simulation and randomisation before the classical formulas.
+  href: https://openintro-ims.netlify.app/
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Introductory Statistics 2e
+  author: OpenStax
+  description: A peer-reviewed college textbook covering the standard one-semester syllabus.
+  href: https://openstax.org/details/books/introductory-statistics-2e
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Statistics
+  author: OpenStax
+  description: An accessible introduction written for high school and early college students.
+  href: https://openstax.org/details/books/statistics
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Advanced High School Statistics
+  author: OpenIntro
+  description: The OpenIntro material pitched at advanced high school courses.
+  href: https://www.openintro.org/book/ahss/
+  link: Free PDF
+  topic: Introductory statistics
+  order: 0
+- title: Introduction to Statistics (Online Statistics Education)
+  author: David M. Lane (project lead)
+  description: A public-domain online course with case studies and interactive demonstrations.
+  href: https://onlinestatbook.com/2/index.html
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Introduction to Statistical Thinking
+  author: Benjamin Yakir
+  description: An introduction that teaches statistical reasoning alongside R.
+  href: https://eleuven.github.io/statthink/
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Lies, Damned Lies, or Statistics
+  author: Jonathan A. Poritz
+  description: A short introductory text that stresses how to read and question statistical claims.
+  href: https://www.poritz.net/jonathan/share/ldlos/
+  link: Free PDF
+  topic: Introductory statistics
+  order: 0
+- title: Statistical Inference for Everyone
+  author: Brian Blais
+  description: An introduction to inference taught from a Bayesian starting point.
+  href: https://github.com/bblais/Statistical-Inference-for-Everyone
+  link: Free PDF
+  topic: Introductory statistics
+  order: 0
+- title: Mostly Harmless Elementary Statistics
+  author: Rachel L. Webb
+  description: An elementary statistics text with a formula packet, aimed at first-year students.
+  href: https://mostlyharmlessstat.wixsite.com/webpage/mostly-harmless-elementary-statistics
+  link: Free PDF
+  topic: Introductory statistics
+  order: 0
+- title: Significant Statistics
+  author: John Morgan Russell
+  description: An open introductory text adapted from several well-known open books.
+  href: https://pressbooks.lib.vt.edu/significantstatistics
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Introductory Statistics
+  author: Douglas Shafer and Zhiyi Zhang
+  description: A clear, traditional first course in descriptive statistics, probability and testing.
+  href: https://saylordotorg.github.io/text_introductory-statistics/
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Statistical Thinking for the 21st Century
+  author: Russell A. Poldrack
+  description: A modern introduction that mixes classical and Bayesian ideas with reproducible practice.
+  href: https://statsthinking21.github.io/statsthinking21-core-site/
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Introductory Statistics with Randomization and Simulation
+  author: David Diez, Christopher Barr and Mine Çetinkaya-Rundel
+  description: OpenIntro's earlier simulation-first introduction to inference.
+  href: https://leanpub.com/isrs
+  link: Free on Leanpub
+  topic: Introductory statistics
+  order: 0
+- title: Statistics Done Wrong
+  author: Alex Reinhart
+  description: A short, readable guide to the most common mistakes in published statistics.
+  href: https://www.statisticsdonewrong.com/
+  link: Read free
+  topic: Introductory statistics
+  order: 0
+- title: Learning Statistics with R
+  author: Danielle Navarro
+  description: A friendly introduction to statistics for psychology students, taught in R.
+  href: https://learningstatisticswithr.com/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Statistical Inference via Data Science (ModernDive), 2nd edition
+  author: Chester Ismay, Albert Y. Kim and others
+  description: Inference with the tidyverse and the infer package, from data wrangling to regression.
+  href: https://moderndive.com/v2/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: R for Data Science, 2nd edition
+  author: Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund
+  description: The standard guide to importing, tidying, transforming and visualising data in R.
+  href: https://r4ds.hadley.nz/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Intermediate Statistics with R
+  author: Mark C. Greenwood
+  description: A second course on ANOVA, regression and model building, with R throughout.
+  href: https://scholarworks.montana.edu/items/8d0ebbc9-147f-498b-8c9f-f1735d8e74cf
+  link: Free PDF
+  topic: Statistics with R and Python
+  order: 1
+- title: Think Stats, 3rd edition
+  author: Allen B. Downey
+  description: Exploratory data analysis and statistics in Python with pandas, as notebooks.
+  href: https://allendowney.github.io/ThinkStats/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Python for Introductory Statistics
+  author: Simon Aman
+  description: A companion that shows how to do first-course statistics in Python.
+  href: https://saman2ccc.github.io/PythonForStat/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Computational and Inferential Thinking
+  author: Ani Adhikari, John DeNero and David Wagner
+  description: 'The textbook for Berkeley''s Data 8 course: inference through computation in Python.'
+  href: https://inferentialthinking.com/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: R Programming for Data Science
+  author: Roger D. Peng
+  description: The core of the R language for people doing data analysis.
+  href: https://bookdown.org/rdpeng/rprogdatascience/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Exploratory Data Analysis with R
+  author: Roger D. Peng
+  description: Plotting and summary techniques for getting to know a data set in R.
+  href: https://bookdown.org/rdpeng/exdata/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Report Writing for Data Science in R
+  author: Roger D. Peng
+  description: How to write reproducible analysis reports with R Markdown.
+  href: https://leanpub.com/reportwriting
+  link: Free on Leanpub
+  topic: Statistics with R and Python
+  order: 1
+- title: Hands-On Programming with R
+  author: Garrett Grolemund
+  description: Learn R programming by building small projects such as dice and a slot machine.
+  href: https://rstudio-education.github.io/hopr/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Fundamentals of Data Visualization
+  author: Claus O. Wilke
+  description: Practical principles for making figures that are clear, honest and good to look at.
+  href: https://clauswilke.com/dataviz/
+  link: Read free
+  topic: Statistics with R and Python
+  order: 1
+- title: Introduction to Probability
+  author: Charles M. Grinstead and J. Laurie Snell
+  description: A classic undergraduate probability text, free under the GNU licence.
+  href: https://math.dartmouth.edu/~prob/prob/
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: Introduction to Probability
+  author: Joseph K. Blitzstein and Jessica Hwang
+  description: The text behind Harvard's Stat 110, known for its stories and intuition.
+  href: https://probabilitybook.net/
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: Introduction to Probability for Data Science
+  author: Stanley H. Chan
+  description: Probability with the linear algebra and estimation that data science needs.
+  href: https://probability4datascience.com/
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: Introduction to Probability, Statistics, and Random Processes
+  author: Hossein Pishro-Nik
+  description: An engineering-oriented course that runs through to random processes.
+  href: https://www.probabilitycourse.com/
+  link: Read free
+  topic: Probability
+  order: 2
+- title: Random
+  author: Kyle Siegrist
+  description: A large online collection on probability and stochastic processes, with interactive apps.
+  href: https://www.randomservices.org/random/
+  link: Read free
+  topic: Probability
+  order: 2
+- title: Probability and Statistics for Data Science
+  author: Carlos Fernandez-Granda
+  description: Probability and statistics taught through data science examples.
+  href: https://ps4ds.net/
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: 'Probability: Theory and Examples'
+  author: Rick Durrett
+  description: A graduate text on measure-theoretic probability.
+  href: https://sites.math.duke.edu/~rtd/PTE/pte.html
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: High-Dimensional Probability
+  author: Roman Vershynin
+  description: Concentration and random matrices, with uses in data science.
+  href: https://webapps.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html
+  link: Free PDF
+  topic: Probability
+  order: 2
+- title: Probability in Electrical Engineering and Computer Science
+  author: Jean Walrand
+  description: Probability taught through applications such as networks, coding and machine learning.
+  href: https://library.oapen.org/handle/20.500.12657/50016
+  link: Open access
+  topic: Probability
+  order: 2
+- title: Regression and Other Stories
+  author: Andrew Gelman, Jennifer Hill and Aki Vehtari
+  description: Applied regression and causal inference with real examples and R code.
+  href: https://avehtari.github.io/ROS-Examples/
+  link: Free PDF
+  topic: Regression and modelling
+  order: 3
+- title: Beyond Multiple Linear Regression
+  author: Paul Roback and Julie Legler
+  description: Generalised linear and multilevel models in R.
+  href: https://bookdown.org/roback/bookdown-BeyondMLR/
+  link: Read free
+  topic: Regression and modelling
+  order: 3
+- title: Linear Regression Using R
+  author: David J. Lilja
+  description: A short, practical introduction to building linear models in R.
+  href: https://open.umn.edu/opentextbooks/textbooks/linear-regression-using-r-an-introduction-to-data-modeling
+  link: Read free
+  topic: Regression and modelling
+  order: 3
+- title: Statistical Modeling
+  author: Lawrence M. Leemis
+  description: An open text on building and checking statistical models.
+  href: https://viva.pressbooks.pub/statisticalmodelingleemis/
+  link: Read free
+  topic: Regression and modelling
+  order: 3
+- title: 'Forecasting: Principles and Practice, 3rd edition'
+  author: Rob J. Hyndman and George Athanasopoulos
+  description: Time series forecasting with the fable packages in R.
+  href: https://otexts.com/fpp3/
+  link: Read free
+  topic: Regression and modelling
+  order: 3
+- title: Statistics for Ecologists
+  author: John Fieberg
+  description: Regression, mixed models and Bayesian methods for ecological data, in R.
+  href: https://fw8051statistics4ecologists.netlify.app/
+  link: Read free
+  topic: Regression and modelling
+  order: 3
+- title: Regression Models for Data Science in R
+  author: Brian Caffo
+  description: A short guide to linear and generalised linear models in R.
+  href: https://leanpub.com/regmods
+  link: Free on Leanpub
+  topic: Regression and modelling
+  order: 3
+- title: Advanced Linear Models for Data Science
+  author: Brian Caffo
+  description: The linear algebra and theory behind linear models.
+  href: https://leanpub.com/lm
+  link: Free on Leanpub
+  topic: Regression and modelling
+  order: 3
+- title: The Truth About Linear Regression
+  author: Cosma Rohilla Shalizi
+  description: Course notes on what linear regression can and cannot tell you.
+  href: https://www.stat.cmu.edu/~cshalizi/TALR/
+  link: Free PDF
+  topic: Regression and modelling
+  order: 3
+- title: Advanced Data Analysis from an Elementary Point of View
+  author: Cosma Rohilla Shalizi
+  description: Nonparametric smoothing, simulation, causal inference and more, at an undergraduate level.
+  href: https://www.stat.cmu.edu/~cshalizi/ADAfaEPoV/
+  link: Free PDF
+  topic: Regression and modelling
+  order: 3
+- title: Bayes Rules!
+  author: Alicia A. Johnson, Miles Q. Ott and Mine Dogucu
+  description: An approachable introduction to Bayesian modelling in R.
+  href: https://www.bayesrulesbook.com/
+  link: Read free
+  topic: Bayesian statistics
+  order: 4
+- title: Think Bayes, 2nd edition
+  author: Allen B. Downey
+  description: Bayesian statistics through Python code rather than heavy mathematics.
+  href: https://allendowney.github.io/ThinkBayes2/
+  link: Read free
+  topic: Bayesian statistics
+  order: 4
+- title: Bayesian Methods for Hackers
+  author: Cameron Davidson-Pilon
+  description: Probabilistic programming in Python, written as Jupyter notebooks.
+  href: https://github.com/CamDavidsonPilon/Probabilistic-Programming-and-Bayesian-Methods-for-Hackers
+  link: Read free
+  topic: Bayesian statistics
+  order: 4
+- title: Bayesian Data Analysis, 3rd edition
+  author: Andrew Gelman and co-authors
+  description: The standard graduate reference on applied Bayesian analysis.
+  href: https://sites.stat.columbia.edu/gelman/book/
+  link: Free PDF
+  topic: Bayesian statistics
+  order: 4
+- title: The Effect
+  author: Nick Huntington-Klein
+  description: Research design and causality explained in plain language, with code.
+  href: https://theeffectbook.net/
+  link: Read free
+  topic: Causal inference
+  order: 5
+- title: 'Causal Inference: The Mixtape (The Remix)'
+  author: Scott Cunningham
+  description: Causal methods from economics, with examples in R and Stata.
+  href: https://mixtape.scunning.com/
+  link: Read free
+  topic: Causal inference
+  order: 5
+- title: 'Causal Inference: What If'
+  author: Miguel A. Hernán and James M. Robins
+  description: A thorough treatment of causal inference from epidemiology.
+  href: https://miguelhernan.org/whatifbook
+  link: Free PDF
+  topic: Causal inference
+  order: 5
+- title: An Introduction to Statistical Learning
+  author: Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani and others
+  description: The accessible starting point for statistical learning, with R and Python editions.
+  href: https://www.statlearning.com/
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: The Elements of Statistical Learning
+  author: Trevor Hastie, Robert Tibshirani and Jerome Friedman
+  description: The deeper, more mathematical companion to ISL.
+  href: https://hastie.su.domains/ElemStatLearn/
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Principles of Data Science
+  author: OpenStax
+  description: An introductory data science textbook covering the full workflow.
+  href: https://openstax.org/details/books/principles-data-science
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Patterns, Predictions, and Actions
+  author: Moritz Hardt and Benjamin Recht
+  description: Machine learning foundations through to causality and decision making.
+  href: https://mlstory.org/
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Probabilistic Machine Learning
+  author: Kevin P. Murphy
+  description: A two-volume reference on machine learning from a probabilistic view.
+  href: https://probml.github.io/pml-book/
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Information Theory, Inference and Learning Algorithms
+  author: David J. C. MacKay
+  description: A classic that links information theory, coding and machine learning.
+  href: https://www.inference.org.uk/itprnn/book.html
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: The Elements of Data Analytic Style
+  author: Jeff Leek
+  description: A short guide to doing and presenting a data analysis well.
+  href: https://leanpub.com/datastyle
+  link: Free on Leanpub
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Statistical Inference for Data Science
+  author: Brian Caffo
+  description: A brief course on the core ideas of statistical inference.
+  href: https://leanpub.com/LittleInferenceBook
+  link: Free on Leanpub
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Interpretable Machine Learning, 3rd edition
+  author: Christoph Molnar
+  description: Methods for explaining what machine learning models do.
+  href: https://christophm.github.io/interpretable-ml-book/
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Understanding Deep Learning
+  author: Simon J. D. Prince
+  description: A clear, well-illustrated modern text on deep learning.
+  href: https://udlbook.github.io/udlbook/
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Deep Learning
+  author: Ian Goodfellow, Yoshua Bengio and Aaron Courville
+  description: The foundational textbook on deep learning.
+  href: https://www.deeplearningbook.org/
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Dive into Deep Learning
+  author: Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola
+  description: An interactive deep learning book with runnable code.
+  href: https://d2l.ai/
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Automated Machine Learning
+  author: Frank Hutter, Lars Kotthoff and Joaquin Vanschoren (editors)
+  description: Methods and systems for tuning and building models automatically.
+  href: https://library.oapen.org/handle/20.500.12657/23012
+  link: Open access
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Answering Questions with Data
+  author: Matthew J. C. Crump and co-authors
+  description: Introductory statistics for psychology students, with R labs.
+  href: https://www.crumplab.com/statistics/
+  link: Read free
+  topic: Psychology and social science
+  order: 7
+- title: Learning Statistics with jamovi
+  author: Danielle Navarro and David Foxcroft
+  description: The Learning Statistics book adapted for the jamovi point-and-click program.
+  href: https://www.openbookpublishers.com/books/10.11647/obp.0333
+  link: Open access
+  topic: Psychology and social science
+  order: 7
+- title: Introduction to Applied Statistics for Psychology Students
+  author: Gordon E. Sarty
+  description: An open text for a first statistics course in psychology.
+  href: https://openpress.usask.ca/introtoappliedstatsforpsych/
+  link: Read free
+  topic: Psychology and social science
+  order: 7
+- title: Statistics with JASP
+  author: Rebecca Denniss and Stanislava Naneva
+  description: A practical guide to running common analyses in JASP.
+  href: https://sheffield.pressbooks.pub/help4jasp/
+  link: Read free
+  topic: Psychology and social science
+  order: 7
+- title: Basic Statistics Using R for Crime Analysis
+  author: Jaeyong Choi
+  description: Introductory statistics in R, aimed at future crime analysts.
+  href: https://paadopt.org/bookshelf/basic-statistics-using-r-for-crime-analysis/
+  link: Read free
+  topic: Psychology and social science
+  order: 7
+- title: Introductory Business Statistics 2e
+  author: OpenStax
+  description: A first statistics course with business and economics examples.
+  href: https://openstax.org/details/books/introductory-business-statistics-2e
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: Introductory Business Statistics with Interactive Spreadsheets
+  author: Mohammad Mahbobi and Thomas K. Tiemann
+  description: Business statistics taught with spreadsheets you can work through.
+  href: https://opentextbc.ca/introductorybusinessstatistics/
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: An Intuitive, Interactive Introduction to Biostatistics
+  author: Caitlin Ward and Collin Nolte
+  description: An introduction to biostatistics with interactive examples.
+  href: https://collinn.github.io/sbi/
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: Big Data for Epidemiology
+  author: Tiffany B. Kindratt
+  description: Working with large public health data sets for epidemiology.
+  href: https://uta.pressbooks.pub/bigdataforepidemiology/
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: Handbook of Biological Statistics
+  author: John H. McDonald
+  description: A practical guide to choosing and running the right test for biological data.
+  href: https://www.biostathandbook.com/
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: Fundamentals of Clinical Data Science
+  author: Pieter Kubben, Michel Dumontier and Andre Dekker (editors)
+  description: Data science methods and their use in clinical settings.
+  href: https://library.oapen.org/handle/20.500.12657/22918
+  link: Open access
+  topic: Business, health and engineering
+  order: 8
+- title: Experimental Design for Data Science and Engineering
+  author: V. Roshan Joseph
+  description: Designing experiments and computer experiments for data science and engineering.
+  href: https://www.taylorfrancis.com/books/oa-mono/10.1201/9781003661535/experimental-design-data-science-engineering-roshan-joseph
+  link: Open access
+  topic: Business, health and engineering
+  order: 8
+- title: NIST/SEMATECH e-Handbook of Statistical Methods
+  author: NIST and SEMATECH
+  description: A practical reference for engineers on statistical methods and process control.
+  href: https://www.itl.nist.gov/div898/handbook/
+  link: Read free
+  topic: Business, health and engineering
+  order: 8
+- title: A Philosophical Essay on Probabilities
+  author: Pierre-Simon Laplace
+  description: Laplace's own account of probability and its uses, from 1814.
+  href: https://www.gutenberg.org/ebooks/58881
+  link: Project Gutenberg
+  topic: Classics
+  order: 9
+- title: An Investigation of the Laws of Thought
+  author: George Boole
+  description: Boole's 1854 work that founded the algebra of logic and touched on probability.
+  href: https://www.gutenberg.org/ebooks/15114
+  link: Project Gutenberg
+  topic: Classics
+  order: 9
+- title: The Logic of Chance
+  author: John Venn
+  description: Venn's case for the frequency view of probability.
+  href: https://www.gutenberg.org/ebooks/57359
+  link: Project Gutenberg
+  topic: Classics
+  order: 9
+- title: A Treatise on Probability
+  author: John Maynard Keynes
+  description: Keynes's 1921 study of probability as a logical relation.
+  href: https://www.gutenberg.org/ebooks/32625
+  link: Project Gutenberg
+  topic: Classics
+  order: 9
