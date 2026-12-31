@@ -588,3 +588,486 @@
   link: Project Gutenberg
   topic: Classics
   order: 9
+- title: 'Artificial Intelligence: Foundations of Computational Agents, 3rd edition'
+  author: David L. Poole and Alan K. Mackworth
+  description: A broad AI textbook, from search and reasoning to learning and planning.
+  href: https://artint.info/3e/html/ArtInt3e.html
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: The Little Book of Deep Learning
+  author: François Fleuret
+  description: A compact tour of deep learning, formatted to read on a phone.
+  href: https://fleuret.org/francois/lbdl.html
+  link: Free PDF
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Natural Language Processing with Python
+  author: Steven Bird, Ewan Klein and Edward Loper
+  description: Working with text in Python using the NLTK toolkit.
+  href: https://www.nltk.org/book/
+  link: Read free
+  topic: Statistical learning and machine learning
+  order: 6
+- title: Introduction to Computer Science
+  author: OpenStax
+  description: A first course covering how computers, programs and networks work.
+  href: https://openstax.org/details/books/introduction-computer-science
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Structure and Interpretation of Computer Programs
+  author: Harold Abelson and Gerald Jay Sussman
+  description: The MIT classic on abstraction and program design, taught in Scheme.
+  href: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: How to Design Programs, 2nd edition
+  author: Matthias Felleisen and co-authors
+  description: A step-by-step method for designing programs, from data to functions.
+  href: https://htdp.org/2024-11-6/Book/index.html
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Patterns for Beginning Programmers
+  author: David Bernstein
+  description: Common programming patterns explained for people learning to code.
+  href: https://pressbooks.lib.jmu.edu/programmingpatterns/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Automate the Boring Stuff with Python
+  author: Al Sweigart
+  description: Practical Python for everyday tasks such as files, spreadsheets and web pages.
+  href: https://automatetheboringstuff.com/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Introduction to Python Programming
+  author: OpenStax
+  description: A first programming course in Python for college students.
+  href: https://openstax.org/details/books/introduction-python-programming
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Think Python, 3rd edition
+  author: Allen B. Downey
+  description: Programming and computer science ideas taught through Python notebooks.
+  href: https://allendowney.github.io/ThinkPython/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Python for Everybody
+  author: Charles R. Severance
+  description: A gentle introduction to Python and working with data.
+  href: https://www.py4e.com/book
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: A Byte of Python
+  author: Swaroop C H
+  description: A short beginner's guide to Python.
+  href: https://python.swaroopch.com/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Introduction to Computer Programming with Python
+  author: Harris Wang
+  description: An open university textbook on programming fundamentals in Python.
+  href: https://read.aupress.ca/projects/introduction-to-computer-programming-with-python
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: 'Programming for Computations: Python'
+  author: Svein Linge and Hans Petter Langtangen
+  description: Python for numerical methods in science and engineering.
+  href: https://link.springer.com/book/10.1007/978-3-030-16877-3
+  link: Open access
+  topic: Programming and computer science basics
+  order: 10
+- title: The Hitchhiker's Guide to Python
+  author: Kenneth Reitz and Real Python
+  description: Best practice for setting up, writing and shipping Python code.
+  href: https://docs.python-guide.org/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Architecture Patterns with Python
+  author: Harry Percival and Bob Gregory
+  description: Domain-driven design, testing and clean architecture in Python applications.
+  href: https://www.cosmicpython.com/book/preface.html
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: 'How to Think Like a Computer Scientist: C++ Version'
+  author: Allen B. Downey
+  description: An introduction to programming and computer science in C++.
+  href: https://greenteapress.com/wp/think-c/
+  link: Free PDF
+  topic: Programming and computer science basics
+  order: 10
+- title: Introduction to Programming Using Java
+  author: David J. Eck
+  description: A long-running, thorough introduction to programming in Java.
+  href: https://math.hws.edu/javanotes/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Think Java, 2nd edition
+  author: Allen B. Downey and Chris Mayfield
+  description: A concise introduction to programming in Java.
+  href: https://greenteapress.com/wp/think-java-2e/
+  link: Free PDF
+  topic: Programming and computer science basics
+  order: 10
+- title: Java, Java, Java
+  author: Ralph Morelli and Ralph Walde
+  description: Object-oriented problem solving in Java.
+  href: https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Eloquent JavaScript, 4th edition
+  author: Marijn Haverbeke
+  description: JavaScript and programming, with exercises you can run in the browser.
+  href: https://eloquentjavascript.net/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: You Don't Know JS Yet
+  author: Kyle Simpson
+  description: A deep look at how JavaScript really works.
+  href: https://github.com/getify/You-Dont-Know-JS
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: TypeScript Deep Dive
+  author: Basarat Ali Syed
+  description: A practical guide to TypeScript and its type system.
+  href: https://basarat.gitbook.io/typescript
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Pharo by Example
+  author: Stéphane Ducasse and co-authors
+  description: Object-oriented programming in the Pharo Smalltalk environment.
+  href: https://books.pharo.org/updated-pharo-by-example/
+  link: Free PDF
+  topic: Programming and computer science basics
+  order: 10
+- title: 'Programming Languages: Application and Interpretation'
+  author: Shriram Krishnamurthi
+  description: How programming languages work, learned by building interpreters.
+  href: https://www.plai.org/
+  link: Read free
+  topic: Programming and computer science basics
+  order: 10
+- title: Algorithms
+  author: Jeff Erickson
+  description: Recursion, dynamic programming, graphs and more, from a well-known course.
+  href: https://jeffe.cs.illinois.edu/teaching/algorithms/
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Open Data Structures
+  author: Pat Morin
+  description: Classic data structures with their analysis and code.
+  href: https://opendatastructures.org/
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: An Open Guide to Data Structures and Algorithms
+  author: Paul W. Bible and Lucas Moser
+  description: An introductory text on data structures and algorithms.
+  href: https://pressbooks.palni.org/anopenguidetodatastructuresandalgorithms/
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Data Structures, Algorithms, and the Wisdom to Know the Difference
+  author: Bjorn Larson and Geetha Karuppasamy
+  description: Choosing the right data structure and algorithm for a problem.
+  href: https://open.library.okstate.edu/datastructures/
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Problem Solving with Algorithms and Data Structures using Python
+  author: Brad Miller and David Ranum
+  description: Interactive lessons on algorithms and data structures in Python.
+  href: https://runestone.academy/ns/books/published/pythonds3/index.html
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Think Data Structures
+  author: Allen B. Downey
+  description: Data structures in Java, built around a small search engine.
+  href: https://greenteapress.com/wp/think-data-structures/
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Mathematics for Computer Science
+  author: Eric Lehman, F. Thomson Leighton and Albert R. Meyer
+  description: Proofs, discrete structures and probability for computer scientists.
+  href: https://courses.csail.mit.edu/6.042/spring18/mcs.pdf
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: A Cool Brisk Walk Through Discrete Mathematics
+  author: Stephen Davies
+  description: A friendly introduction to the discrete maths behind computing.
+  href: https://stephendavies.org/brisk.pdf
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Foundations of Computation
+  author: Carol Critchlow and David Eck
+  description: Logic, sets, proofs and automata for computer science students.
+  href: https://math.hws.edu/FoundationsOfComputation/
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Delftse Foundations of Computation, 2nd edition
+  author: Stefan Hugtenburg and Neil Yorke-Smith
+  description: Logic and discrete maths for first-year computer science.
+  href: https://books.open.tudelft.nl/home/catalog/book/211
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Introduction to Theory of Computation
+  author: Anil Maheshwari and Michiel Smid
+  description: Automata, languages and computability.
+  href: https://cglab.ca/~michiel/TheoryOfComputation/
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Introduction to Theoretical Computer Science
+  author: Boaz Barak
+  description: Computation, complexity and randomness, from Harvard's course.
+  href: https://introtcs.org/public/index.html
+  link: Read free
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Models of Computation
+  author: John E. Savage
+  description: Models of computation and their complexity, from circuits to machines.
+  href: https://cs.brown.edu/people/jsavage/book/
+  link: Free PDF
+  topic: Algorithms and theory of computation
+  order: 11
+- title: Operating Systems and Middleware
+  author: Max Hailperin
+  description: How operating systems and middleware coordinate programs.
+  href: https://open.umn.edu/opentextbooks/textbooks/operating-systems-and-middleware-supporting-controlled-interaction
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: Think OS
+  author: Allen B. Downey
+  description: A short introduction to operating systems for programmers.
+  href: https://greenteapress.com/wp/think-os/
+  link: Free PDF
+  topic: Systems, networks and databases
+  order: 12
+- title: The Little Book of Semaphores
+  author: Allen B. Downey
+  description: Synchronisation puzzles and their solutions with semaphores.
+  href: https://greenteapress.com/wp/semaphores/
+  link: Free PDF
+  topic: Systems, networks and databases
+  order: 12
+- title: Introduction to MIPS Assembly Language Programming
+  author: Charles W. Kann III
+  description: Programming close to the hardware in MIPS assembly.
+  href: https://cupola.gettysburg.edu/oer/2/
+  link: Free PDF
+  topic: Systems, networks and databases
+  order: 12
+- title: The Linux Command Line
+  author: William Shotts
+  description: Learning the shell and command line from scratch.
+  href: https://linuxcommand.org/tlcl.php
+  link: Free PDF
+  topic: Systems, networks and databases
+  order: 12
+- title: Linux From Scratch
+  author: Gerard Beekmans and Bruce Dubbs
+  description: Building a working Linux system yourself from source code.
+  href: https://www.linuxfromscratch.org/lfs/view/stable/
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: Is Parallel Programming Hard, And, If So, What Can You Do About It?
+  author: Paul E. McKenney (editor)
+  description: Parallel and concurrent programming, from a Linux kernel developer.
+  href: https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html
+  link: Free PDF
+  topic: Systems, networks and databases
+  order: 12
+- title: An Introduction to Computer Networks
+  author: Peter L. Dordal
+  description: How networks and the internet protocols work.
+  href: https://intronetworks.cs.luc.edu/
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: High Performance Browser Networking
+  author: Ilya Grigorik
+  description: What web developers should know about networking and performance.
+  href: https://hpbn.co/
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: Database Design, 2nd edition
+  author: Adrienne Watt and Nelson Eng
+  description: Designing relational databases, from data models to normal forms.
+  href: https://opentextbc.ca/dbdesign01/
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: Readings in Database Systems
+  author: Peter Bailis, Joseph M. Hellerstein and Michael Stonebraker (editors)
+  description: Key database papers with commentary from leading researchers.
+  href: http://www.redbook.io/
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: Foundations of Information Systems
+  author: OpenStax
+  description: An introduction to information systems in organisations.
+  href: https://openstax.org/details/books/foundations-information-systems
+  link: Read free
+  topic: Systems, networks and databases
+  order: 12
+- title: 'Computer Systems Security: Planning for Success'
+  author: Ryan Tolboom
+  description: An introduction to computer and network security.
+  href: https://web.njit.edu/~rt494/security/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: The Joy of Cryptography
+  author: Mike Rosulek
+  description: Modern cryptography for undergraduates, built on clear definitions.
+  href: https://joyofcryptography.com/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Practical Cryptography for Developers
+  author: Svetlin Nakov
+  description: Hashes, encryption and signatures explained with code examples.
+  href: https://cryptobook.nakov.com/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Pro Git, 2nd edition
+  author: Scott Chacon and Ben Straub
+  description: The full guide to version control with Git.
+  href: https://git-scm.com/book/en/v2
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Software Engineering at Google
+  author: Titus Winters, Tom Manshreck and Hyrum Wright (editors)
+  description: How Google approaches code, teams and tools at scale.
+  href: https://abseil.io/resources/swe-book
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Site Reliability Engineering
+  author: Betsy Beyer and co-editors
+  description: How Google runs reliable production systems.
+  href: https://sre.google/sre-book/table-of-contents/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: The Architecture of Open Source Applications
+  author: Amy Brown and Greg Wilson (editors)
+  description: Developers explain how well-known open source projects are built.
+  href: https://aosabook.org/en/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Producing Open Source Software, 2nd edition
+  author: Karl Fogel
+  description: How to run a successful open source project.
+  href: https://producingoss.com/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Blueprints
+  author: Stephen Davies
+  description: Designing and describing larger software projects.
+  href: https://stephendavies.org/blue.pdf
+  link: Free PDF
+  topic: Software engineering and security
+  order: 13
+- title: Object-Oriented Reengineering Patterns
+  author: Serge Demeyer, Stéphane Ducasse and Oscar Nierstrasz
+  description: Patterns for understanding and improving legacy code.
+  href: https://www.oscar.nierstrasz.org/oorp/
+  link: Free PDF
+  topic: Software engineering and security
+  order: 13
+- title: Handbook of Software Engineering Methods
+  author: Lara Letaw
+  description: Practical methods for planning and building software.
+  href: https://open.oregonstate.education/setextbook/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: The Debian Administrator's Handbook
+  author: Raphaël Hertzog and Roland Mas
+  description: Installing and running Debian Linux systems.
+  href: https://debian-handbook.info/browse/stable/
+  link: Read free
+  topic: Software engineering and security
+  order: 13
+- title: Introduction to Computer Graphics
+  author: David J. Eck
+  description: Computer graphics with OpenGL and WebGL, with interactive demos.
+  href: https://math.hws.edu/graphicsbook/
+  link: Read free
+  topic: Graphics, games and robotics
+  order: 14
+- title: Ray Tracing in One Weekend
+  author: Peter Shirley, Trevor David Black and Steve Hollasch
+  description: Build a ray tracer from scratch in a short series.
+  href: https://raytracing.github.io/
+  link: Read free
+  topic: Graphics, games and robotics
+  order: 14
+- title: Physically Based Rendering, 4th edition
+  author: Matt Pharr, Wenzel Jakob and Greg Humphreys
+  description: The theory and code behind realistic image rendering.
+  href: https://pbr-book.org/4ed/contents
+  link: Read free
+  topic: Graphics, games and robotics
+  order: 14
+- title: The Nature of Code
+  author: Daniel Shiffman
+  description: Simulating natural systems with code, in JavaScript.
+  href: https://natureofcode.com/
+  link: Read free
+  topic: Graphics, games and robotics
+  order: 14
+- title: Introduction to Autonomous Robots
+  author: Nikolaus Correll and co-authors
+  description: Robot motion, sensing and planning for beginners.
+  href: https://open.umn.edu/opentextbooks/textbooks/introduction-to-autonomous-robots
+  link: Read free
+  topic: Graphics, games and robotics
+  order: 14
+- title: The Jargon File
+  author: Eric S. Raymond (editor)
+  description: A dictionary of hacker slang and culture.
+  href: https://www.gutenberg.org/ebooks/3008
+  link: Project Gutenberg
+  topic: History of computing
+  order: 15
+- title: Passages from the Life of a Philosopher
+  author: Charles Babbage
+  description: Babbage's memoir, including his calculating engines.
+  href: https://www.gutenberg.org/ebooks/57532
+  link: Project Gutenberg
+  topic: History of computing
+  order: 15
