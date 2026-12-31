@@ -1,0 +1,272 @@
+---
+title: "scikit-learn's workflow in native R: meet sklearnR"
+description: "sklearnR brings scikit-learn's estimators, pipelines and grid search to R with no Python installation. A side-by-side example in both languages, a mixed data frame with a column transformer, and the package's key features."
+date: 2026-12-31
+categories: [R, machine learning, sklearnR]
+image: sklearnr-logo.png
+image-alt: "The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict."
+engine: markdown
+---
+
+![](sklearnr-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict."}
+
+::: {.tldr}
+[The short version]{.lbl}
+sklearnR is my R package that brings scikit-learn's way of working to R: estimators with `$fit()` and `$predict()`, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same `random_state` selects the same rows and a deterministic model gives the same answer.
+:::
+
+A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, someone usually ends up maintaining a Conda environment and a reticulate bridge, or rewriting a pipeline in a different framework and hoping the numbers agree.
+
+[sklearnR](https://github.com/RProDigest/sklearnR) takes a third route. It reimplements scikit-learn's estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away. If you know R, you get a single, consistent interface to a very wide range of models.
+
+This post shows the same pipeline in both languages, then a more realistic example on a data frame with mixed column types, and ends with the package's key features.
+
+## Install
+
+sklearnR is on GitHub. Support vector machines also need the e1071 package. The examples below use the tidyverse for data handling and plots, and broom for `tidy()` and `glance()`, which the tidyverse installs.
+
+```r
+# install.packages("remotes")
+remotes::install_github("RProDigest/sklearnR")
+```
+
+## The same pipeline in Python and R
+
+Here is a small classification pipeline on the iris data: scale the four measurements, reduce them to two principal components, and fit a logistic regression. The two versions below follow the same steps in the same order, with the same variable names, so you can read them line for line.
+
+### Python, with scikit-learn
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
+
+# Features and target
+X, y = load_iris(return_X_y=True, as_frame=True)
+
+# Hold back 20% of the rows for testing
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Scale, reduce to two components, classify
+model = Pipeline([
+    ("scale", StandardScaler()),
+    ("pca", PCA(n_components=2)),
+    ("classify", LogisticRegression()),
+])
+
+# Five-fold cross-validation on the training rows
+print(cross_val_score(model, X_train, y_train, cv=5))
+#> [0.95833333 0.95833333 0.875      0.95833333 0.83333333]
+
+# Fit on all the training rows and score on the test rows
+model.fit(X_train, y_train)
+print(model.score(X_test, y_test))
+#> 0.9
+
+print(confusion_matrix(y_test, model.predict(X_test)))
+#> [[10  0  0]
+#>  [ 0  7  2]
+#>  [ 0  1 10]]
+
+# Tune the number of components
+search = GridSearchCV(model, {"pca__n_components": [1, 2, 3, 4]}, cv=5)
+search.fit(X_train, y_train)
+print(search.best_params_)
+#> {'pca__n_components': 3}
+print(search.best_score_)
+#> 0.9583333333333334
+print(search.score(X_test, y_test))
+#> 1.0
+```
+
+### R, with sklearnR
+
+```r
+library(sklearnR)
+library(tidyverse)
+
+# Features and target
+flowers <- as_tibble(iris)
+X <- flowers |> select(-Species)
+y <- flowers |> pull(Species)
+
+# Hold back 20% of the rows for testing
+split <- train_test_split(X, y, test_size = 0.2, random_state = 42)
+X_train <- split$X_train
+X_test  <- split$X_test
+y_train <- split$y_train
+y_test  <- split$y_test
+
+# Scale, reduce to two components, classify
+model <- Pipeline$new(list(
+  scale    = StandardScaler$new(),
+  pca      = PCA$new(n_components = 2),
+  classify = LogisticRegression$new()
+))
+
+# Five-fold cross-validation on the training rows
+cross_val_score(model, X_train, y_train, cv = 5)
+#> [1] 0.9583333 0.9583333 0.8750000 0.9583333 0.8333333
+
+# Fit on all the training rows and score on the test rows
+model$fit(X_train, y_train)
+model$score(X_test, y_test)
+#> [1] 0.9
+
+confusion_matrix(y_test, model$predict(X_test))
+#>             predicted
+#> actual       setosa versicolor virginica
+#>   setosa         10          0         0
+#>   versicolor      0          7         2
+#>   virginica       0          1        10
+
+# Tune the number of components
+search <- GridSearchCV$new(model, list(pca__n_components = 1:4), cv = 5)
+search$fit(X_train, y_train)
+search$best_params_
+#> $pca__n_components
+#> [1] 3
+search$best_score_
+#> [1] 0.9583333
+search$score(X_test, y_test)
+#> [1] 1
+```
+
+### What differs, and what doesn't
+
+The code differs mainly in punctuation. `$new()` builds an object where Python calls the class, `$` replaces the dot, and the pipeline steps are a named list rather than a list of tuples. R has no way to unpack four results in one line, so `train_test_split()` returns a named list and the next four lines take its parts out. The data preparation is ordinary tidyverse code: sklearnR takes a tibble or data frame of features and a vector for the target, so `select()` and `pull()` do the job of `return_X_y=True`.
+
+The numbers don't differ at all. `train_test_split()` with `random_state = 42` picks the same 30 test rows in both languages (R numbers them from 1, Python from 0), so the five fold scores, the test accuracy of 0.9 and the confusion matrix match exactly. In both, two versicolor flowers are taken for virginica and one virginica for versicolor. To tune a step inside a pipeline, you name the step, two underscores, then the argument, exactly as in scikit-learn, and both grid searches choose three components with the same cross-validated accuracy of 0.958.
+
+The perfect test score after tuning says more about how easy iris is than about the model, so don't read much into it. I ran both blocks myself, with scikit-learn 1.10.0 and sklearnR 0.6.0, and copied the printed output into the comments.
+
+## A mixed data frame: column transformers
+
+Real data frames mix numbers and categories. scikit-learn handles them with a `ColumnTransformer`, which applies a different transformer to each group of columns. sklearnR has the same class, and it works on ordinary R data frames, choosing columns by name, position, pattern or type.
+
+The `CO2` data that ships with R records carbon dioxide uptake by grass plants from two places (`Type`: Quebec or Mississippi), half of them chilled (`Treatment`), at seven CO2 concentrations (`conc`). Two columns are factors and one is numeric. The code carries on from the iris example, with sklearnR and the tidyverse loaded.
+
+```r
+plants <- as_tibble(CO2) |> select(Type, Treatment, conc, uptake)
+X <- plants |> select(-uptake)
+y <- plants |> pull(uptake)
+
+split <- train_test_split(X, y, test_size = 0.25, random_state = 42)
+X_train <- split$X_train
+X_test  <- split$X_test
+y_train <- split$y_train
+y_test  <- split$y_test
+
+model <- Pipeline$new(list(
+  prep = ColumnTransformer$new(list(
+    list("text", OneHotEncoder$new(drop = "first"),
+         make_column_selector(dtype_include = "categorical")),
+    list("num", StandardScaler$new(), "conc")
+  )),
+  fit = Ridge$new()
+))
+```
+
+Each entry in the list is a name, a transformer and the columns it applies to. `make_column_selector(dtype_include = "categorical")` picks the two factor columns, which are one-hot encoded with the first level dropped. `conc` is standardised. Because the column transformer is a step in the pipeline, each cross-validation fold fits its own encoder and scaler, and the test rows stay unseen.
+
+Now tune the ridge penalty over a grid from 0.01 to 1,000:
+
+```r
+search <- GridSearchCV$new(model, list(fit__alpha = 10^seq(-2, 3, by = 0.5)),
+                           cv = 5)
+search$fit(X_train, y_train)
+
+search$best_params_$fit__alpha
+#> [1] 1
+search$score(X_test, y_test)   # R-squared on the 21 test rows
+#> [1] 0.6999935
+```
+
+A fitted grid search answers `autoplot()`, which returns an ordinary ggplot, so you can restyle it with `+`:
+
+```r
+autoplot(search) +
+  scale_colour_manual(values = "#0B5CAB") +
+  labs(title = "Ridge on the CO2 data: cross-validated R-squared by penalty",
+       x = "alpha (log scale)", y = "mean R-squared over 5 folds") +
+  theme_minimal(base_size = 13)
+```
+
+![Cross-validated R-squared for each ridge penalty. The bars show one standard deviation across the five folds.](ridge_alpha.png){fig-alt="Line chart of mean cross-validated R-squared against the ridge penalty alpha on a log scale. The score stays near 0.60 from alpha 0.01 to about 3, then falls steadily to about -0.09 at alpha 1000. Vertical bars show one standard deviation across folds."}
+
+The curve is flat up to an alpha of about 3 and then falls, as the penalty shrinks the coefficients towards zero and the model stops fitting the data. The plot picks a log scale on its own because the grid spans five orders of magnitude.
+
+### Read the fitted model with R's own tools
+
+The best pipeline keeps scikit-learn's output feature names, and broom's `tidy()` turns the fitted ridge model into a tibble:
+
+```r
+best <- search$best_estimator_
+best$steps_$prep$get_feature_names_out()
+#> [1] "text__Type_Mississippi"  "text__Treatment_chilled" "num__conc"
+
+broom::tidy(best$steps_$fit)
+#> # A tibble: 4 x 2
+#>   term                    estimate
+#>   <chr>                      <dbl>
+#> 1 (Intercept)                36.4
+#> 2 text__Type_Mississippi    -11.4
+#> 3 text__Treatment_chilled    -6.19
+#> 4 num__conc                   4.82
+```
+
+Plants from Mississippi take up about 11 units less than plants from Quebec, and chilling costs about 6. `broom::tidy(search)` gives the whole grid as a tibble, `broom::glance(search)` gives a one-row summary, and `predict(search, X_test)` works as it does for any R model.
+
+### Swap one step
+
+An R-squared of 0.70 leaves room, because uptake rises steeply at low concentrations and then levels off, which a straight line can't follow. In a pipeline, trying a different model means replacing one step. `$clone()` gives an unfitted copy, and `$set_params()` replaces the step by name:
+
+```r
+boost <- model$clone()
+boost$set_params(fit = GradientBoostingRegressor$new(random_state = 0))
+
+cross_val_score(boost, X_train, y_train, cv = 5) |> mean()
+#> [1] 0.8431998
+
+boost$fit(X_train, y_train)
+boost$score(X_test, y_test)
+#> [1] 0.947718
+```
+
+Gradient boosting raises the cross-validated R-squared from 0.60 to 0.84 and the test R-squared from 0.70 to 0.95, because trees can follow the bend in the curve. The preprocessing didn't change at all. For a tree model, `broom::tidy()` returns feature importances instead of coefficients; here `conc` carries about half of the importance.
+
+## Key features
+
+What sklearnR 0.6.0 covers, from its own description and NEWS:
+
+- **Supervised models from sections 1.1 to 1.17 of scikit-learn's user guide.** Linear, penalised, robust, least angle and stochastic gradient models and their cross-validated versions, discriminant analysis, kernel ridge, support vector machines, nearest neighbours, Gaussian processes, cross decomposition, naive Bayes, decision trees, forests, gradient and histogram boosting, AdaBoost, bagging, voting and stacking, multiclass and multi-output wrappers, feature selection, semi-supervised learning, isotonic regression, calibration and neural networks.
+- **Unsupervised models from sections 2.1 to 2.9.** Gaussian mixtures, manifold learning (Isomap, t-SNE, MDS and more), clustering (k-means, DBSCAN, OPTICS, HDBSCAN, Birch, spectral and hierarchical), biclustering, matrix decomposition, covariance estimation, outlier detection, kernel density and restricted Boltzmann machines.
+- **Preprocessing, pipelines and model selection.** `StandardScaler`, `SimpleImputer`, `OneHotEncoder`, `PCA`, `ColumnTransformer` with `make_column_selector()`, `Pipeline`, `train_test_split()`, `KFold`, `StratifiedKFold`, `cross_val_score()` and `GridSearchCV`, plus the usual metrics and `classification_report()`.
+- **Tested against scikit-learn.** Seeded splits select the same rows, and deterministic estimators are compared with saved scikit-learn results in the test suite. Models that depend on random numbers, such as random forests and t-SNE, agree on average rather than exactly, because R's random numbers differ; neural networks and SGD models with a whole-number `random_state` use NumPy's random stream and give the same fit. The [parity article](https://mubangansofu.com/sklearnR/articles/parity.html) lists the agreement component by component.
+- **Works with R's own tools.** `predict()`, `as.data.frame()` for grid search results, `tidy()` and `glance()` (the generics that broom uses), and `autoplot()` from ggplot2 for grid searches, classification reports and fitted estimators.
+- **Sparse input, sample weights and parallel tuning.** Sparse matrices from the Matrix package are accepted wherever a numeric matrix is (they are made dense inside, so memory use is that of the dense data). `sample_weight` works in `$fit()` for linear regression, ridge and the tree models, and in `$score()` for every classifier and regressor. `n_jobs` in `GridSearchCV` and `cross_val_score()` runs folds in forked processes, which means one process on Windows.
+- **Trees in compiled code.** Since 0.5.1, decision trees, extra trees and the trees inside gradient boosting and AdaBoost are grown in C++ through Rcpp, with identical results to the earlier R code. The timings in the package's NEWS file show fits between 10 and 98 times faster on one core, for example 108 seconds down to 1.4 seconds for an extra trees regressor on 10,000 rows.
+- **No Python.** It is a single R package that imports randomForest and Rcpp, with e1071 needed only for support vector machines. GPL-3 licence.
+
+## A few things that differ from idiomatic R
+
+sklearnR follows scikit-learn closely, so some habits from tidymodels or base R don't apply:
+
+- `model$fit()` changes `model` in place. Call `model$clone()` when you want a fresh, unfitted copy, as in the boosting example.
+- Features go in as `X` (a matrix or data frame) and the target as `y`, not as a formula.
+- Columns must be the same, and in the same order, at prediction time. A `ColumnTransformer` finds columns by name, so it is the safer choice for data frames.
+- A whole-number `cv` does not shuffle. For sorted rows, pass `KFold$new(5, shuffle = TRUE, random_state = 42)`.
+
+It isn't meant to replace tidymodels or mlr3. It suits people who move between Python and R, who want to port or check a scikit-learn pipeline in pure R, or who teach machine learning in both languages and want the code to look the same. The package README has a [comparison with tidymodels and mlr3](https://github.com/RProDigest/sklearnR#how-sklearnr-relates-to-tidymodels-and-mlr3).
+
+## Go further
+
+- The [sklearnR site](https://mubangansofu.com/sklearnR/) has the full function reference.
+- [Getting started with sklearnR](https://mubangansofu.com/sklearnR/articles/getting-started.html) and [Missing values, categories and tuning](https://mubangansofu.com/sklearnR/articles/tuning.html) are the package's two tutorials.
+- The source and the NEWS file are on [GitHub](https://github.com/RProDigest/sklearnR). If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.
