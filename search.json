@@ -193,7 +193,7 @@
     "href": "blog/2026-12-sklearnr-scikit-learn-in-r/index.html#go-further",
     "title": "scikit-learn’s workflow in native R: meet sklearnR",
     "section": "Go further",
-    "text": "Go further\n\nThe sklearnR site has the full function reference.\nGetting started with sklearnR and Missing values, categories and tuning are the package’s two tutorials.\nThe source and the NEWS file are on GitHub. If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.\n\n\nComing soon: the book\n\nMachine Learning in R from A to Z: A practical guide to sklearnR and the tidyverse is my book built on sklearnR, and it’s coming soon."
+    "text": "Go further\n\nThe sklearnR site has the full function reference.\nGetting started with sklearnR and Missing values, categories and tuning are the package’s two tutorials.\nThe source and the NEWS file are on GitHub. If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.\n\n\nComing in 2027: the book\n\nMachine Learning in R from A to Z: A practical guide to sklearnR and the tidyverse is my book built on sklearnR, coming in 2027."
   },
   {
     "objectID": "blog/2026-12-r-data-science-digest/index.html",

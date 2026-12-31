@@ -814,10 +814,10 @@ font-style: inherit;">#&gt; [1] 0.947718</span></span></code></pre></div></div>
 <li><a href="https://mubangansofu.com/sklearnR/articles/getting-started.html">Getting started with sklearnR</a> and <a href="https://mubangansofu.com/sklearnR/articles/tuning.html">Missing values, categories and tuning</a> are the package’s two tutorials.</li>
 <li>The source and the NEWS file are on <a href="https://github.com/RProDigest/sklearnR">GitHub</a>. If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.</li>
 </ul>
-<section id="coming-soon-the-book" class="level3">
-<h3 class="anchored" data-anchor-id="coming-soon-the-book">Coming soon: the book</h3>
-<p><a href="ml-in-r-cover.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/ml-in-r-cover.png" class="img-fluid" alt="Book cover: a blue field with white dots on either side of a curved white line, and the code library(sklearnR). Below it on white: Machine Learning in R from A to Z, A practical guide to sklearnR and the tidyverse, Mubanga Nsofu." width="260"></a></p>
-<p><em>Machine Learning in R from A to Z: A practical guide to sklearnR and the tidyverse</em> is my book built on sklearnR, and it’s coming soon.</p>
+<section id="coming-in-2027-the-book" class="level3">
+<h3 class="anchored" data-anchor-id="coming-in-2027-the-book">Coming in 2027: the book</h3>
+<p><a href="ml-in-r-cover.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/ml-in-r-cover.png" class="img-fluid" alt="Book cover: a blue field with white dots on either side of a curved white line, and the code library(sklearnR). Below it on white: Machine Learning in R from A to Z, A practical guide to sklearnR and the tidyverse, Mubanga Nsofu." width="320"></a></p>
+<p><em>Machine Learning in R from A to Z: A practical guide to sklearnR and the tidyverse</em> is my book built on sklearnR, coming in 2027.</p>
 
 
 </section>
@@ -1946,7 +1946,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." data-fig-align="center">
+<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-util-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-util-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Busy-hour resource block use per cell, simulated data. The dashed line marks 80%."><img src="https://mubangansofu.com/blog/2026-12-tidy-counter-export/index_files/figure-html/fig-util-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." width="1280"></a>
@@ -5731,7 +5731,7 @@ background-color: null;
 font-style: inherit;">"plot"</span>)</span>
 <span id="cb4-4">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." data-fig-align="center">
+<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
@@ -5752,7 +5752,7 @@ font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." data-fig-align="center">
+<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
@@ -6883,7 +6883,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb4-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down.">
+<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://mubangansofu.com/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>
