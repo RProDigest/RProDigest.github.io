@@ -270,3 +270,9 @@ It isn't meant to replace tidymodels or mlr3. It suits people who move between P
 - The [sklearnR site](https://mubangansofu.com/sklearnR/) has the full function reference.
 - [Getting started with sklearnR](https://mubangansofu.com/sklearnR/articles/getting-started.html) and [Missing values, categories and tuning](https://mubangansofu.com/sklearnR/articles/tuning.html) are the package's two tutorials.
 - The source and the NEWS file are on [GitHub](https://github.com/RProDigest/sklearnR). If you find a result that differs from scikit-learn, please open an issue with a small example and the Python code and output.
+
+### Coming soon: the book
+
+![](ml-in-r-cover.png){width=260 fig-alt="Book cover: a blue field with white dots on either side of a curved white line, and the code library(sklearnR). Below it on white: Machine Learning in R from A to Z, A practical guide to sklearnR and the tidyverse, Mubanga Nsofu."}
+
+*Machine Learning in R from A to Z: A practical guide to sklearnR and the tidyverse* is my book built on sklearnR, and it's coming soon.
