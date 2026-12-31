@@ -3,7 +3,7 @@ title: "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026"
 description-meta: "A quiet holiday week in R, ggplot2, GeoAI and telecom AI: tidymodels rbe, lunarcast, ggplot3d, a breaking Overture change and 3GPP's AI guardrails."
 description: "A quiet holiday week: tidymodels' rbe, lunarcast for moving holidays, ggplot3d, a breaking change in Overture Maps data, and 3GPP's line on AI in 6G."
 date: 2026-12-25
-categories: [digest, R, GeoAI, telecoms]
+categories: [digest, GeoAI, telecoms]
 image: thumbnail.png
 image-alt: "Title card: Christmas week digest of R, data science, GeoAI and telecom AI, 23 to 25 December 2026, with its four sections listed."
 ---
