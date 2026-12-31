@@ -19,6 +19,1419 @@
 <generator>quarto-1.11.10</generator>
 <lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>
 <item>
+  <title>Untwisting The Economist’s innovation rankings chart</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="tldr">
+<p><span class="lbl">The short version</span> A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.</p>
+</div>
+<p>In October 2026 The Economist published <a href="https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world">a chart of the world’s most innovative countries</a>, titled <em>“Don’t get it twisted”</em>. It ranks the top 15 economies in WIPO’s Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.</p>
+<p>It is a good-looking chart, and a bump chart is a fair choice for ranks. I wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="innovation-rankings.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: ggplot-musings."><img src="https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/innovation-rankings.png" class="img-fluid figure-img" alt="Before and after chart of Global Innovation Index ranks in 2020 and 2026 for 17 economies. South Korea goes from 10th to 4th, Singapore from 8th to 5th, China from 14th to 10th and Japan from 16th to 12th, all in blue. The United Kingdom, Netherlands, Finland, Denmark, Germany, France and Ireland all fall, in orange. Switzerland, Sweden and the United States hold the top three."></a></p>
+<figcaption>South Korea, China, Japan and Singapore climbed the innovation rankings while most of Europe slipped. Code: <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings">ggplot-musings</a>.</figcaption>
+</figure>
+</div>
+<section id="what-the-original-asks-of-the-reader" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-original-asks-of-the-reader">What the original asks of the reader</h2>
+<p>In the original, six economies are highlighted: Switzerland, the United States and Britain in shades of blue, South Korea, Singapore and China in shades of red, with Germany in dark grey. The other lines are pale grey. Ranks are marked only at 1st, 5th, 10th and 15th, and names sit on the right only.</p>
+<p>That design shows a lot of churn, but three things make it slow to read:</p>
+<ul>
+<li><strong>The colours are close to each other.</strong> Two blues and three reds are hard to tell apart when the lines cross, and the colours don’t say anything on their own, such as up or down.</li>
+<li><strong>You have to trace lines.</strong> To see where South Korea started, you follow its red line back across several crossings to the 2020 column, where there is no label.</li>
+<li><strong>Economies that enter or leave the top 15 fade out.</strong> Ireland, Israel, Canada and Hong Kong appear as loose grey labels near the bottom edge.</li>
+</ul>
+</section>
+<section id="the-question-i-kept" class="level2">
+<h2 class="anchored" data-anchor-id="the-question-i-kept">The question I kept</h2>
+<p>Most readers bring one question to a ranking over time: who moved up, and who moved down? So the redraw keeps only the start and the end. Each economy gets one row, sorted by its 2026 rank. An open dot marks 2020, a solid dot marks 2026, and the line between them fades in from 2020 to 2026, so its direction shows without arrowheads.</p>
+<p>I leaned on Cara Thompson’s advice from her talks <a href="https://cararthompson.github.io/nhsr2022_level-up-your-plots/level-up-your-plots_nhsr.html">Level up your plots</a>, <a href="https://cararthompson.github.io/wu-colour-and-annotations/colour-and-annotations_workshops-for-ukraine">Using colour and annotations for effective story telling</a> and <a href="https://cararthompson.github.io/rladies-rome-dataviz-text/tips-for-better-text.html">Ten tips for better text</a>:</p>
+<ul>
+<li><strong>Use colour purposefully.</strong> Only two story colours: blue for the four Asian climbers and orange for the seven European economies that slipped. Everything else is grey.</li>
+<li><strong>Use intuitive orientations.</strong> Better ranks sit on the right, so a climb moves right and a fall moves left.</li>
+<li><strong>Reduce unnecessary eye movement.</strong> There is no legend. Each name sits beside its own line, and “up 6” or “down 2” beside the other end.</li>
+<li><strong>Add colour to text.</strong> The coloured words in the title are the key, and each name takes its line’s colour.</li>
+<li><strong>Declutter, and give everything space to breathe.</strong> One pale band marks the top 15, the rank guides are light, and there is no y axis.</li>
+</ul>
+<p>My first redraw was a bump chart too, with the rank printed in every dot. It was more accurate to read than the original, but 119 numbers were too much to take in. Dropping them, and then dropping the middle years, is what made the story readable.</p>
+</section>
+<section id="what-this-version-gives-up" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-version-gives-up">What this version gives up</h2>
+<p>The years in between are gone. You can’t see that South Korea fell back to 10th in 2023 before climbing to 4th, or that Hong Kong dropped to 18th in 2024 before recovering to 14th. If those swings are the story, the bump chart is the better form. The subtitle says the years are left out, and the year-by-year ranks are in the <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings">chart’s README</a>.</p>
+<p>WIPO also warns that changes in its method and in the underlying data affect comparisons from one edition to the next. A move of one or two places, such as Canada’s or Finland’s, is a weak signal.</p>
+</section>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>The ranks come from WIPO’s own Global Innovation Index releases, not from The Economist’s chart. I checked each year against that year’s press release, and the 17 economies are every economy that made the top 15 in at least one edition from 2020 to 2026.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Economy</th>
+<th>2020</th>
+<th>2026</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>South Korea</td>
+<td>10</td>
+<td>4</td>
+<td>up 6</td>
+</tr>
+<tr class="even">
+<td>China</td>
+<td>14</td>
+<td>10</td>
+<td>up 4</td>
+</tr>
+<tr class="odd">
+<td>Japan</td>
+<td>16</td>
+<td>12</td>
+<td>up 4</td>
+</tr>
+<tr class="even">
+<td>Singapore</td>
+<td>8</td>
+<td>5</td>
+<td>up 3</td>
+</tr>
+<tr class="odd">
+<td>Canada</td>
+<td>17</td>
+<td>16</td>
+<td>up 1</td>
+</tr>
+<tr class="even">
+<td>Switzerland</td>
+<td>1</td>
+<td>1</td>
+<td>held</td>
+</tr>
+<tr class="odd">
+<td>Sweden</td>
+<td>2</td>
+<td>2</td>
+<td>held</td>
+</tr>
+<tr class="even">
+<td>United States</td>
+<td>3</td>
+<td>3</td>
+<td>held</td>
+</tr>
+<tr class="odd">
+<td>Finland</td>
+<td>7</td>
+<td>8</td>
+<td>down 1</td>
+</tr>
+<tr class="even">
+<td>France</td>
+<td>12</td>
+<td>13</td>
+<td>down 1</td>
+</tr>
+<tr class="odd">
+<td>United Kingdom</td>
+<td>4</td>
+<td>6</td>
+<td>down 2</td>
+</tr>
+<tr class="even">
+<td>Netherlands</td>
+<td>5</td>
+<td>7</td>
+<td>down 2</td>
+</tr>
+<tr class="odd">
+<td>Germany</td>
+<td>9</td>
+<td>11</td>
+<td>down 2</td>
+</tr>
+<tr class="even">
+<td>Israel</td>
+<td>13</td>
+<td>15</td>
+<td>down 2</td>
+</tr>
+<tr class="odd">
+<td>Denmark</td>
+<td>6</td>
+<td>9</td>
+<td>down 3</td>
+</tr>
+<tr class="even">
+<td>Hong Kong</td>
+<td>11</td>
+<td>14</td>
+<td>down 3</td>
+</tr>
+<tr class="odd">
+<td>Ireland</td>
+<td>15</td>
+<td>19</td>
+<td>down 4</td>
+</tr>
+</tbody>
+</table>
+<p>Sources: WIPO, <a href="https://www.wipo.int/pressroom/en/articles/2020/article_0017.html">GII 2020 press release</a> and <a href="https://www.wipo.int/pressroom/en/articles/2026/article_0014.html">GII 2026 press release</a>.</p>
+</section>
+<section id="the-code" class="level2">
+<h2 class="anchored" data-anchor-id="the-code">The code</h2>
+<p>The chart uses the tidyverse plus two ggplot2 extensions: <a href="https://cran.r-project.org/package=ggforce">ggforce</a> for <code>geom_link2()</code>, which fades each line from 2020 to 2026, and <a href="https://cran.r-project.org/package=ggtext">ggtext</a> for the coloured title and the wrapped text boxes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tidyverse"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ggforce"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ggtext"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ragg"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"systemfonts"</span>))</span></code></pre></div></div>
+<p>Run the script from a folder that has a <code>Plots/</code> subfolder, and it writes a 3200 by 2400 pixel PNG.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ------------------------------------------------------------------</span></span>
+<span id="cb2-2"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Global Innovation Index ranks: where each economy started (2020)</span></span>
+<span id="cb2-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># and where it stands (2026). Twitter/X visual (4:3), light style.</span></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#</span></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># A different view of the same WIPO ranks as the bump chart. It drops</span></span>
+<span id="cb2-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># the year-by-year path and answers one question at a glance: who</span></span>
+<span id="cb2-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># moved up and who moved down? Built on Cara Thompson's advice to use</span></span>
+<span id="cb2-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># colour purposefully, use intuitive orientations (better ranks to the</span></span>
+<span id="cb2-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># right, so a climb moves right), label directly, declutter and give</span></span>
+<span id="cb2-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># everything space to breathe.</span></span>
+<span id="cb2-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#</span></span>
+<span id="cb2-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Source: WIPO, Global Innovation Index 2020 to 2026, overall ranks as</span></span>
+<span id="cb2-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># published in each edition.</span></span>
+<span id="cb2-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#</span></span>
+<span id="cb2-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ggplot2 extensions: ggforce (geom_link2(): lines that fade in from</span></span>
+<span id="cb2-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 2020 to 2026), ggtext (coloured title and labels).</span></span>
+<span id="cb2-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#</span></span>
+<span id="cb2-18"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># By @RProDigest · 31.12.2026</span></span>
+<span id="cb2-19"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ------------------------------------------------------------------</span></span>
+<span id="cb2-20"></span>
+<span id="cb2-21"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">l10n_info</span>()<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">UTF-8</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>) {</span>
+<span id="cb2-22">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (loc <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"C.UTF-8"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"en_US.UTF-8"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"en_ZA.UTF-8"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"English_United States.utf8"</span>)) {</span>
+<span id="cb2-23">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">suppressWarnings</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">Sys.setlocale</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LC_CTYPE"</span>, loc)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">""</span>) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">break</span></span>
+<span id="cb2-24">  }</span>
+<span id="cb2-25">}</span>
+<span id="cb2-26"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb2-27"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggforce)</span>
+<span id="cb2-28"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggtext)</span>
+<span id="cb2-29"></span>
+<span id="cb2-30"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ---- Data ------------------------------------------------------------------</span></span>
+<span id="cb2-31"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># GII rank in 2020 and 2026 for the 17 economies that made the top 15 in at</span></span>
+<span id="cb2-32"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># least one edition from 2020 to 2026.</span></span>
+<span id="cb2-33">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tribble</span>(</span>
+<span id="cb2-34">  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>economy,         <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>r2020, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>r2026,</span>
+<span id="cb2-35">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Switzerland"</span>,         <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>,</span>
+<span id="cb2-36">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sweden"</span>,              <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb2-37">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"United States"</span>,       <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb2-38">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"United Kingdom"</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>,</span>
+<span id="cb2-39">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Netherlands"</span>,         <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>,</span>
+<span id="cb2-40">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Denmark"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9</span>,</span>
+<span id="cb2-41">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Finland"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,</span>
+<span id="cb2-42">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Singapore"</span>,           <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>,</span>
+<span id="cb2-43">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Germany"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>,</span>
+<span id="cb2-44">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"South Korea"</span>,        <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>,      <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>,</span>
+<span id="cb2-45">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Hong Kong"</span>,          <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14</span>,</span>
+<span id="cb2-46">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"France"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">13</span>,</span>
+<span id="cb2-47">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Israel"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">13</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>,</span>
+<span id="cb2-48">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"China"</span>,              <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>,</span>
+<span id="cb2-49">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ireland"</span>,            <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">19</span>,</span>
+<span id="cb2-50">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Japan"</span>,              <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>,</span>
+<span id="cb2-51">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Canada"</span>,             <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17</span>,     <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span></span>
+<span id="cb2-52">)</span>
+<span id="cb2-53"></span>
+<span id="cb2-54">asia_climbers <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"South Korea"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"China"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Japan"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Singapore"</span>)</span>
+<span id="cb2-55">europe_fell   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"United Kingdom"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Netherlands"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Denmark"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Finland"</span>,</span>
+<span id="cb2-56">                   <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Germany"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"France"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ireland"</span>)</span>
+<span id="cb2-57"></span>
+<span id="cb2-58"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ---- Look ------------------------------------------------------------------</span></span>
+<span id="cb2-59">ink    <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1B1E21"</span></span>
+<span id="cb2-60">blue   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#216ECB"</span></span>
+<span id="cb2-61">orange <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#D9661F"</span></span>
+<span id="cb2-62">grey   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#9EA3A8"</span></span>
+<span id="cb2-63">gray   <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#8A8F93"</span></span>
+<span id="cb2-64">light  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#ECEEF0"</span></span>
+<span id="cb2-65">bg     <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#FBFBFA"</span></span>
+<span id="cb2-66">group_col <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">asia =</span> blue, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">europe =</span> orange, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">other =</span> grey)</span>
+<span id="cb2-67">installed <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> systemfonts<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">system_fonts</span>()<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>family</span>
+<span id="cb2-68">font  <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Inter"</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> installed) <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Inter"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sans"</span></span>
+<span id="cb2-69"></span>
+<span id="cb2-70">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-71">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(</span>
+<span id="cb2-72">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">change =</span> r2020 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> r2026,                       <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># positive = climbed</span></span>
+<span id="cb2-73">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">group  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">case_when</span>(economy <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> asia_climbers <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"asia"</span>,</span>
+<span id="cb2-74">                       economy <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> europe_fell   <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"europe"</span>,</span>
+<span id="cb2-75">                       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.default =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"other"</span>),</span>
+<span id="cb2-76">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col    =</span> group_col[group],</span>
+<span id="cb2-77">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">text_col =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(group <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"other"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#6B7075"</span>, col),</span>
+<span id="cb2-78">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">economy  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_reorder</span>(economy, r2026, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.desc =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>),   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 1st at the top</span></span>
+<span id="cb2-79">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y        =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.integer</span>(economy),</span>
+<span id="cb2-80">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">delta    =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">case_when</span>(change <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"up "</span>, change),</span>
+<span id="cb2-81">                         change <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"down "</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>change),</span>
+<span id="cb2-82">                         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.default   =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"held"</span>)</span>
+<span id="cb2-83">  )</span>
+<span id="cb2-84"></span>
+<span id="cb2-85"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># geom_link2() draws a path per group and fades colour along it</span></span>
+<span id="cb2-86">links <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-87">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(change <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-88">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(economy, y, col, group, r2020, r2026) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-89">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_longer</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(r2020, r2026), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_to =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"year"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_to =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rank"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-90">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alpha =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(year <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"r2020"</span>, .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>))</span>
+<span id="cb2-91"></span>
+<span id="cb2-92">col_txt <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(x, col) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sprintf</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"&lt;span style='color:%s'&gt;%s&lt;/span&gt;"</span>, col, x)</span>
+<span id="cb2-93"></span>
+<span id="cb2-94">title <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(</span>
+<span id="cb2-95">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">col_txt</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"South Korea, China, Japan and Singapore"</span>, blue),</span>
+<span id="cb2-96">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">" climbed the innovation rankings while most of "</span>,</span>
+<span id="cb2-97">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">col_txt</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Europe slipped"</span>, orange)</span>
+<span id="cb2-98">)</span>
+<span id="cb2-99">subtitle <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(</span>
+<span id="cb2-100">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Global Innovation Index rank in 2020 (open dot) and 2026 (solid dot), for the 17 economies that made the top 15 in at least one year. "</span>,</span>
+<span id="cb2-101">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"A solid dot to the right of its open dot is a climb. The years in between are left out."</span></span>
+<span id="cb2-102">)</span>
+<span id="cb2-103">caption <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(</span>
+<span id="cb2-104">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"&lt;b&gt;Source:&lt;/b&gt; WIPO, Global Innovation Index 2020 and 2026, overall ranks as published in each edition. "</span>,</span>
+<span id="cb2-105">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"WIPO notes that changes in method and data affect year-on-year comparisons."</span>,</span>
+<span id="cb2-106">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"&lt;br&gt;&lt;b&gt;Plotted by @RProDigest&lt;/b&gt; &amp;nbsp;·&amp;nbsp; 31.12.2026"</span></span>
+<span id="cb2-107">)</span>
+<span id="cb2-108"></span>
+<span id="cb2-109"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ---- Plot ------------------------------------------------------------------</span></span>
+<span id="cb2-110">p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(d, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> y)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-111">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># rank guides, and the top-15 zone as a pale band</span></span>
+<span id="cb2-112">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">annotate</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rect"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmin =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmax =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymin =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymax =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17.6</span>,</span>
+<span id="cb2-113">           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#F2F4F6"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-114">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">annotate</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"text"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15.35</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17.3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top 15"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>,</span>
+<span id="cb2-115">           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> font, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.6</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> gray) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-116">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># arrows: transparent at 2020, full colour at 2026</span></span>
+<span id="cb2-117">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_link2</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> links, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> rank, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> y, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">group =</span> economy, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> col,</span>
+<span id="cb2-118">                               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">alpha =</span> alpha),</span>
+<span id="cb2-119">             <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineend =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"round"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">60</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-120">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> r2020), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">shape =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">21</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">stroke =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.2</span>,</span>
+<span id="cb2-121">             <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>col, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> bg) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-122">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> r2026), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">shape =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">21</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">stroke =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.1</span>,</span>
+<span id="cb2-123">             <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> d<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>col, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-124">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># name on the left, change on the right of each row</span></span>
+<span id="cb2-125">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># name just left of each row's line, change just right of it</span></span>
+<span id="cb2-126">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pmax</span>(r2020, r2026) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> economy, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> text_col,</span>
+<span id="cb2-127">                <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fontface =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(group <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"asia"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plain"</span>)),</span>
+<span id="cb2-128">            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> font, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4.6</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-129">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pmin</span>(r2020, r2026) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> delta, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> text_col,</span>
+<span id="cb2-130">                <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fontface =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(group <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"asia"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plain"</span>)),</span>
+<span id="cb2-131">            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> font, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-132">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_identity</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-133">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_alpha_identity</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-134">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_reverse</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>),</span>
+<span id="cb2-135">                  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1st"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"5th"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"10th"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"15th"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"20th"</span>),</span>
+<span id="cb2-136">                  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">22.4</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.4</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">expand =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expansion</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>),</span>
+<span id="cb2-137">                  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-138">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(.<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17.8</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">expand =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">expansion</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-139">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> title, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> subtitle, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> caption, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-140">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coord_cartesian</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">clip =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"off"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-141">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">base_family =</span> font, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">base_size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-142">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(</span>
+<span id="cb2-143">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.background  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_rect</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> bg, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>),</span>
+<span id="cb2-144">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.background =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_rect</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> bg, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>),</span>
+<span id="cb2-145">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid       =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(),</span>
+<span id="cb2-146">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.major.x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_line</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> light, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> .<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>),</span>
+<span id="cb2-147">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.text.y      =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(),</span>
+<span id="cb2-148">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.text.x.top  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> gray, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">13</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">b =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>)),</span>
+<span id="cb2-149">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title.position   =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plot"</span>,</span>
+<span id="cb2-150">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.caption.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plot"</span>,</span>
+<span id="cb2-151">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title    =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_textbox_simple</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">face =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">26</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> ink,</span>
+<span id="cb2-152">                                           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineheight =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.15</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">b =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>)),</span>
+<span id="cb2-153">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.subtitle =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_textbox_simple</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#4A4F54"</span>,</span>
+<span id="cb2-154">                                           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineheight =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">b =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>)),</span>
+<span id="cb2-155">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.caption  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_textbox_simple</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> gray,</span>
+<span id="cb2-156">                                           <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lineheight =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">margin =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">t =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>)),</span>
+<span id="cb2-157">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.margin   =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">margin</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">32</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">44</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">22</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">44</span>)</span>
+<span id="cb2-158">  )</span>
+<span id="cb2-159"></span>
+<span id="cb2-160"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Saves into Plots/ whether you run it from the project folder or from Code/</span></span>
+<span id="cb2-161">plots_dir <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dir.exists</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Plots"</span>)) <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Plots"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">dir.exists</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"../Plots"</span>)) <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"../Plots"</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"."</span></span>
+<span id="cb2-162">out <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">file.path</span>(plots_dir, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"innovation_rankings.png"</span>)</span>
+<span id="cb2-163"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 12 x 9 in at 800/3 dpi = 3200 x 2400 px (4:3)</span></span>
+<span id="cb2-164"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggsave</span>(out, p, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">height =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">9</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">dpi =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">800</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb2-165">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">device =</span> ragg<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span>agg_png, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">bg =</span> bg)</span></code></pre></div></div>
+<p>The code, the PNG and the full year-by-year table are in <a href="https://github.com/RProDigest/ggplot-musings/tree/main/Innovation%20Rankings">ggplot-musings</a>.</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>R</category>
+  <category>ggplot2</category>
+  <category>data visualisation</category>
+  <guid>https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/</guid>
+  <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/thumbnail.png" medium="image" type="image/png" height="108" width="144"/>
+</item>
+<item>
   <title>scikit-learn’s workflow in native R: meet sklearnR</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
   <link>https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/</link>
@@ -1343,7 +2756,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." data-fig-align="center">
+<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-failures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-failures-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."><img src="https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index_files/figure-html/fig-failures-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." width="1280"></a>

@@ -10,6 +10,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/blog/2026-12-innovation-rankings-remake/index.html",
       "/blog/2026-12-sklearnr-scikit-learn-in-r/index.html",
       "/blog/2026-12-rank-cells-dplyr/index.html",
       "/blog/2026-12-tidy-counter-export/index.html",
@@ -31,6 +32,7 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/2026-12-innovation-rankings-remake/index.html",
       "/blog/2026-12-sklearnr-scikit-learn-in-r/index.html",
       "/blog/2026-12-rank-cells-dplyr/index.html",
       "/blog/2026-12-tidy-counter-export/index.html",
