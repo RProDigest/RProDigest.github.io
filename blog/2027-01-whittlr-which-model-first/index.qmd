@@ -15,12 +15,36 @@ resources:
 
 ::: {.tldr}
 [Summary]{.lbl}
-[whittlr](https://github.com/RProDigest/whittlr) tries every suitable model on your data, on the same folds, and returns one leaderboard. Use it to choose two or three models to tune, not to pick a winner. In the example below, 22 of 27 models are too close to the best to rule out, and the tuned model with the best cross-validated score does not win on new data.
+Most tools rank models. [whittlr](https://github.com/RProDigest/whittlr) also shows which ones you cannot rule out. It tries every suitable model on the same folds and marks those too close to the best to call, so you can choose two or three to tune. In the example below, 22 of 27 models are too close to the best to rule out, and the tuned model with the best cross-validated score does not win on new data.
 :::
 
 
 
-Every new dataset raises the same question: which model should I try first? Python users have [Lazy Predict](https://github.com/shankarpandala/lazypredict), which fits many scikit-learn models in one call. whittlr brings that idea to R. It is built on [sklearnR](../2026-12-sklearnr-scikit-learn-in-r/index.qmd), so there is no Python to install, and it adds checks that help you avoid reading too much into a leaderboard.
+Every new dataset raises the same question: which model should I try first? Python users have [Lazy Predict](https://github.com/shankarpandala/lazypredict), which fits many scikit-learn models in one call. whittlr brings that idea to R. It is built on [sklearnR](../2026-12-sklearnr-scikit-learn-in-r/index.qmd), so there is no Python to install.
+
+## Why another package?
+
+R already has good tools for comparing models, so here is the case for one more.
+
+**A leaderboard always has a first place, even when first place means nothing.** With a few hundred rows, the gap between first and tenth is often just luck in how the folds were cut. whittlr puts the answer next to the score: the `near_best` column marks every model that is not clearly behind the best, and a baseline that ignores your features is always on the board. You do not have to remember to ask for either.
+
+| Tool | Strongest at | Marks near-ties on your data? | Baseline included? |
+|---|---|---|---|
+| **whittlr** | A first look at about 30 to 40 models | Yes, in the leaderboard | Yes, always |
+| [fastml](https://cran.r-project.org/package=fastml) | A full workflow: tuning, explanations, survival models | No | No |
+| [tidyAML](https://cran.r-project.org/package=tidyAML) | Fitting many tidymodels engines on one split | No | No |
+| [workflowsets](https://workflowsets.tidymodels.org/) | Full control over models and recipes | Error bars; a formal comparison is a separate step | If you add one |
+| [mlr3](https://mlr3.mlr-org.com/) | Large, careful benchmarks | With mlr3benchmark, across several datasets | If you add one |
+| [H2O AutoML](https://docs.h2o.ai/h2o/latest-stable/h2o-docs/automl.html) | The best score, with tuning and stacking | No | No |
+
+: fastml 0.7.10, tidyAML 0.0.8 and workflowsets 1.1.1, checked in January 2027. {tbl-colwidths="[21,31,29,19]"}
+
+Two smaller reasons:
+
+- **It is light.** whittlr needs sklearnR, which needs only randomForest and Rcpp, plus e1071 if you want support vector machines. There is no Java, no Python and no modelling framework to learn first.
+- **It reads like scikit-learn.** If you or your team move between Python and R, the class names and the way of working are the same. Not every scikit-learn argument is supported yet, but those that are keep their names and defaults.
+
+And when to use something else: fastml if you want one package for tuning, explaining and survival analysis; tidymodels or mlr3 if your project already lives there; H2O if you want the best score and do not mind Java. whittlr is for the first hour with a new dataset.
 
 ## Install
 
@@ -220,7 +244,7 @@ The R-squared drops from 0.95 to 0.87, and 0.87 is the one to quote for a new pl
 
 This post is the advanced part of a longer tutorial on sklearnR and whittlr. The full version starts from a first model and also covers scaling, pipelines, mixed columns and grid search, with three exercises.
 
-- [Slides (PowerPoint, 42 slides with speaker notes)](sklearnR-whittlr-tutorial.pptx)
+- [Slides (PowerPoint, 43 slides with speaker notes)](sklearnR-whittlr-tutorial.pptx)
 - [R script with every example and the exercise answers](sklearnR-whittlr-tutorial.R)
 
 ## Go further
