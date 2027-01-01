@@ -17,7 +17,814 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Thu, 31 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Fri, 01 Jan 2027 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>How walkable is Cape Town? Street graphs and walkability scores in R with cityloom</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2027-01-cityloom-walkability/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="../../images/projects/cityloom-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/images/projects/cityloom-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The cityloom hex sticker." width="150"></a></p>
+<div class="tldr">
+<p><span class="lbl">The short version</span> “Within 1 km” means very little if the kilometre is drawn across a mountain or a railway. <a href="https://github.com/RProDigest/cityloom">cityloom</a> turns OpenStreetMap streets into a graph, so distances run along the streets people can actually use. From there, a walkability score is one question per hexagon: how many kinds of everyday service can I reach?</p>
+</div>
+<p>This post is an R take on Milan Janosov’s tutorial <em>How walkable is your city?</em>, written in Python with osmnx and city2graph for the #30DayMapChallenge. I rebuilt it for one city, Cape Town, with my package cityloom, sf and the tidyverse. Both maps below come from a run on OpenStreetMap data downloaded on 1 January 2027.</p>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">Install</h2>
+<p>cityloom is on GitHub; you need a version recent enough to have <code>split_streets()</code>, so reinstall it if yours is older. OpenStreetMap data comes from osmdata, and maptiles adds an optional base map.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tidyverse"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sf"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"osmdata"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"maptiles"</span>))</span>
+<span id="cb1-2">remotes<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RProDigest/cityloom"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">force =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb1-5"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(sf)</span>
+<span id="cb1-6"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(cityloom)</span>
+<span id="cb1-7"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(osmdata)</span></code></pre></div></div>
+</section>
+<section id="step-1-the-study-area-and-four-kinds-of-service" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-the-study-area-and-four-kinds-of-service">Step 1: the study area and four kinds of service</h2>
+<p>“Cape Town” in OpenStreetMap is the whole metro, about 2,450 km², so I score a box of about 24 by 19 km around the centre instead. Everything is worked out in the local UTM zone, which <code>loom_utm()</code> picks, so 1 km is a real kilometre.</p>
+<p>A box drawn in longitude and latitude looks slightly tilted once it is projected, because Cape Town sits off the centre of its UTM zone. So the study area is the upright rectangle around the projected box, and the downloads cover the longitude and latitude box around that rectangle, so no corner is left without data.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">BOX <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmin =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18.36</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymin =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">34.05</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmax =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18.62</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymax =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">33.88</span>)</span>
+<span id="cb2-2"></span>
+<span id="cb2-3">box <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_bbox</span>(BOX, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4326</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sfc</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sf</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">loom_utm</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_bbox</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sfc</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sf</span>()</span>
+<span id="cb2-10">crs <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_crs</span>(box)</span>
+<span id="cb2-11"></span>
+<span id="cb2-12">DOWNLOAD_BOX <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> box <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_transform</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4326</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_bbox</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>()</span></code></pre></div></div>
+<p>The score counts four kinds of everyday service. A tibble keeps each kind with its OpenStreetMap tags:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">SERVICES <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tribble</span>(</span>
+<span id="cb3-2">  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>kind,         <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>label,                                             <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>key,      <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>values,</span>
+<span id="cb3-3">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"active_life"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Active life: gyms and sports centres"</span>,             <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"leisure"</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"gym"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sports_centre"</span>),</span>
+<span id="cb3-4">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"daily_needs"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Daily needs: supermarkets and convenience shops"</span>,  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"shop"</span>,    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"supermarket"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"convenience"</span>),</span>
+<span id="cb3-5">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"education"</span>,   <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Education: schools"</span>,                               <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"amenity"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"school"</span>,</span>
+<span id="cb3-6">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"health"</span>,      <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Health: hospitals, clinics and pharmacies"</span>,        <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"amenity"</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"hospital"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"clinic"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pharmacy"</span>)</span>
+<span id="cb3-7">)</span></code></pre></div></div>
+</section>
+<section id="step-2-download-streets-and-places" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-download-streets-and-places">Step 2: download streets and places</h2>
+<p>Each download is one Overpass query inside the box. Busy servers often time out, so <code>purrr::insistently()</code> tries each query up to four times with growing pauses:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">overpass <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">insistently</span>(</span>
+<span id="cb4-2">  \(key, values) {</span>
+<span id="cb4-3">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">opq</span>(DOWNLOAD_BOX, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">timeout =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">300</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-4">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">add_osm_feature</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">key =</span> key, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">value =</span> values) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-5">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">osmdata_sf</span>()</span>
+<span id="cb4-6">  },</span>
+<span id="cb4-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">rate =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rate_backoff</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">pause_base =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">max_times =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>)</span>
+<span id="cb4-8">)</span></code></pre></div></div>
+<p>OpenStreetMap stores a street as one line that runs through many junctions. A graph needs a node at every junction, so <code>split_streets()</code> cuts the lines where they share a point. It cuts only at shared points: a bridge that crosses a road without a shared node stays unconnected, as it should.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">streets <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">overpass</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"highway"</span>, DRIVE)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_lines <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(highway <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> DRIVE, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span>access <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"private"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(highway) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_transform</span>(crs) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_filter</span>(box) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">split_streets</span>()</span></code></pre></div></div>
+<p><code>DRIVE</code> lists the drivable road types, close to osmnx’s <code>network_type = "drive"</code>.</p>
+<p>Many gyms and most schools are mapped in OpenStreetMap as buildings or grounds rather than as single points. So <code>osm_places()</code> keeps the points and adds one point inside every area, with <code>st_point_on_surface()</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">osm_places <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(key, values) {</span>
+<span id="cb6-2">  res <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">overpass</span>(key, values)</span>
+<span id="cb6-3">  found <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(res<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_points, res<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_polygons, res<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_multipolygons) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-4">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">compact</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-5">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">keep</span>(\(x) key <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">names</span>(x)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-6">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(\(x) x <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-7">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(.data[[key]] <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> values) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-8">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(osm_id) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-9">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_transform</span>(crs) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-10">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_make_valid</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-11">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_set_agr</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"constant"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-12">          <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_point_on_surface</span>()) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-13">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list_rbind</span>()</span>
+<span id="cb6-14">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">is.null</span>(found) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">||</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(found) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) {</span>
+<span id="cb6-15">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">return</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">osm_id =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">character</span>(), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">geometry =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sfc</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">crs =</span> crs)))</span>
+<span id="cb6-16">  }</span>
+<span id="cb6-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sf</span>(found)</span>
+<span id="cb6-18">}</span></code></pre></div></div>
+<p>The places come from one query per kind, mapped over the tibble and unnested into one sf table with a <code>kind</code> column:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">places <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> SERVICES <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map2</span>(key, values, osm_places)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(kind, data) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unnest</span>(data) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sf</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_transform</span>(crs) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_filter</span>(box) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">distinct</span>(kind, osm_id, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.keep_all =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span></code></pre></div></div>
+<p>The full script also caches every download in a folder, so a rerun skips them, and pauses briefly between queries to go easy on the busy public servers.</p>
+</section>
+<section id="step-3-link-places-along-the-streets" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-link-places-along-the-streets">Step 3: link places along the streets</h2>
+<p>The tutorial’s central idea is a Waxman graph: two places are joined at random, with a chance that falls as the distance between them along the streets grows. With <code>metric = "network"</code>, cityloom measures that distance on the street graph. One graph per kind of service shows how clustered each kind is:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1">HALF_M <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">600</span>            <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># the chance of a link halves every 600 m</span></span>
+<span id="cb8-2">r0 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> HALF_M <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">log</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb8-3"></span>
+<span id="cb8-4">waxman_links <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(pts, kind) {</span>
+<span id="cb8-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(pts) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">return</span>(<span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>)</span>
+<span id="cb8-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb8-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">graph_waxman</span>(pts, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">beta =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">r0 =</span> r0, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"network"</span>,</span>
+<span id="cb8-8">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">network =</span> streets, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">type =</span> kind) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-9">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">loom_edges</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-10">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">kind =</span> kind)</span>
+<span id="cb8-11">}</span>
+<span id="cb8-12"></span>
+<span id="cb8-13">links <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> places <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">split</span>(places<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>kind) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">imap</span>(waxman_links) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">compact</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list_rbind</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_as_sf</span>()</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="cape-town-services.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Places of each kind in central Cape Town, linked along the streets. Data: OpenStreetMap contributors; base map: Esri."><img src="https://mubangansofu.com/blog/2027-01-cityloom-walkability/cape-town-services.png" class="img-fluid figure-img" alt="Four map panels of central Cape Town on a light grey base map. Active life: 109 gyms and sports centres, with a linked cluster in the southern suburbs. Daily needs: 318 supermarkets and convenience shops, tightly linked around the city centre and Sea Point and along the southern suburbs. Education: 557 schools, spread across the whole box and linked in a web. Health: 133 hospitals, clinics and pharmacies, with small linked clusters in the city centre and the southern suburbs."></a></p>
+<figcaption>Places of each kind in central Cape Town, linked along the streets. Data: OpenStreetMap contributors; base map: Esri.</figcaption>
+</figure>
+</div>
+<p>Inside the box, OpenStreetMap has 109 gyms and sports centres, 318 supermarkets and convenience shops, 557 schools and 133 hospitals, clinics and pharmacies. Schools are the most evenly spread kind, while supermarkets cluster in the city centre and along the southern suburbs.</p>
+</section>
+<section id="step-4-score-each-hexagon" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-score-each-hexagon">Step 4: score each hexagon</h2>
+<p>The score is deliberately plain. Cover the box with 500 m hexagons and keep each centre. For each centre, ask whether at least one place of each kind is within 1 km along the streets. The score is the number of kinds within reach, from 0 (none) to 4 (all four). Hexagons with no street within 300 m, such as the sea or the mountain, are left blank instead of being scored 0.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">hexes <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_make_grid</span>(box, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cellsize =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">500</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">square =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_sf</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">geometry =</span> _) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_filter</span>(box) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hex_id =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">row_number</span>(),</span>
+<span id="cb9-5">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">centre =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_centroid</span>(geometry),</span>
+<span id="cb9-6">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">near_street =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">lengths</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_is_within_distance</span>(centre, streets, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">300</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb9-7"></span>
+<span id="cb9-8">scored <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> hexes <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(near_street) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">st_set_geometry</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"centre"</span>)</span></code></pre></div></div>
+<p><code>network_distance_matrix()</code> gives the distance along the streets from every place to every hexagon centre. Routing from a few hundred places is much faster than from a few thousand hexagons. A few dplyr steps then find the nearest place of each kind and count the kinds in reach:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">d <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">network_distance_matrix</span>(places, scored, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">streets =</span> streets)</span>
+<span id="cb10-2"></span>
+<span id="cb10-3">scores <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> d <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.name_repair =</span> \(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(scored<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>hex_id)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">kind =</span> places<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>kind) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_longer</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>kind, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_to =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"hex_id"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_to =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"metres"</span>,</span>
+<span id="cb10-7">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_transform =</span> as.integer) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summarise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">metres =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">min</span>(metres), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.by =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(hex_id, kind)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summarise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">score =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(metres <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1000</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.by =</span> hex_id)</span>
+<span id="cb10-10"></span>
+<span id="cb10-11">hexes <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> hexes <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>centre) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">left_join</span>(scores, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">by =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"hex_id"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">score_f =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(score, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>))</span></code></pre></div></div>
+<p>Distances run along drivable streets, because that is what the tutorial downloads. Footpaths are not included, so the scores are a cautious lower bound for people on foot.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="cape-town-walkability.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="How many of the four kinds of service are within 1 km along the streets, per 500 m hexagon. Data: OpenStreetMap contributors; base map: Esri."><img src="https://mubangansofu.com/blog/2027-01-cityloom-walkability/cape-town-walkability.png" class="img-fluid figure-img" alt="Central Cape Town as 500 m hexagons with suburb names on a light grey base map. The darkest blue areas are Sea Point, the City Bowl and District Six, the southern suburbs from Mowbray and Rondebosch to Wynberg and Plumstead, and parts of the northern suburbs around Goodwood, Parow and Norwood. Grey hexagons cluster along the foot of the mountain around Constantia and in Philippi. The mountain itself is blank, with no streets."></a></p>
+<figcaption>How many of the four kinds of service are within 1 km along the streets, per 500 m hexagon. Data: OpenStreetMap contributors; base map: Esri.</figcaption>
+</figure>
+</div>
+<p>All four kinds are within reach in 6% of scored hexagons, and none in 29%. The darkest areas are Sea Point and the City Bowl, the southern suburbs from Mowbray to Wynberg, and parts of the northern suburbs around Goodwood, Parow and Norwood. Grey hexagons gather along the foot of the mountain around Constantia and in Philippi, and the mountain itself is blank because no street comes within 300 m.</p>
+</section>
+<section id="what-the-score-does-not-say" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-score-does-not-say">What the score does not say</h2>
+<p>A count of service kinds is a starting point, not a verdict. It treats one corner shop the same as a market street, ignores pavements, traffic and safety, and depends on how completely Cape Town is mapped in OpenStreetMap, so a grey hexagon can mean missing data as well as missing services.</p>
+<p>Places mapped as areas, such as school grounds and gym buildings, are counted as well as single points. Counting points alone would miss most of Cape Town’s schools and gyms.</p>
+</section>
+<section id="go-further" class="level2">
+<h2 class="anchored" data-anchor-id="go-further">Go further</h2>
+<ul>
+<li>The <a href="https://mubangansofu.com/cityloom/">cityloom site</a> has the function reference and two articles, including graphs for machine learning.</li>
+<li><code>loom_accessibility()</code> gives a smoother score than the 0 to 4 count, with exponential, Gaussian or power decay and opportunity sizes such as jobs or floor area.</li>
+<li>The source is on <a href="https://github.com/RProDigest/cityloom">GitHub</a>.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>R</category>
+  <category>tidyverse</category>
+  <category>sf</category>
+  <category>cityloom</category>
+  <category>OpenStreetMap</category>
+  <guid>https://mubangansofu.com/blog/2027-01-cityloom-walkability/</guid>
+  <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2027-01-cityloom-walkability/thumbnail.png" medium="image" type="image/png" height="75" width="144"/>
+</item>
 <item>
   <title>Untwisting The Economist’s innovation rankings chart</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
