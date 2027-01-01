@@ -55,7 +55,7 @@ website:
         href: contact.qmd
   page-footer:
     left: |
-      © 2026 Mubanga Nsofu · Views are my own · [Publications](/publications.qmd) · Built with [Quarto](https://quarto.org/) · [R-bloggers](https://www.r-bloggers.com/)
+      © 2027 Mubanga Nsofu · Views are my own · [Publications](/publications.qmd) · Built with [Quarto](https://quarto.org/) · [R-bloggers](https://www.r-bloggers.com/)
     right:
       - icon: github
         href: https://github.com/RProDigest
