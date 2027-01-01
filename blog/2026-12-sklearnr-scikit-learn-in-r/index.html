@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-18271141a852eb2bb9e17623ccf05ba7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -462,7 +462,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p><a href="sklearnr-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="sklearnr-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict." width="150"></a></p>
 <div class="tldr">
-<p><span class="lbl">The short version</span> sklearnR is my R package that brings scikit-learn’s way of working to R: estimators with <code>$fit()</code> and <code>$predict()</code>, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same <code>random_state</code> selects the same rows and a deterministic model gives the same answer.</p>
+<p><span class="lbl">Summary</span> sklearnR is my R package that brings scikit-learn’s way of working to R: estimators with <code>$fit()</code> and <code>$predict()</code>, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same <code>random_state</code> selects the same rows and a deterministic model gives the same answer.</p>
 </div>
 <p>A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, there are usually three choices: move the whole project to Python, which many people see as the home of machine learning; call scikit-learn from R through <a href="https://rstudio.github.io/reticulate/">reticulate</a>, which keeps Python and its packages in the loop; or port the pipeline to one of R’s own frameworks, such as tidymodels or mlr3, which have their own designs and conventions.</p>
 <p><a href="https://github.com/RProDigest/sklearnR">sklearnR</a> takes a fourth route, with no Python runtime at all. It reimplements scikit-learn’s estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away, and a pipeline can move between Python and R with the same names and the same numbers.</p>

@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-18271141a852eb2bb9e17623ccf05ba7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -452,7 +452,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.</p>
+<p><span class="lbl">Summary</span> An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.</p>
 </div>
 <p>Credit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.</p>
 <p>This post walks through my <a href="https://github.com/RProDigest/german-credit-risk-mlr3">german-credit-risk-mlr3</a> script, which does both with the <a href="https://mlr-org.com/">mlr3</a> ecosystem. mlr3 splits machine learning into objects you combine: a <em>task</em> holds the data and target, a <em>learner</em> is a model, a <em>resampling</em> says how to split the data, a <em>measure</em> scores predictions, and a <em>tuner</em> searches for settings.</p>

@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-18271141a852eb2bb9e17623ccf05ba7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -477,7 +477,7 @@ window.Quarto = {
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with <code>prop.test(x, n, correct = FALSE)</code>.</p>
+<p><span class="lbl">Summary</span> With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with <code>prop.test(x, n, correct = FALSE)</code>.</p>
 </div>
 <p>Network KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.</p>
 <p>This post shows where it breaks and what to use instead.</p>

@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-18271141a852eb2bb9e17623ccf05ba7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -448,7 +448,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.</p>
+<p><span class="lbl">Summary</span> mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.</p>
 </div>
 <p>My <a href="../../blog/2026-12-churn-tidymodels/index.html">tidymodels churn post</a> built a churn model one step at a time. This post answers the same question on the same data with <a href="https://mlr-org.com/">mlr3</a>, so you can compare the two frameworks side by side. It covers different ground from my <a href="../../blog/2026-12-german-credit-mlr3/index.html">German credit post</a>, which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.</p>
 <p>mlr3 is built on R6 classes, so objects have fields and methods you reach with <code>$</code>, and they change in place. Short helper functions create the objects:</p>

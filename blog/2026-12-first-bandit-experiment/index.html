@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-df291578020516397368a1ecd43871ad.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-18271141a852eb2bb9e17623ccf05ba7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-d84e91434f141c0b10a8cdd2ff126319.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-cd4f09c530a15e45263a7342db475695.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c518b27a4bd454779019b9c45b4a9ca3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -450,7 +450,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.</p>
+<p><span class="lbl">Summary</span> An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.</p>
 </div>
 <p>Suppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.</p>
 <p>A <strong>multi-armed bandit</strong> treats the same problem as a running decision. At every step it picks one option (an <em>arm</em>), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: <strong>regret</strong>, the reward you gave up compared with always playing the best arm.</p>

@@ -30,7 +30,7 @@
 
 <p><a href="../../images/projects/cityloom-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/images/projects/cityloom-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The cityloom hex sticker." width="150"></a></p>
 <div class="tldr">
-<p><span class="lbl">The short version</span> “Within 1 km” means very little if the kilometre is drawn across a mountain or a railway. <a href="https://github.com/RProDigest/cityloom">cityloom</a> turns OpenStreetMap streets into a graph, so distances run along the streets people can actually use. From there, a walkability score is one question per hexagon: how many kinds of everyday service can I reach?</p>
+<p><span class="lbl">Summary</span> “Within 1 km” means very little if the kilometre is drawn across a mountain or a railway. <a href="https://github.com/RProDigest/cityloom">cityloom</a> turns OpenStreetMap streets into a graph, so distances run along the streets people can actually use. From there, a walkability score is one question per hexagon: how many kinds of everyday service can I reach?</p>
 </div>
 <p>This post is an R take on Milan Janosov’s tutorial <em>How walkable is your city?</em>, written in Python with osmnx and city2graph for the #30DayMapChallenge. I rebuilt it for one city, Cape Town, with my package cityloom, sf and the tidyverse. Both maps below come from a run on OpenStreetMap data downloaded on 1 January 2027.</p>
 <section id="install" class="level2">
@@ -836,7 +836,7 @@ font-style: inherit;">4</span>))</span></code></pre></div></div>
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.</p>
+<p><span class="lbl">Summary</span> A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.</p>
 </div>
 <p>In October 2026 The Economist published <a href="https://www.economist.com/graphic-detail/2026/10/02/the-most-innovative-countries-in-the-world">a chart of the world’s most innovative countries</a>, titled <em>“Don’t get it twisted”</em>. It ranks the top 15 economies in WIPO’s Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.</p>
 <p>It is a good-looking chart, and a bump chart is a fair choice for ranks.</p>
@@ -2257,7 +2257,7 @@ font-style: inherit;">bg =</span> bg)</span></code></pre></div></div>
 
 <p><a href="sklearnr-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/sklearnr-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict." width="150"></a></p>
 <div class="tldr">
-<p><span class="lbl">The short version</span> sklearnR is my R package that brings scikit-learn’s way of working to R: estimators with <code>$fit()</code> and <code>$predict()</code>, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same <code>random_state</code> selects the same rows and a deterministic model gives the same answer.</p>
+<p><span class="lbl">Summary</span> sklearnR is my R package that brings scikit-learn’s way of working to R: estimators with <code>$fit()</code> and <code>$predict()</code>, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same <code>random_state</code> selects the same rows and a deterministic model gives the same answer.</p>
 </div>
 <p>A lot of machine learning code is written in Python with scikit-learn, and a lot of analysis lives in R. When the two meet, there are usually three choices: move the whole project to Python, which many people see as the home of machine learning; call scikit-learn from R through <a href="https://rstudio.github.io/reticulate/">reticulate</a>, which keeps Python and its packages in the loop; or port the pipeline to one of R’s own frameworks, such as tidymodels or mlr3, which have their own designs and conventions.</p>
 <p><a href="https://github.com/RProDigest/sklearnR">sklearnR</a> takes a fourth route, with no Python runtime at all. It reimplements scikit-learn’s estimator workflow in native R, keeps the class names, argument names and defaults, and checks its results against saved scikit-learn output in the test suite. If you know scikit-learn, you can read and write sklearnR code straight away, and a pipeline can move between Python and R with the same names and the same numbers.</p>
@@ -3069,7 +3069,7 @@ font-style: inherit;">#&gt; [1] 0.947718</span></span></code></pre></div></div>
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> Don’t average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.</p>
+<p><span class="lbl">Summary</span> Don’t average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.</p>
 </div>
 <p>You have a fortnight of counters, eight cells and one field team. Which cell gets the visit?</p>
 <p>The obvious answer is the one with the worst failure rate. This post shows two ways that goes wrong, using simulated counters, and the <code>dplyr</code> pipeline I would use instead.</p>
@@ -3570,7 +3570,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." data-fig-align="center">
+<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-failures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-failures-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."><img src="https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index_files/figure-html/fig-failures-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." width="1280"></a>
@@ -3609,7 +3609,7 @@ Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels sho
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> If a header reads <code>prb_util.2026-12-07</code>, it holds two things: a measure and a date. Use <code>pivot_longer()</code> with <code>names_to = c(".value", "date")</code> to split them in one step, then check for gaps before you plot.</p>
+<p><span class="lbl">Summary</span> If a header reads <code>prb_util.2026-12-07</code>, it holds two things: a measure and a date. Use <code>pivot_longer()</code> with <code>names_to = c(".value", "date")</code> to split them in one step, then check for gaps before you plot.</p>
 </div>
 <p>Most network tools export for people, not for code: one row per cell, and another block of columns for every day. It reads well in a spreadsheet and fights you everywhere else, because the date is not in the data. It is in the headers.</p>
 <section id="an-awkward-export" class="level2">
@@ -4271,7 +4271,7 @@ font-style: inherit;">#&gt; 6 KB-6          46.2         56.3         45</span><
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.</p>
+<p><span class="lbl">Summary</span> banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.</p>
 </div>
 <p>My first post, <a href="../../blog/2026-12-first-bandit-experiment/index.html">Stop splitting traffic evenly</a>, ran one experiment with <a href="https://github.com/RProDigest/banditlab">banditlab</a>. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.</p>
 <p>The code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go.</p>
@@ -5193,7 +5193,7 @@ font-style: inherit;">autoplot</span>(mine)</span></code></pre></div></div>
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.</p>
+<p><span class="lbl">Summary</span> mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.</p>
 </div>
 <p>My <a href="../../blog/2026-12-churn-tidymodels/index.html">tidymodels churn post</a> built a churn model one step at a time. This post answers the same question on the same data with <a href="https://mlr-org.com/">mlr3</a>, so you can compare the two frameworks side by side. It covers different ground from my <a href="../../blog/2026-12-german-credit-mlr3/index.html">German credit post</a>, which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.</p>
 <p>mlr3 is built on R6 classes, so objects have fields and methods you reach with <code>$</code>, and they change in place. Short helper functions create the objects:</p>
@@ -5939,7 +5939,7 @@ font-style: inherit;">as.data.table</span>(pred)</span></code></pre></div></div>
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.</p>
+<p><span class="lbl">Summary</span> tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.</p>
 </div>
 <p>Churn models are one of the most common uses of machine learning at a mobile operator: score every subscriber for their risk of leaving, then decide who gets a retention offer. The modelling is only half the job. The other half is doing it in a way you can trust, with the test data kept apart, preprocessing learned inside resampling, several models compared on the same folds and a cut-off chosen for the business, not left at 0.5.</p>
 <p><a href="https://www.tidymodels.org/">tidymodels</a> is a set of R packages that covers each of those steps:</p>
@@ -6744,7 +6744,7 @@ font-style: inherit;">&gt;=</span> best_threshold)</span></code></pre></div></di
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.</p>
+<p><span class="lbl">Summary</span> An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.</p>
 </div>
 <p>Credit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.</p>
 <p>This post walks through my <a href="https://github.com/RProDigest/german-credit-risk-mlr3">german-credit-risk-mlr3</a> script, which does both with the <a href="https://mlr-org.com/">mlr3</a> ecosystem. mlr3 splits machine learning into objects you combine: a <em>task</em> holds the data and target, a <em>learner</em> is a model, a <em>resampling</em> says how to split the data, a <em>measure</em> scores predictions, and a <em>tuner</em> searches for settings.</p>
@@ -7769,7 +7769,7 @@ font-style: inherit;">14</span>)</span></code></pre></div></div>
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.</p>
+<p><span class="lbl">Summary</span> An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.</p>
 </div>
 <p>Suppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.</p>
 <p>A <strong>multi-armed bandit</strong> treats the same problem as a running decision. At every step it picks one option (an <em>arm</em>), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: <strong>regret</strong>, the reward you gave up compared with always playing the best arm.</p>
@@ -8072,7 +8072,7 @@ font-style: inherit;">"RProDigest/banditlab"</span>)</span></code></pre></div></
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.</p>
+<p><span class="lbl">Summary</span> Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.</p>
 </div>
 <p>Direct-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the <strong>slant range</strong>: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky.</p>
 <section id="the-geometry" class="level2">
@@ -8472,7 +8472,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
@@ -8592,7 +8592,7 @@ font-style: inherit;">#&gt; 4            10                75%</span></span></co
 
 
 <div class="tldr">
-<p><span class="lbl">The short version</span> With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with <code>prop.test(x, n, correct = FALSE)</code>.</p>
+<p><span class="lbl">Summary</span> With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with <code>prop.test(x, n, correct = FALSE)</code>.</p>
 </div>
 <p>Network KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.</p>
 <p>This post shows where it breaks and what to use instead.</p>

@@ -165,7 +165,7 @@
     "href": "blog/2026-12-tidy-counter-export/index.html",
     "title": "The date is hiding in your column names",
     "section": "",
-    "text": "The short version If a header reads prb_util.2026-12-07, it holds two things: a measure and a date. Use pivot_longer() with names_to = c(\".value\", \"date\") to split them in one step, then check for gaps before you plot.\nMost network tools export for people, not for code: one row per cell, and another block of columns for every day. It reads well in a spreadsheet and fights you everywhere else, because the date is not in the data. It is in the headers."
+    "text": "Summary If a header reads prb_util.2026-12-07, it holds two things: a measure and a date. Use pivot_longer() with names_to = c(\".value\", \"date\") to split them in one step, then check for gaps before you plot.\nMost network tools export for people, not for code: one row per cell, and another block of columns for every day. It reads well in a spreadsheet and fights you everywhere else, because the date is not in the data. It is in the headers."
   },
   {
     "objectID": "blog/2026-12-tidy-counter-export/index.html#an-awkward-export",
@@ -207,7 +207,7 @@
     "href": "blog/2026-12-rank-cells-dplyr/index.html",
     "title": "Which cell first? Ranking trouble with dplyr",
     "section": "",
-    "text": "The short version Don’t average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.\nYou have a fortnight of counters, eight cells and one field team. Which cell gets the visit?\nThe obvious answer is the one with the worst failure rate. This post shows two ways that goes wrong, using simulated counters, and the dplyr pipeline I would use instead."
+    "text": "Summary Don’t average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.\nYou have a fortnight of counters, eight cells and one field team. Which cell gets the visit?\nThe obvious answer is the one with the worst failure rate. This post shows two ways that goes wrong, using simulated counters, and the dplyr pipeline I would use instead."
   },
   {
     "objectID": "blog/2026-12-rank-cells-dplyr/index.html#some-simulated-counters",
@@ -249,7 +249,7 @@
     "href": "blog/2026-12-leo-slant-range/index.html",
     "title": "How far away is that satellite? Slant range, delay and path loss for LEO",
     "section": "",
-    "text": "The short version Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.\nDirect-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the slant range: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky."
+    "text": "Summary Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.\nDirect-to-device satellite service has made link geometry everyday telecoms work again. The altitude of a low Earth orbit (LEO) satellite is the easy number to quote. The distance that matters for delay and path loss is the slant range: the straight line from the handset to the satellite, which depends on how high the satellite sits in the sky."
   },
   {
     "objectID": "blog/2026-12-leo-slant-range/index.html#the-geometry",
@@ -291,7 +291,7 @@
     "href": "blog/2026-12-german-credit-mlr3/index.html",
     "title": "Scoring credit risk with mlr3: XGBoost tuned by Bayesian optimisation",
     "section": "",
-    "text": "The short version An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.\nCredit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.\nThis post walks through my german-credit-risk-mlr3 script, which does both with the mlr3 ecosystem. mlr3 splits machine learning into objects you combine: a task holds the data and target, a learner is a model, a resampling says how to split the data, a measure scores predictions, and a tuner searches for settings."
+    "text": "Summary An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.\nCredit scoring is a ranking problem with uneven costs. Lending to someone who defaults usually costs more than turning away someone who would have repaid, so a model has to do two jobs: rank applicants by risk, and support a cut-off that reflects those costs.\nThis post walks through my german-credit-risk-mlr3 script, which does both with the mlr3 ecosystem. mlr3 splits machine learning into objects you combine: a task holds the data and target, a learner is a model, a resampling says how to split the data, a measure scores predictions, and a tuner searches for settings."
   },
   {
     "objectID": "blog/2026-12-german-credit-mlr3/index.html#packages",
@@ -361,7 +361,7 @@
     "href": "blog/2026-12-churn-tidymodels/index.html",
     "title": "Predicting mobile churn with tidymodels: recipes, workflow sets and a decision threshold",
     "section": "",
-    "text": "The short version tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.\nChurn models are one of the most common uses of machine learning at a mobile operator: score every subscriber for their risk of leaving, then decide who gets a retention offer. The modelling is only half the job. The other half is doing it in a way you can trust, with the test data kept apart, preprocessing learned inside resampling, several models compared on the same folds and a cut-off chosen for the business, not left at 0.5.\ntidymodels is a set of R packages that covers each of those steps:"
+    "text": "Summary tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.\nChurn models are one of the most common uses of machine learning at a mobile operator: score every subscriber for their risk of leaving, then decide who gets a retention offer. The modelling is only half the job. The other half is doing it in a way you can trust, with the test data kept apart, preprocessing learned inside resampling, several models compared on the same folds and a cut-off chosen for the business, not left at 0.5.\ntidymodels is a set of R packages that covers each of those steps:"
   },
   {
     "objectID": "blog/2026-12-churn-tidymodels/index.html#packages",
@@ -445,7 +445,7 @@
     "href": "blog/2026-12-christmas-week-digest/index.html",
     "title": "Christmas week digest: R, GeoAI and telecom AI, 23 to 25 December 2026",
     "section": "",
-    "text": "The short version It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.\nThis digest picks up where the December digest left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter."
+    "text": "Summary It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.\nThis digest picks up where the December digest left off. It covers 23 to 25 December 2026, plus a few items from 16 to 22 December that the last digest missed, each marked as catch-up. With the holidays there were fewer items than usual, so the post is shorter."
   },
   {
     "objectID": "blog/2026-12-christmas-week-digest/index.html#top-picks",
@@ -543,7 +543,7 @@
     "href": "blog/2026-12-banditlab-tour/index.html",
     "title": "A tour of banditlab: environments, policies and fair comparisons in R",
     "section": "",
-    "text": "The short version banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.\nMy first post, Stop splitting traffic evenly, ran one experiment with banditlab. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.\nThe code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go."
+    "text": "Summary banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.\nMy first post, Stop splitting traffic evenly, ran one experiment with banditlab. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.\nThe code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go."
   },
   {
     "objectID": "blog/2026-12-banditlab-tour/index.html#install-and-load",
@@ -627,7 +627,7 @@
     "href": "blog/2026-12-churn-mlr3/index.html",
     "title": "The same churn question in mlr3: pipelines, benchmarks and nested resampling",
     "section": "",
-    "text": "The short version mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.\nMy tidymodels churn post built a churn model one step at a time. This post answers the same question on the same data with mlr3, so you can compare the two frameworks side by side. It covers different ground from my German credit post, which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.\nmlr3 is built on R6 classes, so objects have fields and methods you reach with $, and they change in place. Short helper functions create the objects:\nEach one also lists what it can create: try mlr_learners, mlr_measures or mlr_pipeops in the console."
+    "text": "Summary mlr3 treats every piece of a machine-learning experiment as an object you can swap: the task, the learner, the resampling, the measure, the tuner. This lesson uses that to benchmark four learners on a churn dataset, tune one of them without fooling yourself, and turn its probabilities into decisions.\nMy tidymodels churn post built a churn model one step at a time. This post answers the same question on the same data with mlr3, so you can compare the two frameworks side by side. It covers different ground from my German credit post, which tuned one XGBoost model with Bayesian optimisation: here the focus is comparing learners fairly, nested resampling and the pieces of mlr3 you use most.\nmlr3 is built on R6 classes, so objects have fields and methods you reach with $, and they change in place. Short helper functions create the objects:\nEach one also lists what it can create: try mlr_learners, mlr_measures or mlr_pipeops in the console."
   },
   {
     "objectID": "blog/2026-12-churn-mlr3/index.html#packages",
@@ -704,7 +704,7 @@
     "href": "blog/2026-12-first-bandit-experiment/index.html",
     "title": "Stop splitting traffic evenly: a first bandit experiment in R",
     "section": "",
-    "text": "The short version An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.\nSuppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.\nA multi-armed bandit treats the same problem as a running decision. At every step it picks one option (an arm), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: regret, the reward you gave up compared with always playing the best arm.\nI wrote banditlab to make these experiments small, reproducible and tidy. Here is a first one."
+    "text": "Summary An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.\nSuppose you have three candidate parameter sets for a cluster of cells and you want the one with the highest success rate. The classic approach is a trial: split traffic evenly, wait, then pick the winner. It is clean, but every attempt sent to a losing setting during the trial is an attempt you could have served better.\nA multi-armed bandit treats the same problem as a running decision. At every step it picks one option (an arm), sees the reward for that arm only, and shifts future choices towards what is working while still checking the others now and then. The cost of learning has a name: regret, the reward you gave up compared with always playing the best arm.\nI wrote banditlab to make these experiments small, reproducible and tidy. Here is a first one."
   },
   {
     "objectID": "blog/2026-12-first-bandit-experiment/index.html#three-settings-unknown-success-rates",
@@ -760,7 +760,7 @@
     "href": "blog/2026-12-innovation-rankings-remake/index.html",
     "title": "Untwisting The Economist’s innovation rankings chart",
     "section": "",
-    "text": "The short version A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.\nIn October 2026 The Economist published a chart of the world’s most innovative countries, titled “Don’t get it twisted”. It ranks the top 15 economies in WIPO’s Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.\nIt is a good-looking chart, and a bump chart is a fair choice for ranks.\nI wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2."
+    "text": "Summary A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.\nIn October 2026 The Economist published a chart of the world’s most innovative countries, titled “Don’t get it twisted”. It ranks the top 15 economies in WIPO’s Global Innovation Index each year from 2020 to 2026 as a bump chart: one line per economy, seven columns, with names on the right.\nIt is a good-looking chart, and a bump chart is a fair choice for ranks.\nI wanted to see whether the same data could tell its story faster, so I redrew it in ggplot2."
   },
   {
     "objectID": "blog/2026-12-innovation-rankings-remake/index.html#what-the-original-asks-of-the-reader",
@@ -802,7 +802,7 @@
     "href": "blog/2026-12-r-data-science-digest/index.html",
     "title": "R and data science digest, December 2026",
     "section": "",
-    "text": "The short version The biggest news for satellite GeoAI is NVIDIA’s open GeoNeMo toolkit and sits 2.0.0 in R; for ggplot work it is ggtypst, which renders Typst text and maths inside plots.\nThis digest covers 1 to 23 December 2026, plus a few late-November items that landed in December digests."
+    "text": "Summary The biggest news for satellite GeoAI is NVIDIA’s open GeoNeMo toolkit and sits 2.0.0 in R; for ggplot work it is ggtypst, which renders Typst text and maths inside plots.\nThis digest covers 1 to 23 December 2026, plus a few late-November items that landed in December digests."
   },
   {
     "objectID": "blog/2026-12-r-data-science-digest/index.html#top-picks",
@@ -900,7 +900,7 @@
     "href": "blog/2026-12-wilson-intervals/index.html",
     "title": "Wald or Wilson? Honest error bars for low-traffic cells",
     "section": "",
-    "text": "The short version With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with prop.test(x, n, correct = FALSE).\nNetwork KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.\nThis post shows where it breaks and what to use instead."
+    "text": "Summary With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with prop.test(x, n, correct = FALSE).\nNetwork KPIs are full of proportions: call drop rate, RRC setup success, handover success, the share of sessions above a throughput target. On a busy cell the counts are large and almost any method gives sensible error bars. On a rural or night-time cell they are not, and the interval most of us learnt first quietly stops working.\nThis post shows where it breaks and what to use instead."
   },
   {
     "objectID": "blog/2026-12-wilson-intervals/index.html#the-textbook-interval",
