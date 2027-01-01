@@ -8,7 +8,7 @@ image-alt: "Slant range to a satellite at 550 km altitude against elevation angl
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 Slant range, not altitude, sets the delay and path loss of a satellite link. At 550 km, a satellite at 10° elevation is about 1,800 km away, which adds about 10 dB of loss compared with one overhead.
 :::
 

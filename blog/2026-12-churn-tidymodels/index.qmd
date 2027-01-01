@@ -7,7 +7,7 @@ engine: markdown
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 tidymodels gives every step of a modelling project its own package with the same grammar: split, preprocess, specify, tune, compare, finalise. This lesson takes a mobile churn dataset through all of it and ends with a model, an honest test score and a threshold you can defend.
 :::
 

@@ -8,7 +8,7 @@ image-alt: "Cumulative regret of four policies over 2,000 decisions: an even spl
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 An even split keeps sending two thirds of the traffic to weaker settings. Bandit policies learn which setting is best while they run, and give up far less along the way.
 :::
 

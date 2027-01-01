@@ -8,7 +8,7 @@ image-alt: "Bar chart of failed connection attempts for eight simulated cells, w
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 Don't average daily percentages. Add up failures and attempts first, then divide. And rank by the number of failures, not the rate, if you want the visit that helps the most customers.
 :::
 

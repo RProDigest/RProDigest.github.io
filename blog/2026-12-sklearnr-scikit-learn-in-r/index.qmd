@@ -11,7 +11,7 @@ engine: markdown
 ![](sklearnr-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The sklearnR hex sticker: three coloured classification regions with scattered points above the words sklearnR and fit, transform, predict."}
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 sklearnR is my R package that brings scikit-learn's way of working to R: estimators with `$fit()` and `$predict()`, pipelines, column transformers, cross-validation and grid search, with no Python installation. Its results are tested against scikit-learn itself, so the same split with the same `random_state` selects the same rows and a deterministic model gives the same answer.
 :::
 

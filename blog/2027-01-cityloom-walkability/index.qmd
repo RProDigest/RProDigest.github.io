@@ -11,7 +11,7 @@ engine: markdown
 ![](../../images/projects/cityloom-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The cityloom hex sticker."}
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 "Within 1 km" means very little if the kilometre is drawn across a mountain or a railway. [cityloom](https://github.com/RProDigest/cityloom) turns OpenStreetMap streets into a graph, so distances run along the streets people can actually use. From there, a walkability score is one question per hexagon: how many kinds of everyday service can I reach?
 :::
 

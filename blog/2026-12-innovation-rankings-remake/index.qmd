@@ -9,7 +9,7 @@ engine: markdown
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 A bump chart shows every change of place, but the reader has to untangle the lines to answer the obvious question: who climbed and who slipped? Showing only the start and the end, with colour reserved for the story, answers it in a glance. The cost is the years in between.
 :::
 

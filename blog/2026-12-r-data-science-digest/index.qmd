@@ -9,7 +9,7 @@ image-alt: "Title card: December 2026 digest of R, data science, GeoAI and telec
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 The biggest news for satellite GeoAI is NVIDIA's open GeoNeMo toolkit and sits 2.0.0 in R; for ggplot work it is ggtypst, which renders Typst text and maths inside plots.
 :::
 

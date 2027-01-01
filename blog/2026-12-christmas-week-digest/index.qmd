@@ -9,7 +9,7 @@ image-alt: "Title card: Christmas week digest of R, data science, GeoAI and tele
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 It was a quiet week. The most useful new R tools are rbe, a RuleFit package from the tidymodels team, and lunarcast, which forecasts series hit by moving holidays such as Eid and Easter. If you query Overture Maps data, check for a breaking change in its December release.
 :::
 

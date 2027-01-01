@@ -7,7 +7,7 @@ engine: markdown
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.
 :::
 

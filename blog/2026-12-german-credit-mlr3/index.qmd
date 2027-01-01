@@ -9,7 +9,7 @@ engine: markdown
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 An XGBoost model tuned by Bayesian optimisation ranks German Credit applicants well enough to be useful: on a held-out test set it reaches a ROC AUC of 0.774 and an average precision of 0.632 for defaulters, against a 0.32 baseline. The default 0.5 cut-off is rarely the right one, so the last step picks a threshold for recall.
 :::
 

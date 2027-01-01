@@ -8,7 +8,7 @@ image-alt: "Small line charts of busy-hour resource use for six simulated cells,
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 If a header reads `prb_util.2026-12-07`, it holds two things: a measure and a date. Use `pivot_longer()` with `names_to = c(".value", "date")` to split them in one step, then check for gaps before you plot.
 :::
 

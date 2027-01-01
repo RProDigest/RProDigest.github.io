@@ -8,7 +8,7 @@ image-alt: "Coverage of the Wald and Wilson 95% intervals for a proportion with 
 ---
 
 ::: {.tldr}
-[The short version]{.lbl}
+[Summary]{.lbl}
 With few attempts, the textbook (Wald) interval for a rate can go negative or shrink to nothing. The Wilson interval stays honest, and base R gives it to you with `prop.test(x, n, correct = FALSE)`.
 :::
 
