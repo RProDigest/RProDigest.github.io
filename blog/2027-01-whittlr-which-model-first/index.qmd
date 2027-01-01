@@ -1,0 +1,229 @@
+---
+title: "Which model should I try first? Screening 27 models in R with whittlr"
+description: "whittlr runs every suitable sklearnR model on the same cross-validation folds and gives you one leaderboard. A worked example on the Palmer penguins: screen, whittle down to a few, tune, and check once on rows no model has seen. With slides, a full script and exercises to download."
+date: 2027-01-02
+categories: [R, tidyverse, machine learning, sklearnR, whittlr]
+image: thumbnail.png
+image-alt: "Dot chart of cross-validated balanced accuracy for the best 15 of 27 models on the penguins data. All 15 sit between about 0.91 and 0.94, far to the right of a dashed baseline at 0.5."
+engine: markdown
+resources:
+  - sklearnR-whittlr-tutorial.pptx
+  - sklearnR-whittlr-tutorial.R
+---
+
+![](../../images/projects/whittlr-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The whittlr hex sticker: many strands enter from the left, most curl away like wood shavings, and three reach the right with a tick."}
+
+::: {.tldr}
+[Summary]{.lbl}
+[whittlr](https://github.com/RProDigest/whittlr) tries every suitable model on your data, on the same folds, and returns one leaderboard. Use it to choose two or three models to tune, not to pick a winner. In the example below, 22 of 27 models are too close to the best to rule out, and the tuned model with the best cross-validated score does not win on new data.
+:::
+
+
+
+Every new dataset raises the same question: which model should I try first? Python users have [Lazy Predict](https://github.com/shankarpandala/lazypredict), which fits many scikit-learn models in one call. whittlr brings that idea to R. It is built on [sklearnR](../2026-12-sklearnr-scikit-learn-in-r/index.qmd), so there is no Python to install, and it adds checks that help you avoid reading too much into a leaderboard.
+
+## Install
+
+Both packages are on GitHub, and installing whittlr also installs sklearnR. The e1071 package is needed for support vector machines only.
+
+```r
+install.packages(c("remotes", "tidyverse", "palmerpenguins", "e1071"))
+remotes::install_github("RProDigest/whittlr")
+```
+
+## The question: is this penguin male or female?
+
+The [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/) data has 333 birds with a recorded sex. The features are four body measurements plus the species and the island, so numbers and labels are mixed, as in most real data.
+
+Before anything else, seal a quarter of the rows away. Nothing touches them until the last step.
+
+
+```r
+library(tidyverse)
+library(palmerpenguins)
+library(sklearnR)
+library(whittlr)
+
+birds <- penguins |>
+  drop_na(sex) |>
+  select(-year)
+
+split <- train_test_split(
+  birds |> select(-sex), birds |> pull(sex),
+  test_size = 0.25, random_state = 42
+)
+
+c(train = nrow(split$X_train), test = nrow(split$X_test))
+#> train  test 
+#>   249    84
+```
+
+## Step 1: screen
+
+`LazyClassifier` keeps the name that Lazy Predict users know. It fills gaps, scales the numbers and one-hot encodes the labels inside every fold, so you can give it the data frame as it is. I make the folds first, because the tuning step will use the same ones.
+
+
+```r
+folds <- StratifiedKFold$new(5, shuffle = TRUE, random_state = 42)
+
+screen <- LazyClassifier$new(cv = folds, random_state = 42)
+screen$fit(split$X_train, split$y_train)
+
+leaderboard(screen, n = 5) |>
+  select(model, balanced_accuracy, gain)
+#> # A tibble: 5 x 3
+#>   model                          balanced_accuracy  gain
+#>   <chr>                                      <dbl> <dbl>
+#> 1 RidgeClassifier                            0.936 0.436
+#> 2 LinearDiscriminantAnalysis                 0.936 0.436
+#> 3 ExtraTreesClassifier                       0.932 0.432
+#> 4 GradientBoostingClassifier                 0.931 0.431
+#> 5 HistGradientBoostingClassifier             0.931 0.431
+```
+
+Balanced accuracy is the average share of each sex that the model gets right. `gain` is how far the model is above a baseline that ignores the features and scores 0.5. Models with exactly the same score, such as the first two here, can swap places from run to run.
+
+Not every model suits every dataset. Here 27 were scored and five were not, and the reasons are kept:
+
+
+```r
+screen$failures_ |>
+  as_tibble() |>
+  pull(model)
+#> [1] "CategoricalNB"                 "ComplementNB"                 
+#> [3] "MultinomialNB"                 "QuadraticDiscriminantAnalysis"
+#> [5] "RadiusNeighborsClassifier"
+```
+
+## Step 2: do not trust first place
+
+`autoplot()` draws the leaderboard as an ordinary ggplot, so you can restyle it:
+
+
+```r
+autoplot(screen) +
+  scale_x_continuous(limits = c(0.45, 1)) +
+  scale_colour_manual(
+    values = c(`TRUE` = "#0B5CAB", `FALSE` = "grey60"),
+    labels = c(`TRUE` = "Near the best", `FALSE` = "Behind"),
+    name = NULL
+  ) +
+  labs(
+    title = "The best 15 models are almost level",
+    subtitle = "Mean over five folds, with one standard error either side",
+    x = "Balanced accuracy (dashed line: baseline)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "top", plot.title.position = "plot")
+```
+
+![The best 15 models on the training rows. The dashed line is the baseline that ignores the features.](leaderboard.png){fig-alt="Dot chart with error bars for the best 15 models. All have a balanced accuracy between about 0.91 and 0.94 and are marked as near the best. A dashed line at 0.5 shows the baseline."}
+
+They all beat the baseline by a wide margin, and they are hard to tell apart. The `near_best` column puts that into numbers:
+
+
+```r
+leaderboard(screen) |>
+  count(near_best)
+#> # A tibble: 2 x 2
+#>   near_best     n
+#>   <lgl>     <int>
+#> 1 FALSE         6
+#> 2 TRUE         22
+```
+
+22 of the 27 models are not clearly behind the best one. The other six rows are five models and the baseline. `near_best` compares the models fold by fold with a t-test, corrected for the fact that folds share training rows. It does not say that the models are equal. It says that 249 rows are not enough to separate them.
+
+So the ranking does not choose for you. Choose among the near-ties on other grounds: how fast they are, how easy they are to explain, and how different they are from each other.
+
+## Step 3: whittle down and tune
+
+`whittle()` returns the best models as fitted pipelines, ready for a grid search. Here I take the support vector machine, because it works differently from the linear models at the top. The last step of the pipeline is always called `model`, so its settings start with `model__`.
+
+
+```r
+svc <- whittle(screen, n = 15)$SVC
+
+tuned <- GridSearchCV$new(
+  svc,
+  list(model__C     = c(0.1, 1, 10, 100),
+       model__gamma = c(0.001, 0.01, 0.1, 1)),
+  cv = folds
+)
+tuned$fit(split$X_train, split$y_train)
+
+tuned$best_params_ |> unlist()
+#>     model__C model__gamma 
+#>            1            1
+tuned$best_score_ |> round(3)
+#> [1] 0.94
+```
+
+A mean accuracy of 0.94 is the best score so far. It would be easy to stop here.
+
+## Step 4: open the sealed rows, once
+
+
+```r
+holdout_scores(screen, split$X_test, split$y_test, n = 3) |>
+  select(model, accuracy)
+#> # A tibble: 4 x 2
+#>   model                      accuracy
+#>   <chr>                         <dbl>
+#> 1 RidgeClassifier               0.905
+#> 2 LinearDiscriminantAnalysis    0.905
+#> 3 ExtraTreesClassifier          0.881
+#> 4 DummyClassifier               0.464
+
+tuned$score(split$X_test, split$y_test) |> round(3)
+#> [1] 0.881
+```
+
+The tuned support vector machine led in cross-validation, yet it gets 74 of the 84 sealed birds right, and the plain ridge classifier gets 76. All the scores are lower than in cross-validation. That is normal: when you pick the best of many scores, part of what you pick is luck, and new rows take the luck away.
+
+Two birds are not proof that ridge is better either. But with nothing between them, the simple model is a sound choice. What you should not do now is go back and tune again until the sealed rows look good, because then they are no longer new.
+
+## Rows that belong together
+
+One setting deserves its own example, because forgetting it is an easy way to fool yourself. The `CO2` data that ships with R has 84 measurements from 12 plants. With ordinary folds, the model is tested on plants it has already met. Give `groups`, and each plant stays whole:
+
+
+```r
+plants <- as_tibble(CO2) |>
+  mutate(Plant = as.character(Plant))
+X <- plants |> select(Plant, Type, Treatment, conc)
+y <- plants |> pull(uptake)
+
+forest <- LazyRegressor$new(
+  cv = 4, models = "RandomForestRegressor", random_state = 42
+)
+
+forest$fit(X, y)
+leaderboard(forest, n = 1) |> pull(r2) |> round(2)
+#> [1] 0.95
+
+forest$fit(X, y, groups = plants$Plant)
+leaderboard(forest, n = 1) |> pull(r2) |> round(2)
+#> [1] 0.87
+```
+
+The R-squared drops from 0.95 to 0.87, and 0.87 is the one to quote for a new plant. The same applies to several rows from one site, one patient or one customer. For data in time order, use `cv = TimeSeriesSplit$new(5)` instead.
+
+## Good to know
+
+- Models run with their default settings, so one in fifth place may win once it is tuned.
+- Each model gets 60 seconds (`time_limit`), and above 5,000 rows a random sample is screened (`max_rows`). `n_jobs = -1` uses every core on macOS and Linux; Windows runs one model at a time.
+- There is no forecasting. For that, see [fable](https://fable.tidyverts.org/) or [modeltime](https://business-science.github.io/modeltime/).
+- whittlr is at version 0.1.0. If something breaks or looks wrong, please open an [issue](https://github.com/RProDigest/whittlr/issues) with a small example.
+
+## Take the full tutorial
+
+This post is the advanced part of a longer tutorial on sklearnR and whittlr. The full version starts from a first model and also covers scaling, pipelines, mixed columns and grid search, with three exercises.
+
+- [Slides (PowerPoint, 42 slides with speaker notes)](sklearnR-whittlr-tutorial.pptx)
+- [R script with every example and the exercise answers](sklearnR-whittlr-tutorial.R)
+
+## Go further
+
+- The source of whittlr is on [GitHub](https://github.com/RProDigest/whittlr).
+- [scikit-learn's workflow in native R: meet sklearnR](../2026-12-sklearnr-scikit-learn-in-r/index.qmd) introduces the package underneath.
