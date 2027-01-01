@@ -1,0 +1,217 @@
+---
+title: "How walkable is Cape Town? Street graphs and walkability scores in R with cityloom"
+description: "Turn OpenStreetMap streets into a graph with cityloom, measure distances along the streets instead of as the crow flies, and score every 500 m hexagon in central Cape Town by how many kinds of everyday service are within 1 km. Tidyverse, sf and cityloom."
+date: 2027-01-01
+categories: [R, tidyverse, sf, cityloom, OpenStreetMap]
+image: thumbnail.png
+image-alt: "Central Cape Town drawn as 500 m hexagons in one blue ramp, from grey (no kind of service within 1 km along the streets) to dark blue (all four kinds), with suburb names on a light grey base map."
+engine: markdown
+---
+
+![](../../images/projects/cityloom-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The cityloom hex sticker."}
+
+::: {.tldr}
+[The short version]{.lbl}
+"Within 1 km" means very little if the kilometre is drawn across a mountain or a railway. [cityloom](https://github.com/RProDigest/cityloom) turns OpenStreetMap streets into a graph, so distances run along the streets people can actually use. From there, a walkability score is one question per hexagon: how many kinds of everyday service can I reach?
+:::
+
+This post is an R take on Milan Janosov's tutorial *How walkable is your city?*, written in Python with osmnx and city2graph for the #30DayMapChallenge. I rebuilt it for one city, Cape Town, with my package cityloom, sf and the tidyverse. Both maps below come from a run on OpenStreetMap data downloaded on 1 January 2027.
+
+## Install
+
+cityloom is on GitHub; you need a version recent enough to have `split_streets()`, so reinstall it if yours is older. OpenStreetMap data comes from osmdata, and maptiles adds an optional base map.
+
+```r
+install.packages(c("tidyverse", "sf", "osmdata", "maptiles"))
+remotes::install_github("RProDigest/cityloom", force = TRUE)
+
+library(tidyverse)
+library(sf)
+library(cityloom)
+library(osmdata)
+```
+
+## Step 1: the study area and four kinds of service
+
+"Cape Town" in OpenStreetMap is the whole metro, about 2,450 km², so I score a box of about 24 by 19 km around the centre instead. Everything is worked out in the local UTM zone, which `loom_utm()` picks, so 1 km is a real kilometre.
+
+A box drawn in longitude and latitude looks slightly tilted once it is projected, because Cape Town sits off the centre of its UTM zone. So the study area is the upright rectangle around the projected box, and the downloads cover the longitude and latitude box around that rectangle, so no corner is left without data.
+
+```r
+BOX <- c(xmin = 18.36, ymin = -34.05, xmax = 18.62, ymax = -33.88)
+
+box <- st_bbox(BOX, crs = 4326) |>
+  st_as_sfc() |>
+  st_sf() |>
+  loom_utm() |>
+  st_bbox() |>
+  st_as_sfc() |>
+  st_sf()
+crs <- st_crs(box)
+
+DOWNLOAD_BOX <- box |>
+  st_transform(4326) |>
+  st_bbox() |>
+  as.numeric()
+```
+
+The score counts four kinds of everyday service. A tibble keeps each kind with its OpenStreetMap tags:
+
+```r
+SERVICES <- tribble(
+  ~kind,         ~label,                                             ~key,      ~values,
+  "active_life", "Active life: gyms and sports centres",             "leisure", c("gym", "sports_centre"),
+  "daily_needs", "Daily needs: supermarkets and convenience shops",  "shop",    c("supermarket", "convenience"),
+  "education",   "Education: schools",                               "amenity", "school",
+  "health",      "Health: hospitals, clinics and pharmacies",        "amenity", c("hospital", "clinic", "pharmacy")
+)
+```
+
+## Step 2: download streets and places
+
+Each download is one Overpass query inside the box. Busy servers often time out, so `purrr::insistently()` tries each query up to four times with growing pauses:
+
+```r
+overpass <- insistently(
+  \(key, values) {
+    opq(DOWNLOAD_BOX, timeout = 300) |>
+      add_osm_feature(key = key, value = values) |>
+      osmdata_sf()
+  },
+  rate = rate_backoff(pause_base = 10, max_times = 4)
+)
+```
+
+OpenStreetMap stores a street as one line that runs through many junctions. A graph needs a node at every junction, so `split_streets()` cuts the lines where they share a point. It cuts only at shared points: a bridge that crosses a road without a shared node stays unconnected, as it should.
+
+```r
+streets <- overpass("highway", DRIVE)$osm_lines |>
+  filter(highway %in% DRIVE, !access %in% "private") |>
+  select(highway) |>
+  st_transform(crs) |>
+  st_filter(box) |>
+  split_streets()
+```
+
+`DRIVE` lists the drivable road types, close to osmnx's `network_type = "drive"`.
+
+Many gyms and most schools are mapped in OpenStreetMap as buildings or grounds rather than as single points. So `osm_places()` keeps the points and adds one point inside every area, with `st_point_on_surface()`:
+
+```r
+osm_places <- function(key, values) {
+  res <- overpass(key, values)
+  found <- list(res$osm_points, res$osm_polygons, res$osm_multipolygons) |>
+    compact() |>
+    keep(\(x) key %in% names(x)) |>
+    map(\(x) x |>
+          filter(.data[[key]] %in% values) |>
+          select(osm_id) |>
+          st_transform(crs) |>
+          st_make_valid() |>
+          st_set_agr("constant") |>
+          st_point_on_surface()) |>
+    list_rbind()
+  if (is.null(found) || nrow(found) == 0) {
+    return(st_sf(osm_id = character(), geometry = st_sfc(crs = crs)))
+  }
+  st_as_sf(found)
+}
+```
+
+The places come from one query per kind, mapped over the tibble and unnested into one sf table with a `kind` column:
+
+```r
+places <- SERVICES |>
+  mutate(data = map2(key, values, osm_places)) |>
+  select(kind, data) |>
+  unnest(data) |>
+  st_as_sf() |>
+  st_transform(crs) |>
+  st_filter(box) |>
+  distinct(kind, osm_id, .keep_all = TRUE)
+```
+
+The full script also caches every download in a folder, so a rerun skips them, and pauses briefly between queries to go easy on the busy public servers.
+
+## Step 3: link places along the streets
+
+The tutorial's central idea is a Waxman graph: two places are joined at random, with a chance that falls as the distance between them along the streets grows. With `metric = "network"`, cityloom measures that distance on the street graph. One graph per kind of service shows how clustered each kind is:
+
+```r
+HALF_M <- 600            # the chance of a link halves every 600 m
+r0 <- HALF_M / log(2)
+
+waxman_links <- function(pts, kind) {
+  if (nrow(pts) < 2) return(NULL)
+  set.seed(42)
+  graph_waxman(pts, beta = 0.5, r0 = r0, metric = "network",
+               network = streets, type = kind) |>
+    loom_edges() |>
+    transmute(kind = kind)
+}
+
+links <- places |>
+  split(places$kind) |>
+  imap(waxman_links) |>
+  compact() |>
+  list_rbind() |>
+  st_as_sf()
+```
+
+![Places of each kind in central Cape Town, linked along the streets. Data: OpenStreetMap contributors; base map: Esri.](cape-town-services.png){fig-alt="Four map panels of central Cape Town on a light grey base map. Active life: 109 gyms and sports centres, with a linked cluster in the southern suburbs. Daily needs: 318 supermarkets and convenience shops, tightly linked around the city centre and Sea Point and along the southern suburbs. Education: 557 schools, spread across the whole box and linked in a web. Health: 133 hospitals, clinics and pharmacies, with small linked clusters in the city centre and the southern suburbs."}
+
+Inside the box, OpenStreetMap has 109 gyms and sports centres, 318 supermarkets and convenience shops, 557 schools and 133 hospitals, clinics and pharmacies. Schools are the most evenly spread kind, while supermarkets cluster in the city centre and along the southern suburbs.
+
+## Step 4: score each hexagon
+
+The score is deliberately plain. Cover the box with 500 m hexagons and keep each centre. For each centre, ask whether at least one place of each kind is within 1 km along the streets. The score is the number of kinds within reach, from 0 (none) to 4 (all four). Hexagons with no street within 300 m, such as the sea or the mountain, are left blank instead of being scored 0.
+
+```r
+hexes <- st_make_grid(box, cellsize = 500, square = FALSE) |>
+  st_sf(geometry = _) |>
+  st_filter(box) |>
+  mutate(hex_id = row_number(),
+         centre = st_centroid(geometry),
+         near_street = lengths(st_is_within_distance(centre, streets, 300)) > 0)
+
+scored <- hexes |>
+  filter(near_street) |>
+  st_set_geometry("centre")
+```
+
+`network_distance_matrix()` gives the distance along the streets from every place to every hexagon centre. Routing from a few hundred places is much faster than from a few thousand hexagons. A few dplyr steps then find the nearest place of each kind and count the kinds in reach:
+
+```r
+d <- network_distance_matrix(places, scored, streets = streets)
+
+scores <- d |>
+  as_tibble(.name_repair = \(x) as.character(scored$hex_id)) |>
+  mutate(kind = places$kind) |>
+  pivot_longer(-kind, names_to = "hex_id", values_to = "metres",
+               names_transform = as.integer) |>
+  summarise(metres = min(metres), .by = c(hex_id, kind)) |>
+  summarise(score = sum(metres <= 1000), .by = hex_id)
+
+hexes <- hexes |>
+  select(-centre) |>
+  left_join(scores, by = "hex_id") |>
+  mutate(score_f = factor(score, levels = 0:4))
+```
+
+Distances run along drivable streets, because that is what the tutorial downloads. Footpaths are not included, so the scores are a cautious lower bound for people on foot.
+
+![How many of the four kinds of service are within 1 km along the streets, per 500 m hexagon. Data: OpenStreetMap contributors; base map: Esri.](cape-town-walkability.png){fig-alt="Central Cape Town as 500 m hexagons with suburb names on a light grey base map. The darkest blue areas are Sea Point, the City Bowl and District Six, the southern suburbs from Mowbray and Rondebosch to Wynberg and Plumstead, and parts of the northern suburbs around Goodwood, Parow and Norwood. Grey hexagons cluster along the foot of the mountain around Constantia and in Philippi. The mountain itself is blank, with no streets."}
+
+All four kinds are within reach in 6% of scored hexagons, and none in 29%. The darkest areas are Sea Point and the City Bowl, the southern suburbs from Mowbray to Wynberg, and parts of the northern suburbs around Goodwood, Parow and Norwood. Grey hexagons gather along the foot of the mountain around Constantia and in Philippi, and the mountain itself is blank because no street comes within 300 m.
+
+## What the score does not say
+
+A count of service kinds is a starting point, not a verdict. It treats one corner shop the same as a market street, ignores pavements, traffic and safety, and depends on how completely Cape Town is mapped in OpenStreetMap, so a grey hexagon can mean missing data as well as missing services.
+
+Places mapped as areas, such as school grounds and gym buildings, are counted as well as single points. Counting points alone would miss most of Cape Town's schools and gyms.
+
+## Go further
+
+- The [cityloom site](https://mubangansofu.com/cityloom/) has the function reference and two articles, including graphs for machine learning.
+- `loom_accessibility()` gives a smoother score than the 0 to 4 count, with exponential, Gaussian or power decay and opportunity sizes such as jobs or floor area.
+- The source is on [GitHub](https://github.com/RProDigest/cityloom).
