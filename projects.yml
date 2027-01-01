@@ -108,17 +108,17 @@
     - text: Code
       href: https://github.com/RProDigest/sklearnR
   home: true
-- title: shortlist
-  install: 'remotes::install_github("RProDigest/shortlist")'
+- title: whittlr
+  install: 'remotes::install_github("RProDigest/whittlr")'
   type: R package
   kind: package
   description: "Screens more than 30 classifiers, or more than 40 regressors, on the same cross-validation folds and returns one leaderboard, with a baseline that ignores the features and a mark on every model too close to the best to rule out. The ones you keep go straight into a grid search. Built on sklearnR and inspired by Python's Lazy Predict, with no Python needed."
-  image: images/projects/shortlist-logo.png
+  image: images/projects/whittlr-logo.png
   logo: true
   tags: [machine learning, model comparison, cross-validation]
   links:
     - text: Code
-      href: https://github.com/RProDigest/shortlist
+      href: https://github.com/RProDigest/whittlr
   home: true
 - title: ggplot-musings
   type: Visual notes
