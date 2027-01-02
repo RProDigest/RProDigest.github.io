@@ -120,6 +120,18 @@
     - text: Code
       href: https://github.com/RProDigest/whittlr
   home: true
+- title: hypertuneR
+  install: 'remotes::install_github("RProDigest/hypertuneR")'
+  type: R package
+  kind: package
+  description: "Finds good settings for any R function: a model, a simulation or any code that returns a number. It learns from earlier trials to choose the next one, can stop weak trials early, and can save a study and carry on later. It also tunes sklearnR pipelines. Works like Python's Optuna, with no Python needed."
+  image: images/projects/hypertuner-logo.png
+  logo: true
+  tags: [machine learning, hyperparameter tuning, optimisation]
+  links:
+    - text: Code
+      href: https://github.com/RProDigest/hypertuneR
+  home: true
 - title: ggplot-musings
   type: Visual notes
   kind: analysis
