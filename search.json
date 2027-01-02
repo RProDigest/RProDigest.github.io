@@ -627,7 +627,7 @@
     "href": "blog/2026-12-banditlab-tour/index.html",
     "title": "A tour of banditlab: environments, policies and fair comparisons in R",
     "section": "",
-    "text": "Summary banditlab runs any bandit policy against any reward process, replicates the experiment on paired random streams and returns tidy tables. This tour covers every part of the package, from the built-in environments to a policy you write in four short functions.\nMy first post, Stop splitting traffic evenly, ran one experiment with banditlab. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.\nThe code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go."
+    "text": "My first post, Stop splitting traffic evenly, ran one experiment with banditlab. This one walks through the whole package, so that you can set up your own experiments: the kinds of reward it can simulate, the policies it ships with, what comes back from a run, how to compare policies fairly, and how to add a policy of your own.\nThe code below uses only banditlab and ggplot2. Run it block by block and look at each result as you go."
   },
   {
     "objectID": "blog/2026-12-banditlab-tour/index.html#install-and-load",
