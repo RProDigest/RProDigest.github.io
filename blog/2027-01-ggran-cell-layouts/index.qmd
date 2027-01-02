@@ -1,0 +1,177 @@
+---
+title: "Drawing LTE and 5G cell layouts with ggplot2: meet ggran"
+description: "ggseg draws brain atlases as ggplot2 layers that you colour with your own data. ggran does the same for radio networks: each site becomes a diagram of sector wedges with one ring per carrier layer, and one geom colours it with your per-cell KPIs."
+date: 2027-01-01
+categories: [R, ggplot2, ggran, telecoms]
+image: thumbnail.png
+image-alt: "Three circular site schematics, each with three sector wedges split into five carrier rings, coloured from blue for low to red for high downlink PRB utilisation."
+engine: markdown
+---
+
+![](../../images/projects/ggran.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The ggran logo."}
+
+::: {.tldr}
+[Summary]{.lbl}
+On a map, every carrier layer of a sector sits on the same point, so a map can't show each layer's KPIs at a site. [ggran](https://github.com/RProDigest/ggran) draws each site as a diagram instead: one wedge per sector, split into one ring per carrier layer, with the low bands on the outside. `geom_ran()` matches your data to the diagram by site, sector and band, and colours each ring by your KPI.
+:::
+
+Neuroscientists have a neat trick. Packages such as [ggseg](https://github.com/ggseg/ggseg) store the regions of the brain as shapes, so you can join a table of measurements to an atlas by region name and draw it with one ggplot2 layer. Nobody plots brain data on a photograph.
+
+Radio engineers often do the equivalent of that photograph: they put cell KPIs on a map. A typical site carries several carrier layers on each sector: a low band for coverage, mid bands for capacity and often an NR layer on top. Put downlink PRB utilisation on a map and all five layers of a sector land on the same dot. The question is rarely "which site?" but "which sector, on which layer?".
+
+ggran borrows the atlas idea for mobile networks.
+
+## Install
+
+ggran is on GitHub. The examples also use the tidyverse.
+
+```r
+# install.packages("remotes")
+remotes::install_github("RProDigest/ggran")
+library(ggran)
+library(tidyverse)
+```
+
+## The example data
+
+ggran ships with `site_kpis`: simulated KPIs for three three-sector sites with five carrier layers each, 45 cells in all.
+
+```r
+glimpse(site_kpis)
+#> Rows: 45
+#> Columns: 7
+#> $ site         <chr> "SITE001", "SITE001", "SITE001", "SITE001", "SITE001", "S~
+#> $ sector       <chr> "S1", "S1", "S1", "S1", "S1", "S2", "S2", "S2", "S2", "S2~
+#> $ band         <chr> "L700", "L1800", "L2100", "L2600", "NR3500", "L700", "L18~
+#> $ tech         <chr> "LTE", "LTE", "LTE", "LTE", "NR", "LTE", "LTE", "LTE", "L~
+#> $ prb_util     <dbl> 60.1, 81.1, 81.5, 50.6, 42.6, 79.5, 78.6, 77.0, 68.3, 46.~
+#> $ dl_tput_mbps <dbl> 13.7, 21.3, 14.0, 29.1, 310.0, 10.3, 22.5, 16.0, 28.7, 25~
+#> $ availability <dbl> 99.60, 99.99, 99.41, 99.79, 99.19, 98.87, 99.86, 99.91, 9~
+```
+
+`site`, `sector` and `band` name the cell. The rest are KPIs you can colour by.
+
+## Build an atlas, then colour it
+
+An atlas is the drawing itself: a set of shapes, each labelled with the site, sector and band that your data will be matched on. `atlas_site()` builds one site for each name you give it.
+
+```r
+sites <- site_kpis |>
+  distinct(site) |>
+  pull(site) |>
+  atlas_site(sites = _)
+
+ggplot(site_kpis) +
+  geom_ran(aes(fill = prb_util), atlas = sites, colour = "white") +
+  geom_ran_text(atlas = sites) +
+  scale_fill_kpi("DL PRB\nutilisation (%)", limits = c(0, 100)) +
+  theme_ran()
+```
+
+![Downlink PRB utilisation for every cell of three simulated sites. Each wedge is a sector and each ring a carrier layer, with L700 on the outside.](site-prb.png){fig-alt="Three circular site schematics, each with three sector wedges split into five rings. Rings are coloured from blue for low utilisation to red for high. The L1800 ring is red on several sectors, and the inner NR3500 ring is mostly blue."}
+
+What each line does:
+
+- `geom_ran()` joins `site_kpis` to the atlas on the columns both share, here `site`, `sector`, `band` and `tech`, and draws the shapes. You never call `geom_sf()` yourself.
+- `geom_ran_text()` writes the site name in the centre of each site and the band names on the first sector.
+- `scale_fill_kpi()` colours from blue to red, with red for the bad end of the KPI. Fixing `limits` keeps colours comparable between plots. For KPIs where high is good, such as availability, set `higher_is_worse = FALSE`.
+- `theme_ran()` removes axes and grid, which mean nothing on a schematic.
+
+The busiest cell is easy to spot, and easy to confirm:
+
+```r
+site_kpis |>
+  slice_max(prb_util, n = 1) |>
+  select(site, sector, band, prb_util)
+#>      site sector  band prb_util
+#> 1 SITE003     S2 L1800       99
+```
+
+## From numbers to a status view
+
+A continuous scale shows everything. Often you only want to know which cells need attention. `kpi_status()` turns a KPI into an ordered factor with two thresholds, and `scale_fill_status()` colours it. The thresholds here, 70% and 85%, are only examples; use the thresholds your team uses.
+
+```r
+status <- site_kpis |>
+  mutate(status = kpi_status(prb_util, warn = 70, critical = 85))
+
+count(status, status)
+#>     status  n
+#> 1       OK 28
+#> 2  Warning 14
+#> 3 Critical  3
+
+ggplot(status) +
+  geom_ran(aes(fill = status), atlas = sites, colour = "white") +
+  geom_ran_text(atlas = sites) +
+  scale_fill_status("PRB utilisation") +
+  theme_ran()
+```
+
+![The same cells as a status view: Warning from 70% PRB utilisation and Critical from 85%.](site-status.png){fig-alt="Three site schematics with cells in three status colours. Three L1800 cells are Critical, several other cells are Warning, and the rest are OK."}
+
+All three Critical cells are on L1800, which says more about where capacity is needed than any table of 45 rows would.
+
+## Join at any level
+
+`geom_ran()` matches on whichever of those columns your data has. If your data has only a `band` column, each value colours that layer on every sector, so a summary per layer draws the same way:
+
+```r
+by_band <- site_kpis |>
+  group_by(band) |>
+  summarise(prb_util = mean(prb_util))
+
+by_band
+#> # A tibble: 5 x 2
+#>   band   prb_util
+#>   <chr>     <dbl>
+#> 1 L1800      81.8
+#> 2 L2100      66.5
+#> 3 L2600      52.5
+#> 4 L700       70.0
+#> 5 NR3500     39.2
+```
+
+Rows that match no shape are dropped with a warning, and any shape left without data is drawn grey. The usual cause is a naming difference, such as `L18` where the atlas says `L1800`. `atlas_elements()` lists every shape in an atlas as a plain data frame, which is the quickest way to check names before you plot.
+
+## Draw your real configuration
+
+Real sites don't all have three sectors with every layer. Give `atlas_site()` a cell list with `site`, `sector`, `band` and, if you know it, `azimuth` in degrees from north. Each carrier layer on a sector is drawn as a ring in that sector's wedge, so a sector that doesn't carry a layer is drawn without that ring.
+
+```r
+cells <- tibble(
+  site    = "SITE009",
+  sector  = c(1, 1, 2, 2, 3),
+  band    = c("L1800", "NR3500", "L1800", "NR3500", "L1800"),
+  azimuth = c(10, 10, 130, 130, 250)
+)
+my_site <- atlas_site(cells = cells)
+
+ggplot() +
+  geom_ran(aes(fill = tech), atlas = my_site, colour = "white") +
+  geom_ran_text(atlas = my_site) +
+  scale_fill_manual(values = c(LTE = "#56B4E9", NR = "#0072B2"),
+                    na.value = "grey88", name = NULL) +
+  theme_ran()
+```
+
+![A site drawn from a cell list: three sectors at real azimuths, with NR3500 on sectors 1 and 2 only.](site-cells.png){fig-alt="One site schematic with three sectors pointing at 10, 130 and 250 degrees. Sectors 1 and 2 have two rings; sector 3 has one."}
+
+Called without data, `geom_ran()` draws the atlas on its own, and you can colour it by the atlas's own columns, such as `tech`.
+
+## More than sites
+
+The site atlas is one of several:
+
+- `atlas_ran()` draws architecture diagrams for LTE, EN-DC option 3x, 5G standalone, Open RAN and non-terrestrial networks, with nodes and interfaces coloured separately.
+- `atlas_tdd()` draws a TDD pattern such as `DDDSU` as slots of 14 OFDM symbols, for per-symbol KPIs such as uplink interference.
+- `atlas_tiles()` draws each site or cluster as a hexagon or square of the same size, placed near its real position.
+- `atlas_from_boxes()` and `ran_atlas()` turn your own node tables or any `sf` polygons into an atlas.
+
+*The figures in this post come from the same code in my lesson on site atlases, run with ggran's example data.*
+
+## Go further
+
+- [Colour sites, sectors and carrier layers by a KPI](../../lessons/ggplot2-kpis/site-atlas/index.qmd) is the full lesson, with a practice exercise on cell availability.
+- The source is on [GitHub](https://github.com/RProDigest/ggran).
+- [Which cell first? Ranking trouble with dplyr](../2026-12-rank-cells-dplyr/index.qmd) pairs well with a status view: rank first, then draw.
