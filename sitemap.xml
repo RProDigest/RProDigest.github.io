@@ -2,106 +2,110 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mubangansofu.com/visuals.html</loc>
-    <lastmod>2027-01-02T07:14:22.889Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.913Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/projects.html</loc>
-    <lastmod>2027-01-02T07:14:22.888Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.912Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/lessons/ggplot2-kpis/site-atlas/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.888Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.912Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.887Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.910Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/books.html</loc>
-    <lastmod>2027-01-02T07:14:22.868Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.889Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/blog/2027-01-whittlr-which-model-first/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.865Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-wilson-intervals/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.863Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.860Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-r-data-science-digest/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.859Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.857Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-churn-mlr3/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-banditlab-tour/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/about.html</loc>
-    <lastmod>2027-01-02T07:14:22.803Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-christmas-week-digest/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-churn-tidymodels/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.855Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-german-credit-mlr3/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.856Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-leo-slant-range/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.858Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.860Z</lastmod>
-  </url>
-  <url>
-    <loc>https://mubangansofu.com/blog/2026-12-tidy-counter-export/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.861Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.887Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/blog/2027-01-cityloom-walkability/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.865Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.882Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-tidy-counter-export/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.878Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.876Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-leo-slant-range/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.874Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-german-credit-mlr3/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.871Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-churn-tidymodels/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-christmas-week-digest/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/about.html</loc>
+    <lastmod>2027-01-02T07:33:54.815Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-banditlab-tour/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-churn-mlr3/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.872Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-r-data-science-digest/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.875Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-sklearnr-scikit-learn-in-r/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.876Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2026-12-wilson-intervals/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.879Z</lastmod>
+  </url>
+  <url>
+    <loc>https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/index.html</loc>
+    <lastmod>2027-01-02T07:33:54.882Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/blog/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.868Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.889Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/contact.html</loc>
-    <lastmod>2027-01-02T07:14:22.868Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.889Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/lessons/ggplot2-kpis/shannon-cqi/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.888Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.911Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/lessons/index.html</loc>
-    <lastmod>2027-01-02T07:14:22.888Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.912Z</lastmod>
   </url>
   <url>
     <loc>https://mubangansofu.com/publications.html</loc>
-    <lastmod>2027-01-02T07:14:22.889Z</lastmod>
+    <lastmod>2027-01-02T07:33:54.913Z</lastmod>
   </url>
 </urlset>

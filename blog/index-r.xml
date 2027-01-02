@@ -1575,6 +1575,482 @@ font-style: inherit;">4</span>))</span></code></pre></div></div>
   <media:content url="https://mubangansofu.com/blog/2027-01-cityloom-walkability/thumbnail.png" medium="image" type="image/png" height="75" width="144"/>
 </item>
 <item>
+  <title>Drawing LTE and 5G cell layouts with ggplot2: meet ggran</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="../../images/projects/ggran.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/images/projects/ggran.png" class="float-end ms-3 mb-2 img-fluid" alt="The ggran logo." width="150"></a></p>
+<div class="tldr">
+<p><span class="lbl">Summary</span> On a map, every carrier layer of a sector sits on the same point, so a map can’t show each layer’s KPIs at a site. <a href="https://github.com/RProDigest/ggran">ggran</a> draws each site as a diagram instead: one wedge per sector, split into one ring per carrier layer, with the low bands on the outside. <code>geom_ran()</code> matches your data to the diagram by site, sector and band, and colours each ring by your KPI.</p>
+</div>
+<p>Neuroscientists have a neat trick. Packages such as <a href="https://github.com/ggseg/ggseg">ggseg</a> store the regions of the brain as shapes, so you can join a table of measurements to an atlas by region name and draw it with one ggplot2 layer. Nobody plots brain data on a photograph.</p>
+<p>Radio engineers often do the equivalent of that photograph: they put cell KPIs on a map. A typical site carries several carrier layers on each sector: a low band for coverage, mid bands for capacity and often an NR layer on top. Put downlink PRB utilisation on a map and all five layers of a sector land on the same dot. The question is rarely “which site?” but “which sector, on which layer?”.</p>
+<p>ggran borrows the atlas idea for mobile networks.</p>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">Install</h2>
+<p>ggran is on GitHub. The examples also use the tidyverse.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># install.packages("remotes")</span></span>
+<span id="cb1-2">remotes<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RProDigest/ggran"</span>)</span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggran)</span>
+<span id="cb1-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span></code></pre></div></div>
+</section>
+<section id="the-example-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-example-data">The example data</h2>
+<p>ggran ships with <code>site_kpis</code>: simulated KPIs for three three-sector sites with five carrier layers each, 45 cells in all.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">glimpse</span>(site_kpis)</span>
+<span id="cb2-2"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; Rows: 45</span></span>
+<span id="cb2-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; Columns: 7</span></span>
+<span id="cb2-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ site         &lt;chr&gt; "SITE001", "SITE001", "SITE001", "SITE001", "SITE001", "S~</span></span>
+<span id="cb2-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ sector       &lt;chr&gt; "S1", "S1", "S1", "S1", "S1", "S2", "S2", "S2", "S2", "S2~</span></span>
+<span id="cb2-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ band         &lt;chr&gt; "L700", "L1800", "L2100", "L2600", "NR3500", "L700", "L18~</span></span>
+<span id="cb2-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ tech         &lt;chr&gt; "LTE", "LTE", "LTE", "LTE", "NR", "LTE", "LTE", "LTE", "L~</span></span>
+<span id="cb2-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ prb_util     &lt;dbl&gt; 60.1, 81.1, 81.5, 50.6, 42.6, 79.5, 78.6, 77.0, 68.3, 46.~</span></span>
+<span id="cb2-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ dl_tput_mbps &lt;dbl&gt; 13.7, 21.3, 14.0, 29.1, 310.0, 10.3, 22.5, 16.0, 28.7, 25~</span></span>
+<span id="cb2-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; $ availability &lt;dbl&gt; 99.60, 99.99, 99.41, 99.79, 99.19, 98.87, 99.86, 99.91, 9~</span></span></code></pre></div></div>
+<p><code>site</code>, <code>sector</code> and <code>band</code> name the cell. The rest are KPIs you can colour by.</p>
+</section>
+<section id="build-an-atlas-then-colour-it" class="level2">
+<h2 class="anchored" data-anchor-id="build-an-atlas-then-colour-it">Build an atlas, then colour it</h2>
+<p>An atlas is the drawing itself: a set of shapes, each labelled with the site, sector and band that your data will be matched on. <code>atlas_site()</code> builds one site for each name you give it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">sites <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> site_kpis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">distinct</span>(site) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(site) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">atlas_site</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sites =</span> _)</span>
+<span id="cb3-5"></span>
+<span id="cb3-6"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(site_kpis) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb3-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> prb_util), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> sites, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb3-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> sites) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb3-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_kpi</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"DL PRB</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">\n</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">utilisation (%)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb3-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_ran</span>()</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="site-prb.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Downlink PRB utilisation for every cell of three simulated sites. Each wedge is a sector and each ring a carrier layer, with L700 on the outside."><img src="https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/site-prb.png" class="img-fluid figure-img" alt="Three circular site schematics, each with three sector wedges split into five rings. Rings are coloured from blue for low utilisation to red for high. The L1800 ring is red on several sectors, and the inner NR3500 ring is mostly blue."></a></p>
+<figcaption>Downlink PRB utilisation for every cell of three simulated sites. Each wedge is a sector and each ring a carrier layer, with L700 on the outside.</figcaption>
+</figure>
+</div>
+<p>What each line does:</p>
+<ul>
+<li><code>geom_ran()</code> joins <code>site_kpis</code> to the atlas on the columns both share, here <code>site</code>, <code>sector</code>, <code>band</code> and <code>tech</code>, and draws the shapes. You never call <code>geom_sf()</code> yourself.</li>
+<li><code>geom_ran_text()</code> writes the site name in the centre of each site and the band names on the first sector.</li>
+<li><code>scale_fill_kpi()</code> colours from blue to red, with red for the bad end of the KPI. Fixing <code>limits</code> keeps colours comparable between plots. For KPIs where high is good, such as availability, set <code>higher_is_worse = FALSE</code>.</li>
+<li><code>theme_ran()</code> removes axes and grid, which mean nothing on a schematic.</li>
+</ul>
+<p>The busiest cell is easy to spot, and easy to confirm:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">site_kpis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">slice_max</span>(prb_util, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(site, sector, band, prb_util)</span>
+<span id="cb4-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;      site sector  band prb_util</span></span>
+<span id="cb4-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 SITE003     S2 L1800       99</span></span></code></pre></div></div>
+</section>
+<section id="from-numbers-to-a-status-view" class="level2">
+<h2 class="anchored" data-anchor-id="from-numbers-to-a-status-view">From numbers to a status view</h2>
+<p>A continuous scale shows everything. Often you only want to know which cells need attention. <code>kpi_status()</code> turns a KPI into an ordered factor with two thresholds, and <code>scale_fill_status()</code> colours it. The thresholds here, 70% and 85%, are only examples; use the thresholds your team uses.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">status <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> site_kpis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">status =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kpi_status</span>(prb_util, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">warn =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">70</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">critical =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">85</span>))</span>
+<span id="cb5-3"></span>
+<span id="cb5-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">count</span>(status, status)</span>
+<span id="cb5-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;     status  n</span></span>
+<span id="cb5-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1       OK 28</span></span>
+<span id="cb5-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2  Warning 14</span></span>
+<span id="cb5-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 3 Critical  3</span></span>
+<span id="cb5-9"></span>
+<span id="cb5-10"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(status) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> status), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> sites, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> sites) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_status</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"PRB utilisation"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_ran</span>()</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="site-status.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="The same cells as a status view: Warning from 70% PRB utilisation and Critical from 85%."><img src="https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/site-status.png" class="img-fluid figure-img" alt="Three site schematics with cells in three status colours. Three L1800 cells are Critical, several other cells are Warning, and the rest are OK."></a></p>
+<figcaption>The same cells as a status view: Warning from 70% PRB utilisation and Critical from 85%.</figcaption>
+</figure>
+</div>
+<p>All three Critical cells are on L1800, which says more about where capacity is needed than any table of 45 rows would.</p>
+</section>
+<section id="join-at-any-level" class="level2">
+<h2 class="anchored" data-anchor-id="join-at-any-level">Join at any level</h2>
+<p><code>geom_ran()</code> matches on whichever of those columns your data has. If your data has only a <code>band</code> column, each value colours that layer on every sector, so a summary per layer draws the same way:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">by_band <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> site_kpis <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">group_by</span>(band) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">summarise</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">prb_util =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(prb_util))</span>
+<span id="cb6-4"></span>
+<span id="cb6-5">by_band</span>
+<span id="cb6-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; # A tibble: 5 x 2</span></span>
+<span id="cb6-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   band   prb_util</span></span>
+<span id="cb6-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   &lt;chr&gt;     &lt;dbl&gt;</span></span>
+<span id="cb6-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 L1800      81.8</span></span>
+<span id="cb6-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2 L2100      66.5</span></span>
+<span id="cb6-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 3 L2600      52.5</span></span>
+<span id="cb6-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 4 L700       70.0</span></span>
+<span id="cb6-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 5 NR3500     39.2</span></span></code></pre></div></div>
+<p>Rows that match no shape are dropped with a warning, and any shape left without data is drawn grey. The usual cause is a naming difference, such as <code>L18</code> where the atlas says <code>L1800</code>. <code>atlas_elements()</code> lists every shape in an atlas as a plain data frame, which is the quickest way to check names before you plot.</p>
+</section>
+<section id="draw-your-real-configuration" class="level2">
+<h2 class="anchored" data-anchor-id="draw-your-real-configuration">Draw your real configuration</h2>
+<p>Real sites don’t all have three sectors with every layer. Give <code>atlas_site()</code> a cell list with <code>site</code>, <code>sector</code>, <code>band</code> and, if you know it, <code>azimuth</code> in degrees from north. Each carrier layer on a sector is drawn as a ring in that sector’s wedge, so a sector that doesn’t carry a layer is drawn without that ring.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">cells <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb7-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">site    =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"SITE009"</span>,</span>
+<span id="cb7-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sector  =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>),</span>
+<span id="cb7-4">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">band    =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"L1800"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NR3500"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"L1800"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NR3500"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"L1800"</span>),</span>
+<span id="cb7-5">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">azimuth =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">130</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">130</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">250</span>)</span>
+<span id="cb7-6">)</span>
+<span id="cb7-7">my_site <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">atlas_site</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cells =</span> cells)</span>
+<span id="cb7-8"></span>
+<span id="cb7-9"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> tech), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> my_site, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"white"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_ran_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">atlas =</span> my_site) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">LTE =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#56B4E9"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">NR =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#0072B2"</span>),</span>
+<span id="cb7-13">                    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">na.value =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"grey88"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb7-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_ran</span>()</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="site-cells.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="A site drawn from a cell list: three sectors at real azimuths, with NR3500 on sectors 1 and 2 only."><img src="https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/site-cells.png" class="img-fluid figure-img" alt="One site schematic with three sectors pointing at 10, 130 and 250 degrees. Sectors 1 and 2 have two rings; sector 3 has one."></a></p>
+<figcaption>A site drawn from a cell list: three sectors at real azimuths, with NR3500 on sectors 1 and 2 only.</figcaption>
+</figure>
+</div>
+<p>Called without data, <code>geom_ran()</code> draws the atlas on its own, and you can colour it by the atlas’s own columns, such as <code>tech</code>.</p>
+</section>
+<section id="more-than-sites" class="level2">
+<h2 class="anchored" data-anchor-id="more-than-sites">More than sites</h2>
+<p>The site atlas is one of several:</p>
+<ul>
+<li><code>atlas_ran()</code> draws architecture diagrams for LTE, EN-DC option 3x, 5G standalone, Open RAN and non-terrestrial networks, with nodes and interfaces coloured separately.</li>
+<li><code>atlas_tdd()</code> draws a TDD pattern such as <code>DDDSU</code> as slots of 14 OFDM symbols, for per-symbol KPIs such as uplink interference.</li>
+<li><code>atlas_tiles()</code> draws each site or cluster as a hexagon or square of the same size, placed near its real position.</li>
+<li><code>atlas_from_boxes()</code> and <code>ran_atlas()</code> turn your own node tables or any <code>sf</code> polygons into an atlas.</li>
+</ul>
+<p><em>The figures in this post come from the same code in my lesson on site atlases, run with ggran’s example data.</em></p>
+</section>
+<section id="go-further" class="level2">
+<h2 class="anchored" data-anchor-id="go-further">Go further</h2>
+<ul>
+<li><a href="../../lessons/ggplot2-kpis/site-atlas/index.html">Colour sites, sectors and carrier layers by a KPI</a> is the full lesson, with a practice exercise on cell availability.</li>
+<li>The source is on <a href="https://github.com/RProDigest/ggran">GitHub</a>.</li>
+<li><a href="../../blog/2026-12-rank-cells-dplyr/index.html">Which cell first? Ranking trouble with dplyr</a> pairs well with a status view: rank first, then draw.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>R</category>
+  <category>ggplot2</category>
+  <category>ggran</category>
+  <category>telecoms</category>
+  <guid>https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/</guid>
+  <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2027-01-ggran-cell-layouts/thumbnail.png" medium="image" type="image/png" height="61" width="144"/>
+</item>
+<item>
   <title>Untwisting The Economist’s innovation rankings chart</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
   <link>https://mubangansofu.com/blog/2026-12-innovation-rankings-remake/</link>
@@ -4319,7 +4795,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest.">
+<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-failures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-failures-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."><img src="https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index_files/figure-html/fig-failures-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." width="1280"></a>
@@ -4922,7 +5398,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." data-fig-align="center">
+<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-util-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-util-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Busy-hour resource block use per cell, simulated data. The dashed line marks 80%."><img src="https://mubangansofu.com/blog/2026-12-tidy-counter-export/index_files/figure-html/fig-util-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." width="1280"></a>
@@ -8707,7 +9183,7 @@ background-color: null;
 font-style: inherit;">"plot"</span>)</span>
 <span id="cb4-4">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten.">
+<div id="fig-regret" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-regret-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-regret-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Cumulative regret over 2,000 decisions, across 100 replicates."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-regret-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of cumulative regret against decision number for four policies. The even split rises in a straight line and ends highest; the learning policies bend and flatten." width="1280"></a>
@@ -8728,7 +9204,7 @@ font-style: inherit;">metric =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"optimal_action_share"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one.">
+<div id="fig-share" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-share-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-share-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of decisions that went to the best setting."><img src="https://mubangansofu.com/blog/2026-12-first-bandit-experiment/index_files/figure-html/fig-share-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of the share of decisions sent to the best arm. The even split stays near one third; the learning policies climb towards one." width="1280"></a>
@@ -9221,7 +9697,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
