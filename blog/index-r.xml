@@ -17,7 +17,756 @@
 <width>144</width>
 </image>
 <generator>quarto-1.11.10</generator>
-<lastBuildDate>Fri, 01 Jan 2027 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sat, 02 Jan 2027 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>Which model should I try first? Screening 27 models in R with whittlr</title>
+  <dc:creator>Mubanga Nsofu</dc:creator>
+  <link>https://mubangansofu.com/blog/2027-01-whittlr-which-model-first/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><a href="../../images/projects/whittlr-logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="https://mubangansofu.com/images/projects/whittlr-logo.png" class="float-end ms-3 mb-2 img-fluid" alt="The whittlr hex sticker: many strands enter from the left, most curl away like wood shavings, and three reach the right with a tick." width="150"></a></p>
+<div class="tldr">
+<p><span class="lbl">Summary</span> Most tools rank models. <a href="https://github.com/RProDigest/whittlr">whittlr</a> also shows which ones you cannot rule out. It tries every suitable model on the same folds and marks those too close to the best to call, so you can choose two or three to tune. In the example below, 22 of 27 models are too close to the best to rule out, and the tuned model with the best cross-validated score does not win on new data.</p>
+</div>
+<p>Every new dataset raises the same question: which model should I try first? Python users have <a href="https://github.com/shankarpandala/lazypredict">Lazy Predict</a>, which fits many scikit-learn models in one call. whittlr brings that idea to R. It is built on <a href="../../blog/2026-12-sklearnr-scikit-learn-in-r/index.html">sklearnR</a>, so there is no Python to install.</p>
+<section id="why-another-package" class="level2">
+<h2 class="anchored" data-anchor-id="why-another-package">Why another package?</h2>
+<p>R already has good tools for comparing models, so here is the case for one more.</p>
+<p><strong>A leaderboard always has a first place, even when first place means nothing.</strong> With a few hundred rows, the gap between first and tenth is often just luck in how the folds were cut. whittlr puts the answer next to the score: the <code>near_best</code> column marks every model that is not clearly behind the best, and a baseline that ignores your features is always on the board. You do not have to remember to ask for either.</p>
+<table class="caption-top table">
+<caption>fastml 0.7.10, tidyAML 0.0.8 and workflowsets 1.1.1, checked in January 2027.</caption>
+<colgroup>
+<col style="width: 21%">
+<col style="width: 31%">
+<col style="width: 28%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Strongest at</th>
+<th>Marks near-ties on your data?</th>
+<th>Baseline included?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>whittlr</strong></td>
+<td>A first look at about 30 to 40 models</td>
+<td>Yes, in the leaderboard</td>
+<td>Yes, always</td>
+</tr>
+<tr class="even">
+<td><a href="https://cran.r-project.org/package=fastml">fastml</a></td>
+<td>A full workflow: tuning, explanations, survival models</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cran.r-project.org/package=tidyAML">tidyAML</a></td>
+<td>Fitting many tidymodels engines on one split</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><a href="https://workflowsets.tidymodels.org/">workflowsets</a></td>
+<td>Full control over models and recipes</td>
+<td>Error bars; a formal comparison is a separate step</td>
+<td>If you add one</td>
+</tr>
+<tr class="odd">
+<td><a href="https://mlr3.mlr-org.com/">mlr3</a></td>
+<td>Large, careful benchmarks</td>
+<td>With mlr3benchmark, across several datasets</td>
+<td>If you add one</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.h2o.ai/h2o/latest-stable/h2o-docs/automl.html">H2O AutoML</a></td>
+<td>The best score, with tuning and stacking</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Two smaller reasons:</p>
+<ul>
+<li><strong>It is light.</strong> whittlr needs sklearnR, which needs only randomForest and Rcpp, plus e1071 if you want support vector machines. There is no Java, no Python and no modelling framework to learn first.</li>
+<li><strong>It reads like scikit-learn.</strong> If you or your team move between Python and R, the class names and the way of working are the same. Not every scikit-learn argument is supported yet, but those that are keep their names and defaults.</li>
+</ul>
+<p>And when to use something else: fastml if you want one package for tuning, explaining and survival analysis; tidymodels or mlr3 if your project already lives there; H2O if you want the best score and do not mind Java. whittlr is for the first hour with a new dataset.</p>
+</section>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">Install</h2>
+<p>Both packages are on GitHub, and installing whittlr also installs sklearnR. The e1071 package is needed for support vector machines only.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install.packages</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"remotes"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"tidyverse"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"palmerpenguins"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"e1071"</span>))</span>
+<span id="cb1-2">remotes<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">install_github</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RProDigest/whittlr"</span>)</span></code></pre></div></div>
+</section>
+<section id="the-question-is-this-penguin-male-or-female" class="level2">
+<h2 class="anchored" data-anchor-id="the-question-is-this-penguin-male-or-female">The question: is this penguin male or female?</h2>
+<p>The <a href="https://allisonhorst.github.io/palmerpenguins/">palmerpenguins</a> data has 333 birds with a recorded sex. The features are four body measurements plus the species and the island, so numbers and labels are mixed, as in most real data.</p>
+<p>Before anything else, seal a quarter of the rows away. Nothing touches them until the last step.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb2-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(palmerpenguins)</span>
+<span id="cb2-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(sklearnR)</span>
+<span id="cb2-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(whittlr)</span>
+<span id="cb2-5"></span>
+<span id="cb2-6">birds <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> penguins <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">drop_na</span>(sex) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>year)</span>
+<span id="cb2-9"></span>
+<span id="cb2-10">split <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">train_test_split</span>(</span>
+<span id="cb2-11">  birds <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>sex), birds <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(sex),</span>
+<span id="cb2-12">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test_size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.25</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span></span>
+<span id="cb2-13">)</span>
+<span id="cb2-14"></span>
+<span id="cb2-15"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">train =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_train), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_test))</span>
+<span id="cb2-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; train  test </span></span>
+<span id="cb2-17"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   249    84</span></span></code></pre></div></div>
+</section>
+<section id="step-1-screen" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-screen">Step 1: screen</h2>
+<p><code>LazyClassifier</code> keeps the name that Lazy Predict users know. It fills gaps, scales the numbers and one-hot encodes the labels inside every fold, so you can give it the data frame as it is. I make the folds first, because the tuning step will use the same ones.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">folds <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> StratifiedKFold<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">shuffle =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb3-2"></span>
+<span id="cb3-3">screen <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> LazyClassifier<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> folds, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span>)</span>
+<span id="cb3-4">screen<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_train, split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_train)</span>
+<span id="cb3-5"></span>
+<span id="cb3-6"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">leaderboard</span>(screen, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(model, balanced_accuracy, gain)</span>
+<span id="cb3-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; # A tibble: 5 x 3</span></span>
+<span id="cb3-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   model                          balanced_accuracy  gain</span></span>
+<span id="cb3-10"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   &lt;chr&gt;                                      &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb3-11"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 RidgeClassifier                            0.936 0.436</span></span>
+<span id="cb3-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2 LinearDiscriminantAnalysis                 0.936 0.436</span></span>
+<span id="cb3-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 3 ExtraTreesClassifier                       0.932 0.432</span></span>
+<span id="cb3-14"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 4 GradientBoostingClassifier                 0.931 0.431</span></span>
+<span id="cb3-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 5 HistGradientBoostingClassifier             0.931 0.431</span></span></code></pre></div></div>
+<p>Balanced accuracy is the average share of each sex that the model gets right. <code>gain</code> is how far the model is above a baseline that ignores the features and scores 0.5. Models with exactly the same score, such as the first two here, can swap places from run to run.</p>
+<p>Not every model suits every dataset. Here 27 were scored and five were not, and the reasons are kept:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">screen<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>failures_ <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(model)</span>
+<span id="cb4-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] "CategoricalNB"                 "ComplementNB"                 </span></span>
+<span id="cb4-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [3] "MultinomialNB"                 "QuadraticDiscriminantAnalysis"</span></span>
+<span id="cb4-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [5] "RadiusNeighborsClassifier"</span></span></code></pre></div></div>
+</section>
+<section id="step-2-do-not-trust-first-place" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-do-not-trust-first-place">Step 2: do not trust first place</h2>
+<p><code>autoplot()</code> draws the leaderboard as an ordinary ggplot, so you can restyle it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">autoplot</span>(screen) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.45</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_manual</span>(</span>
+<span id="cb5-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">TRUE</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#0B5CAB"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">FALSE</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"grey60"</span>),</span>
+<span id="cb5-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">TRUE</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Near the best"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">FALSE</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Behind"</span>),</span>
+<span id="cb5-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span></span>
+<span id="cb5-7">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(</span>
+<span id="cb5-9">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"The best 15 models are almost level"</span>,</span>
+<span id="cb5-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mean over five folds, with one standard error either side"</span>,</span>
+<span id="cb5-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Balanced accuracy (dashed line: baseline)"</span></span>
+<span id="cb5-12">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">base_size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">13</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">legend.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="leaderboard.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="The best 15 models on the training rows. The dashed line is the baseline that ignores the features."><img src="https://mubangansofu.com/blog/2027-01-whittlr-which-model-first/leaderboard.png" class="img-fluid figure-img" alt="Dot chart with error bars for the best 15 models. All have a balanced accuracy between about 0.91 and 0.94 and are marked as near the best. A dashed line at 0.5 shows the baseline."></a></p>
+<figcaption>The best 15 models on the training rows. The dashed line is the baseline that ignores the features.</figcaption>
+</figure>
+</div>
+<p>They all beat the baseline by a wide margin, and they are hard to tell apart. The <code>near_best</code> column puts that into numbers:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">leaderboard</span>(screen) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">count</span>(near_best)</span>
+<span id="cb6-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; # A tibble: 2 x 2</span></span>
+<span id="cb6-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   near_best     n</span></span>
+<span id="cb6-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   &lt;lgl&gt;     &lt;int&gt;</span></span>
+<span id="cb6-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 FALSE         6</span></span>
+<span id="cb6-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2 TRUE         22</span></span></code></pre></div></div>
+<p>22 of the 27 models are not clearly behind the best one. The other six rows are five models and the baseline. <code>near_best</code> compares the models fold by fold with a t-test, corrected for the fact that folds share training rows. It does not say that the models are equal. It says that 249 rows are not enough to separate them.</p>
+<p>So the ranking does not choose for you. Choose among the near-ties on other grounds: how fast they are, how easy they are to explain, and how different they are from each other.</p>
+</section>
+<section id="step-3-whittle-down-and-tune" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-whittle-down-and-tune">Step 3: whittle down and tune</h2>
+<p><code>whittle()</code> returns the best models as fitted pipelines, ready for a grid search. Here I take the support vector machine, because it works differently from the linear models at the top. The last step of the pipeline is always called <code>model</code>, so its settings start with <code>model__</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">svc <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">whittle</span>(screen, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">15</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>SVC</span>
+<span id="cb7-2"></span>
+<span id="cb7-3">tuned <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> GridSearchCV<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(</span>
+<span id="cb7-4">  svc,</span>
+<span id="cb7-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">model__C     =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>),</span>
+<span id="cb7-6">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">model__gamma =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.001</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.01</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)),</span>
+<span id="cb7-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> folds</span>
+<span id="cb7-8">)</span>
+<span id="cb7-9">tuned<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_train, split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_train)</span>
+<span id="cb7-10"></span>
+<span id="cb7-11">tuned<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_params_ <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unlist</span>()</span>
+<span id="cb7-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;     model__C model__gamma </span></span>
+<span id="cb7-13"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;            1            1</span></span>
+<span id="cb7-14">tuned<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>best_score_ <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb7-15"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.94</span></span></code></pre></div></div>
+<p>A mean accuracy of 0.94 is the best score so far. It would be easy to stop here.</p>
+</section>
+<section id="step-4-open-the-sealed-rows-once" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-open-the-sealed-rows-once">Step 4: open the sealed rows, once</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">holdout_scores</span>(screen, split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_test, split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_test, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb8-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(model, accuracy)</span>
+<span id="cb8-3"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; # A tibble: 4 x 2</span></span>
+<span id="cb8-4"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   model                      accuracy</span></span>
+<span id="cb8-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt;   &lt;chr&gt;                         &lt;dbl&gt;</span></span>
+<span id="cb8-6"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 1 RidgeClassifier               0.905</span></span>
+<span id="cb8-7"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 2 LinearDiscriminantAnalysis    0.905</span></span>
+<span id="cb8-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 3 ExtraTreesClassifier          0.881</span></span>
+<span id="cb8-9"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; 4 DummyClassifier               0.464</span></span>
+<span id="cb8-10"></span>
+<span id="cb8-11">tuned<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">score</span>(split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>X_test, split<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>y_test) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)</span>
+<span id="cb8-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.881</span></span></code></pre></div></div>
+<p>The tuned support vector machine led in cross-validation, yet it gets 74 of the 84 sealed birds right, and the plain ridge classifier gets 76. All the scores are lower than in cross-validation. That is normal: when you pick the best of many scores, part of what you pick is luck, and new rows take the luck away.</p>
+<p>Two birds are not proof that ridge is better either. But with nothing between them, the simple model is a sound choice. What you should not do now is go back and tune again until the sealed rows look good, because then they are no longer new.</p>
+</section>
+<section id="rows-that-belong-together" class="level2">
+<h2 class="anchored" data-anchor-id="rows-that-belong-together">Rows that belong together</h2>
+<p>One setting deserves its own example, because forgetting it is an easy way to fool yourself. The <code>CO2</code> data that ships with R has 84 measurements from 12 plants. With ordinary folds, the model is tested on plants it has already met. Give <code>groups</code>, and each plant stays whole:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">plants <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>(CO2) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb9-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Plant =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(Plant))</span>
+<span id="cb9-3">X <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> plants <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(Plant, Type, Treatment, conc)</span>
+<span id="cb9-4">y <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> plants <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(uptake)</span>
+<span id="cb9-5"></span>
+<span id="cb9-6">forest <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> LazyRegressor<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">new</span>(</span>
+<span id="cb9-7">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cv =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">models =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"RandomForestRegressor"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">random_state =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">42</span></span>
+<span id="cb9-8">)</span>
+<span id="cb9-9"></span>
+<span id="cb9-10">forest<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X, y)</span>
+<span id="cb9-11"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">leaderboard</span>(forest, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(r2) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb9-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.95</span></span>
+<span id="cb9-13"></span>
+<span id="cb9-14">forest<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fit</span>(X, y, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">groups =</span> plants<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>Plant)</span>
+<span id="cb9-15"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">leaderboard</span>(forest, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pull</span>(r2) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb9-16"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#&gt; [1] 0.87</span></span></code></pre></div></div>
+<p>The R-squared drops from 0.95 to 0.87, and 0.87 is the one to quote for a new plant. The same applies to several rows from one site, one patient or one customer. For data in time order, use <code>cv = TimeSeriesSplit$new(5)</code> instead.</p>
+</section>
+<section id="good-to-know" class="level2">
+<h2 class="anchored" data-anchor-id="good-to-know">Good to know</h2>
+<ul>
+<li>Models run with their default settings, so one in fifth place may win once it is tuned.</li>
+<li>Each model gets 60 seconds (<code>time_limit</code>), and above 5,000 rows a random sample is screened (<code>max_rows</code>). <code>n_jobs = -1</code> uses every core on macOS and Linux; Windows runs one model at a time.</li>
+<li>There is no forecasting. For that, see <a href="https://fable.tidyverts.org/">fable</a> or <a href="https://business-science.github.io/modeltime/">modeltime</a>.</li>
+<li>whittlr is at version 0.1.0. If something breaks or looks wrong, please open an <a href="https://github.com/RProDigest/whittlr/issues">issue</a> with a small example.</li>
+</ul>
+</section>
+<section id="take-the-full-tutorial" class="level2">
+<h2 class="anchored" data-anchor-id="take-the-full-tutorial">Take the full tutorial</h2>
+<p>This post is the advanced part of a longer tutorial on sklearnR and whittlr. The full version starts from a first model and also covers scaling, pipelines, mixed columns and grid search, with three exercises.</p>
+<ul>
+<li><a href="sklearnR-whittlr-tutorial.pptx">Slides (PowerPoint, 43 slides with speaker notes)</a></li>
+<li><a href="sklearnR-whittlr-tutorial.R">R script with every example and the exercise answers</a></li>
+</ul>
+</section>
+<section id="go-further" class="level2">
+<h2 class="anchored" data-anchor-id="go-further">Go further</h2>
+<ul>
+<li>The source of whittlr is on <a href="https://github.com/RProDigest/whittlr">GitHub</a>.</li>
+<li><a href="../../blog/2026-12-sklearnr-scikit-learn-in-r/index.html">scikit-learn’s workflow in native R: meet sklearnR</a> introduces the package underneath.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>R</category>
+  <category>tidyverse</category>
+  <category>machine learning</category>
+  <category>sklearnR</category>
+  <category>whittlr</category>
+  <guid>https://mubangansofu.com/blog/2027-01-whittlr-which-model-first/</guid>
+  <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+  <media:content url="https://mubangansofu.com/blog/2027-01-whittlr-which-model-first/thumbnail.png" medium="image" type="image/png" height="88" width="144"/>
+</item>
 <item>
   <title>How walkable is Cape Town? Street graphs and walkability scores in R with cityloom</title>
   <dc:creator>Mubanga Nsofu</dc:creator>
@@ -3570,7 +4319,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest.">
+<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-failures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-failures-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."><img src="https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index_files/figure-html/fig-failures-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." width="1280"></a>
@@ -8472,7 +9221,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
@@ -9110,7 +9859,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb4-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." data-fig-align="center">
+<div id="fig-coverage" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-coverage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-coverage-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Exact coverage of nominal 95% intervals with 50 attempts. The Wald interval falls far short for rates under 5%."><img src="https://mubangansofu.com/blog/2026-12-wilson-intervals/index_files/figure-html/fig-coverage-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Line chart of coverage against the true rate from 0.2% to 15%. The Wilson line stays close to 95%. The Wald line falls far below it at small rates, as low as about 10%, and saws up and down." width="1280"></a>
