@@ -4319,7 +4319,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." data-fig-align="center">
+<div id="fig-failures" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-failures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-failures-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Failed attempts per cell over 14 days, simulated data. Labels show the pooled failure rate."><img src="https://mubangansofu.com/blog/2026-12-rank-cells-dplyr/index_files/figure-html/fig-failures-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Horizontal bar chart of failed connection attempts for eight simulated cells. Cell F has the most, followed by cell E. Cell C has almost none although its failure rate is among the highest." width="1280"></a>
@@ -4922,7 +4922,7 @@ font-style: inherit;">plot.title.position =</span> <span class="st" style="color
 background-color: null;
 font-style: inherit;">"plot"</span>)</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap.">
+<div id="fig-util" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-util-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-util-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Busy-hour resource block use per cell, simulated data. The dashed line marks 80%."><img src="https://mubangansofu.com/blog/2026-12-tidy-counter-export/index_files/figure-html/fig-util-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Six small line charts of busy-hour resource use over ten days. Five cells stay between about 30% and 70%. KB-4, in blue, climbs from about 60% to about 88% and passes the 80% line. KB-2 has a one-day gap." width="1280"></a>
@@ -9221,7 +9221,7 @@ background-color: null;
 font-style: inherit;">element_blank</span>())</span>
 <span id="cb2-19">p</span></code></pre></div></div>
 <div class="cell-output-display">
-<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." data-fig-align="center">
+<div id="fig-slant" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-slant-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <a href="index_files/figure-html/fig-slant-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Slant range to a satellite at 550 km, on a spherical and a flat Earth."><img src="https://mubangansofu.com/blog/2026-12-leo-slant-range/index_files/figure-html/fig-slant-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" alt="Two curves of slant range against elevation from 5 to 90 degrees. They stay within about 5% above 45 degrees; below 20 degrees the flat-Earth curve rises much faster." width="1280"></a>
