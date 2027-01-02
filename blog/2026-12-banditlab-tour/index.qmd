@@ -4,7 +4,11 @@ description: "The banditlab R package from end to end: three kinds of reward env
 date: 2026-12-26
 categories: [reinforcement learning, R, telecoms]
 engine: markdown
+image: banditlab-logo.png
+image-alt: "The banditlab hex sticker: three reward curves, the tallest picked out in gold, above the words banditlab and explore, exploit, compare."
 ---
+
+![](banditlab-logo.png){width=150 .float-end .ms-3 .mb-2 fig-alt="The banditlab hex sticker: three reward curves, the tallest picked out in gold, above the words banditlab and explore, exploit, compare."}
 
 ::: {.tldr}
 [Summary]{.lbl}
